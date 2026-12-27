@@ -1,15 +1,18 @@
-Assembly Studio 0.2.3 (macOS 12 이상, 인텔 맥)
+Assembly Studio 0.2.4 (macOS 12 이상, 애플 실리콘 M1/M2/M3/M4...)
 NextDenovo, NextPolish, wtdbg2, Flye를 창 하나에서 골라 실행합니다. 설치나 가상 머신은 필요 없습니다.
 
 [실행]
 1. AssemblyStudio.app 을 "응용 프로그램" 폴더로 옮기고 더블클릭합니다.
-2. 처음에 "확인할 수 없습니다"라는 창이 뜨면 창을 닫고, 버전에 맞는 곳에서 [확인 없이 열기]를 누르세요.
-   - macOS 12: 시스템 환경설정 > 보안 및 개인 정보 보호 > 일반
-   - macOS 13 이상: 시스템 설정 > 개인정보 보호 및 보안 > 아래쪽
+2. 처음에 "확인할 수 없습니다"라는 창이 뜨면 창을 닫고,
+   시스템 설정 > 개인정보 보호 및 보안 > 아래쪽의 [확인 없이 열기]를 누르세요.
    애플에 등록한 개발자 서명이 없어서 나오는 창이며, 한 번만 하면 됩니다.
    그래도 열리지 않으면 터미널에서 다음 명령을 한 번 실행하세요.
    xattr -dr com.apple.quarantine /Applications/AssemblyStudio.app
 3. 문서, 다운로드, 외장 디스크 폴더의 파일을 쓰면 접근을 허용할지 묻는 창이 뜹니다. 허용을 누르세요.
+
+[언어]
+왼쪽 아래의 [언어 / Language]에서 한국어와 English를 고릅니다. 실행 중에도 바꿀 수 있고, 다음에 열 때도 그대로입니다.
+처음에는 컴퓨터가 한국어이면 한국어로, 아니면 영어로 열립니다.
 
 [처음 시험해 보기]
 [예제로 시험]을 누르고 저장 폴더를 고른 뒤 시작 버튼을 누르세요. 대략 다음과 같으면 정상입니다.
@@ -57,6 +60,6 @@ wtdbg2와 Flye는 스레드를 여러 개 쓰면 실행할 때마다 결과가 �
 - NextDenovo, NextPolish (Copyright Nextomics): GPLv3. https://github.com/Nextomics
 - wtdbg2: GPLv3. https://github.com/ruanjue/wtdbg2
 - Flye: BSD-3-Clause. https://github.com/mikolmogorov/Flye
-- 함께 쓰는 minimap2, samtools, zlib 등의 라이선스는 앱 안의 Contents/Resources/engines 와 licenses 에 있습니다.
+- 함께 쓰는 minimap2, samtools, sse2neon, zlib 등의 라이선스는 앱 안의 Contents/Resources/engines 와 licenses 에 있습니다.
 - Python: PSF License, PySide6/Qt: LGPLv3, psutil: BSD.
 - Assembly Studio: GPLv3.

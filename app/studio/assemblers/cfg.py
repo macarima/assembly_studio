@@ -7,6 +7,7 @@ import os
 import re
 from collections import Counter
 
+from ..lang import T
 from .base import InputError
 
 LINE = re.compile(r'([^;\s=:]+)\s*[=:]\s*([^;#\n]+)(\s*|#.*)$')  # as in config_parser.py of the engines
@@ -15,13 +16,18 @@ SIZE = re.compile(r'^\d+(\.\d+)?\s*[kKmMgG]?[bB]?$')
 RESERVED = ('job_type', 'job_prefix', 'rewrite', 'workdir', 'use_drmaa', 'submit', 'kill', 'check_alive', 'job_id_regex',
             'usetempdir', 'nodelist', 'cluster_options')
 QUIET = ('job_prefix', 'rewrite', 'workdir')  # not worth a message
-EXTRA_TIP = ('위에 칸이 없는 항목을 한 줄에 하나씩 "이름 = 값"으로 적습니다. 예: seed_cutoff = 10k\n'
-             '위의 칸과 같은 항목을 적으면 여기 적은 값을 씁니다.')
+
+
+def extra_tip(example):
+    return T(f'위에 칸이 없는 항목을 한 줄에 하나씩 "이름 = 값"으로 적습니다. 예: {example}\n'
+             '위의 칸과 같은 항목을 적으면 여기 적은 값을 씁니다.',
+             f'Items without a field above, one "name = value" per line. Example: {example}\n'
+             'If an item also has a field above, the value given here is used.')
 
 
 def read_text(path):
     if os.path.getsize(path) > 5e6:
-        raise InputError('설정 파일이 아닌 것 같습니다. 파일이 너무 큽니다.')
+        raise InputError(T('설정 파일이 아닌 것 같습니다. 파일이 너무 큽니다.', 'This does not look like a setting file: it is too large.'))
     with open(path, 'rb') as f:
         data = f.read()
     for enc in ('utf-8-sig', 'cp949'):
@@ -29,7 +35,7 @@ def read_text(path):
             return data.decode(enc)
         except UnicodeDecodeError:
             pass
-    raise InputError('설정 파일이 아니거나, 글자 인코딩을 알 수 없습니다.')
+    raise InputError(T('설정 파일이 아니거나, 글자 인코딩을 알 수 없습니다.', 'This is not a setting file, or its text encoding is unknown.'))
 
 
 def parse_cfg(text):
@@ -51,9 +57,12 @@ def extra_lines(text, reserved):
             continue
         m = LINE.match(line)
         if not m or not m[2].strip():
-            raise InputError(f'run.cfg 추가 항목은 "이름 = 값" 형식으로 적어 주세요:\n{line}')
+            raise InputError(T(f'run.cfg 추가 항목은 "이름 = 값" 형식으로 적어 주세요:\n{line}',
+                               f'Write additional run.cfg items as "name = value":\n{line}'))
         if m[1] in reserved:
-            raise InputError(f'run.cfg 추가 항목에 쓸 수 없는 이름입니다: {m[1]}\n이 프로그램이 창에서 고른 값으로 정합니다.')
+            raise InputError(T(f'run.cfg 추가 항목에 쓸 수 없는 이름입니다: {m[1]}\n이 프로그램이 창에서 고른 값으로 정합니다.',
+                               f'This name cannot be used in the additional run.cfg items: {m[1]}\n'
+                               'The program sets it from what you choose in the window.'))
         out[m[1]] = m[2].strip()
     return out
 
@@ -73,8 +82,10 @@ def take(tokens, option):
 
 
 def missing_note(paths):
-    more = f'\n  외 {len(paths) - 3}개' if len(paths) > 3 else ''
-    return '이 컴퓨터에서 찾지 못한 파일입니다. 직접 추가해 주세요:\n' + '\n'.join('  ' + p for p in paths[:3]) + more
+    n = len(paths) - 3
+    more = T(f'\n  외 {n}개', f'\n  and {n} more') if n > 0 else ''
+    return T('이 컴퓨터에서 찾지 못한 파일입니다. 직접 추가해 주세요:\n',
+             'Files not found on this computer. Please add them yourself:\n') + '\n'.join('  ' + p for p in paths[:3]) + more
 
 
 def most_common(items):
@@ -137,6 +148,9 @@ class CfgImport:
         lines = [f'{k} = {v}' for k, v in self.left.items()]
         if lines:
             self.values['cfg_extra'] = '\n'.join(lines)
-            self.notes.append('칸에 맞지 않는 항목은 고급 설정의 [run.cfg 추가 항목]에 그대로 넣었습니다:\n' + '\n'.join('  ' + l for l in lines))
+            self.notes.append(T('칸에 맞지 않는 항목은 고급 설정의 [run.cfg 추가 항목]에 그대로 넣었습니다:\n',
+                                'Items that fit no field were put unchanged into [Additional run.cfg items] '
+                                'in the advanced settings:\n') + '\n'.join('  ' + l for l in lines))
         if unused:
-            self.notes.append('이 프로그램이 정하는 항목이라 쓰지 않은 것: ' + ', '.join(unused))
+            self.notes.append(T('이 프로그램이 정하는 항목이라 쓰지 않은 것: ',
+                                'Not used, because the program sets them itself: ') + ', '.join(unused))

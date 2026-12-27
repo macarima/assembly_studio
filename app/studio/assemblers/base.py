@@ -7,6 +7,8 @@ import os
 import subprocess
 import sys
 
+from ..lang import T
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 if not os.path.isdir(os.path.join(ROOT, 'engines')):  # running from the source tree
     ROOT = os.environ.get('STUDIO_ROOT', ROOT)
@@ -37,13 +39,28 @@ class InputError(Exception):
 class Assembler:
     id = ''
     name = ''
-    summary = ''
     available = False
-    stages = ()  # (id, label)
-    job = '조립'  # what the tool does, as shown on buttons and in messages
-    reads_label = '입력 리드 (FASTA/FASTQ, .gz 가능)'
     reads_optional = False
     assembly_field = ''  # key of the 'file' field that takes an assembly made by another tool
+
+    # texts are looked up each time, because the user can change the language
+    @property
+    def summary(self):
+        return ''
+
+    @property
+    def stages(self):
+        """(id, label)"""
+        return ()
+
+    @property
+    def job(self):
+        """what the tool does, as shown on buttons and in messages"""
+        return T('조립', 'Assembly')
+
+    @property
+    def reads_label(self):
+        return T('입력 리드 (FASTA/FASTQ, .gz 가능)', 'Input reads (FASTA/FASTQ, .gz allowed)')
 
     def engine_dir(self):
         return os.path.join(ROOT, 'engines', self.id)
@@ -92,7 +109,7 @@ class Assembler:
         return None
 
     def result(self, outdir):
-        """-> (path of the assembly, [(label, value), ...]) or None"""
+        """-> (path of the assembly, [((Korean label, English label), value), ...]) or None"""
         return None
 
 
@@ -106,6 +123,7 @@ def python_exe():
 
 
 def fasta_stats(path):
+    """-> [((Korean label, English label), value), ...]"""
     lens, n, gc, unknown = [], 0, 0, 0
     with open(path, 'rb') as f:
         for line in f:
@@ -129,5 +147,7 @@ def fasta_stats(path):
         if acc * 2 >= total:
             n50, l50 = x, i
             break
-    return [('컨티그 수', f'{len(lens):,}'), ('전체 길이', f'{total:,} bp'), ('N50', f'{n50:,} bp'), ('L50', f'{l50:,}'),
-            ('가장 긴 컨티그', f'{lens[0]:,} bp'), ('GC 비율', f'{100 * gc / max(1, total - unknown):.2f} %')]
+    return [(('컨티그 수', 'Contigs'), f'{len(lens):,}'), (('전체 길이', 'Total length'), f'{total:,} bp'),
+            (('N50', 'N50'), f'{n50:,} bp'), (('L50', 'L50'), f'{l50:,}'),
+            (('가장 긴 컨티그', 'Longest contig'), f'{lens[0]:,} bp'),
+            (('GC 비율', 'GC content'), f'{100 * gc / max(1, total - unknown):.2f} %')]

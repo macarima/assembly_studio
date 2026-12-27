@@ -12,7 +12,7 @@ import struct
 import subprocess
 import sys
 
-VERSION = '0.2.3'
+VERSION = '0.2.4'
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.dirname(HERE)
 build, py, wheels, rcodesign, out = map(os.path.abspath, sys.argv[1:6])
@@ -78,6 +78,8 @@ for n in ('QtCore', 'QtGui', 'QtWidgets', 'QtDBus'):
                     ignore=shutil.ignore_patterns('Headers', '*.prl'))
 for n in ('platforms/libqcocoa', 'platforms/libqoffscreen', 'styles/libqmacstyle', 'imageformats/libqicns'):
     copy(os.path.join(Q, 'Qt', 'plugins', n + '.dylib'), os.path.join(q, 'Qt', 'plugins', n + '.dylib'))
+# OK, Cancel and the like in Korean
+copy(os.path.join(Q, 'Qt', 'translations', 'qtbase_ko.qm'), os.path.join(q, 'Qt', 'translations', 'qtbase_ko.qm'))
 
 # engines, examples, window
 subprocess.check_call([os.path.join(HERE, 'install_engines.sh'), build, res])
@@ -99,7 +101,7 @@ with open(os.path.join(app, 'Contents', 'Info.plist'), 'wb') as f:
         'CFBundleName': 'Assembly Studio', 'CFBundleDisplayName': 'Assembly Studio', 'CFBundleIdentifier': 'local.assembly-studio',
         'CFBundleExecutable': 'AssemblyStudio', 'CFBundleIconFile': 'icon.icns', 'CFBundlePackageType': 'APPL',
         'CFBundleShortVersionString': VERSION, 'CFBundleVersion': VERSION, 'CFBundleInfoDictionaryVersion': '6.0',
-        'CFBundleDevelopmentRegion': 'ko', 'CFBundleLocalizations': ['ko', 'en'], 'LSMinimumSystemVersion': '12.0',
+        'CFBundleDevelopmentRegion': 'en', 'CFBundleLocalizations': ['ko', 'en'], 'LSMinimumSystemVersion': '12.0',
         'LSArchitecturePriority': ['arm64' if ARCH == 'arm64' else 'x86_64'], **({'LSRequiresNativeExecution': True} if ARCH == 'arm64' else {}), 'LSApplicationCategoryType': 'public.app-category.education',
         'NSHighResolutionCapable': True, 'NSAppSleepDisabled': True, 'NSPrincipalClass': 'NSApplication'}, f)
 
@@ -113,9 +115,11 @@ for d, _, files in os.walk(app):
 
 # ad-hoc signature: Apple silicon runs nothing unsigned, and a sealed bundle can be allowed in System Settings
 subprocess.check_call([rcodesign, 'sign', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-copy(os.path.join(HERE, 'README.txt' if ARCH == 'arm64' else 'README-intel.txt'), os.path.join(out, 'README.txt'))
+manuals = ['README-ko.txt', 'README-en.txt']
+for n in manuals:
+    copy(os.path.join(HERE, n if ARCH == 'arm64' else n.replace('README', 'README-intel')), os.path.join(out, n))
 z = os.path.join(out, f'AssemblyStudio-{VERSION}-macos-{"arm64" if ARCH == "arm64" else "intel"}.zip')
 if os.path.exists(z):
     os.unlink(z)
-subprocess.check_call(['zip', '-q', '-r', '-X', '-y', z, 'AssemblyStudio.app', 'README.txt'], cwd=out)
+subprocess.check_call(['zip', '-q', '-r', '-X', '-y', z, 'AssemblyStudio.app', *manuals], cwd=out)
 print(z, os.path.getsize(z))

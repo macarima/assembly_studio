@@ -1,5 +1,7 @@
 # Assembly Studio
 
+한국어 | [English](README.en.md)
+
 긴 리드 게놈 조립 프로그램 네 개를 창 하나에서 골라 쓰는 Windows·macOS 데스크톱 앱입니다. WSL, 가상 머신, 별도 설치 없이 압축만 풀면 실행됩니다.
 
 | 프로그램 | 하는 일 | 원본 버전 | 라이선스 |
@@ -9,7 +11,7 @@
 | [wtdbg2](https://github.com/ruanjue/wtdbg2) | 빠른 긴 리드 조립 | 2.5 (`b77c565`) | GPLv3 |
 | [Flye](https://github.com/mikolmogorov/Flye) | 긴 리드 조립 | 2.9.7 | BSD-3-Clause |
 
-현재 버전은 **0.2.3**입니다. 바뀐 내용은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
+현재 버전은 **0.2.4**입니다. 바뀐 내용은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 ## 주요 기능
 
@@ -17,6 +19,7 @@
 - 중지하거나 오류로 멈춘 작업은 같은 저장 폴더에서 이어서 실행합니다.
 - 조립이 끝나면 버튼 하나로 NextPolish에서 이어서 다듬습니다.
 - 자주 쓰는 설정을 이름 붙여 저장하고, 직접 쓴 `run.cfg`(NextDenovo, NextPolish)를 불러옵니다.
+- 화면을 한국어와 영어로 바꿀 수 있습니다.
 - 프로그램마다 예제 데이터가 들어 있어 바로 시험할 수 있습니다.
 
 ## 지원 환경
@@ -35,9 +38,9 @@
 
 실행 방법과 결과 파일 위치는 배포 파일에 들어 있는 설명서와 같습니다.
 
-- [Windows](windows/README.txt)
-- [macOS, Apple silicon](macos/README.txt)
-- [macOS, Intel](macos/README-intel.txt)
+- [Windows](windows/README-ko.txt)
+- [macOS, Apple silicon](macos/README-ko.txt)
+- [macOS, Intel](macos/README-intel-ko.txt)
 
 ## 폴더 구조
 

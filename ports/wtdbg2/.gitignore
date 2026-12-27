@@ -1,0 +1,6 @@
+*.o
+*.a
+.*.swp
+*.dSYM
+build/
+__pycache__/

@@ -32,9 +32,9 @@ The current version is **0.3**. Changes are listed in [CHANGELOG.md](CHANGELOG.m
 
 | System | What was checked |
 |---|---|
-| Windows 10/11, 64-bit | All examples on Windows 11. In 0.2.3, loading and saving settings |
-| macOS 12 or later, Apple silicon | Full E. coli data on M1 and M4 (0.2.1). In 0.2.3, Flye and the setting features on M1 |
-| macOS 12 or later, Intel | Only through Rosetta on an M1, not yet on a real Intel Mac |
+| Windows 10/11, 64-bit | 0.3: examples of all eight programs under Wine, not yet on a real Windows PC (0.2.x was checked on Windows 11) |
+| macOS 12 or later, Apple silicon | Full E. coli data on M1 and M4 (0.2.1). 0.3: examples of all eight programs on M1 |
+| macOS 12 or later, Intel | 0.3 was built but not run. Earlier versions ran only through Rosetta on an M1 |
 
 Genomes larger than a few Mb have not been run to the end yet. Measurements are in [docs/testing.md](docs/testing.md) (in Korean).
 

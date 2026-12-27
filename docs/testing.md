@@ -29,6 +29,12 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 | Flye | 4 | 약 417 kb |
 | Racon | 2 | 111,285 bp (MD5 `20f15920`, 스레드 수와 무관) |
 
+## 0.3에서 확인한 범위 (2026-12-27)
+
+- Windows용: 리눅스의 Wine 9에서 여덟 프로그램의 예제를 창으로 실행해 모두 통과. **실제 Windows PC에서는 아직 시험하지 않았습니다.**
+- macOS Apple silicon용: MacBook M1 (macOS 26.3.1)에서 여덟 프로그램의 예제와 언어 전환 통과.
+- macOS Intel용: 빌드만 하고 실행하지 않았습니다.
+
 ## 대장균 전체 데이터
 
 리드: HiFi SRR10971019 50x, RS II SRR1284073 100x, ONT R10 공개 데이터 100x, Illumina SRR13921555 60x.

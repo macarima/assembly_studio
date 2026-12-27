@@ -1,0 +1,5 @@
+be4eed5f0b8073e27770d9b201676bbb  ecoli_hifi.fasta.gz
+583db6fe6bcf4867e9c46151b51c1b19  ecoli_il_1.fastq.gz
+82928ad6b676a7eb090a0824f05ebc1f  ecoli_il_2.fastq.gz
+7b0f580ea9553999f1db48c9784aa7bd  ecoli_ont.fasta.gz
+c360345bda5ec37ec3a4e1367a56f5ab  ecoli_rs.fasta.gz

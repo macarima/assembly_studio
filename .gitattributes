@@ -1,0 +1,6 @@
+* -text
+*.gz binary
+*.mat -diff
+ports/** linguist-vendored
+macos/zlib/** linguist-vendored
+macos/include/** linguist-vendored

@@ -1,0 +1,12 @@
+# build output
+/ports/*/build/
+/windows/build/
+/build/
+/dist/
+/out/
+__pycache__/
+*.o
+*.exe
+*.dll
+.DS_Store
+.*.sw?

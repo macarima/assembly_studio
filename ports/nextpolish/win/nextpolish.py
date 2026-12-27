@@ -1,0 +1,183 @@
+import gzip
+import os
+import re
+
+from .base import ROOT, Assembler, Field, InputError, fasta_stats, python_exe
+from .nextdenovo import estimate_bases
+
+SIZE = re.compile(r'^\d+(\.\d+)?\s*[kKmMgG]?[bB]?$')
+MATE = re.compile(r'(^|[._-])(R?)([12])(?=([._-]\d+)?(\.(clean|trimmed|paired|trim))?\.(fq|fastq|fa|fasta)(\.gz)?$)', re.I)
+
+
+def head(path):
+    """first character of a sequence file: '>' FASTA, '@' FASTQ"""
+    try:
+        with open(path, 'rb') as f:
+            gz = f.read(2) == b'\x1f\x8b'
+        with (gzip.open if gz else open)(path, 'rb') as f:
+            return f.read(1).decode('latin-1')
+    except (OSError, EOFError):
+        return ''
+
+
+def pair_up(files):
+    """-> [R1, R2, R1, R2, ...], or None if some file has no mate"""
+    groups = {}
+    for f in files:
+        d, name = os.path.split(f)
+        m = list(MATE.finditer(name))
+        if not m:
+            return None
+        m = m[-1]
+        groups.setdefault((d, name[:m.start(3)], name[m.end(3):]), {})[m[3]] = f
+    if any(len(g) != 2 for g in groups.values()) or 2 * len(groups) != len(files):
+        return None
+    return [g[k] for g in groups.values() for k in '12']
+
+
+class NextPolish(Assembler):
+    id = 'nextpolish'
+    name = 'NextPolish'
+    summary = '조립 결과의 염기 오류를 롱리드와 숏리드로 바로잡습니다. NextDenovo 결과에 이어서 쓰기 좋습니다.'
+    available = True
+    job = '다듬기'
+    reads_label = '롱리드 (FASTA/FASTQ, .gz 가능, 숏리드만 쓰면 비워 두세요)'
+    reads_optional = True
+    assembly_field = 'genome'
+    stages = (
+        ('round', '다듬기 회차'), ('db_split', '리드 분할'), ('index.ref', '게놈 색인 (현재 회차)'), ('map.ref', '리드 정렬 (현재 회차)'),
+        ('merge.bam', '정렬 결과 병합 (현재 회차)'), ('polish.ref', '염기 교정 (현재 회차)'))
+
+    def fields(self):
+        return [
+            Field('genome', '다듬을 조립 결과 (FASTA)', 'file', tip='NextDenovo라면 nd.asm.fasta 파일입니다.'),
+            Field('read_type', '롱리드 종류', 'choice', 'ont', (
+                ('ont', 'Oxford Nanopore (ONT)'), ('clr', 'PacBio CLR (Sequel)'), ('clr-rs', 'PacBio RS / RS II (CLR)'),
+                ('hifi', 'PacBio HiFi / CCS'))),
+            Field('short_reads', '숏리드 (Illumina, FASTQ)', 'files', optional=True,
+                  tip='R1과 R2 파일을 함께 추가하세요. 짝은 파일 이름의 _1/_2 또는 _R1/_R2로 찾습니다.'),
+            Field('long_rounds', '롱리드로 다듬는 횟수', default='2', tip='보통 1~3회면 충분합니다.'),
+            Field('short_rounds', '숏리드로 다듬는 횟수', default='2', tip='한 번에 두 단계(점수 사슬, k-mer 교정)를 실행합니다.'),
+            Field('parallel_jobs', '동시에 실행할 작업 수', default='1', tip='작업마다 정렬 메모리와 스레드를 따로 씁니다.'),
+            Field('threads', '작업당 스레드 수', default='4', resource=True),
+            Field('sort_mem', '정렬 메모리 (스레드당, MB)', default='1000', resource=True, advanced=True),
+            Field('hifi_reads', '추가 HiFi 리드', 'files', optional=True, advanced=True,
+                  tip='위의 롱리드가 ONT나 CLR일 때, HiFi 리드도 있으면 추가하세요.'),
+            Field('unpaired', '숏리드를 짝 없이 쓰기', 'bool', False, advanced=True, tip='싱글 엔드 데이터일 때 켜세요.'),
+            Field('min_read_len', '최소 롱리드 길이', default='1k', advanced=True),
+            Field('max_depth', '사용할 최대 깊이', default='100', advanced=True, tip='리드가 이보다 많으면 앞쪽 리드부터 이 깊이까지만 씁니다.'),
+            Field('extra_polish', '교정 추가 옵션', advanced=True, tip='예: -u (결과를 모두 대문자로)'),
+            Field('deltmp', '끝난 단계의 중간 파일 지우기', 'bool', True, advanced=True),
+        ]
+
+    def suggest(self, files, cpus, ram_gb):
+        jobs = max(1, min(4 if estimate_bases(files) < 5e9 else 8, cpus // 6, int(ram_gb // 16)))
+        # each job sorts with up to 5 threads
+        sort = max(200, min(2000, int(ram_gb * 1000 * 0.3 / jobs / 5)))
+        return {'parallel_jobs': str(jobs), 'threads': str(max(2, cpus // jobs)), 'sort_mem': str(sort)}
+
+    def example(self):
+        d = os.path.join(ROOT, 'examples', 'nextpolish')
+        if not os.path.exists(os.path.join(d, 'raw.genome.fasta')):
+            return None
+        return [os.path.join(d, 'lreads.fasta.gz')], {
+            'genome': os.path.join(d, 'raw.genome.fasta'), 'read_type': 'ont', 'min_read_len': '5k',
+            'short_reads': [os.path.join(d, 'sreads.R1.fastq.gz'), os.path.join(d, 'sreads.R2.fastq.gz')]}
+
+    def prepare(self, files, values, outdir, restart):
+        v = {k: (x.strip() if isinstance(x, str) else x) for k, x in values.items()}
+        for key, label, low in (('long_rounds', '롱리드로 다듬는 횟수', 0), ('short_rounds', '숏리드로 다듬는 횟수', 0),
+                                ('parallel_jobs', '동시에 실행할 작업 수', 1), ('threads', '작업당 스레드 수', 1),
+                                ('sort_mem', '정렬 메모리', 100), ('max_depth', '사용할 최대 깊이', 1)):
+            if not v[key].isascii() or not v[key].isdigit() or int(v[key]) < low:
+                raise InputError(f'{label}에는 {low} 이상의 정수를 입력해 주세요.')
+        if not SIZE.match(v['min_read_len']):
+            raise InputError('최소 롱리드 길이를 확인해 주세요. 예: 1k')
+        if not v['genome']:
+            raise InputError('다듬을 조립 결과를 골라 주세요.')
+        short, extra_hifi = list(v['short_reads'] or []), list(v['hifi_reads'] or [])
+        for f in [*files, *short, *extra_hifi, v['genome']]:
+            if '\n' in f or f != f.strip():
+                raise InputError('파일 이름 앞뒤에 공백이 있으면 읽을 수 없습니다:\n' + f)
+        for label, path in (('저장 폴더', outdir), ('조립 결과', v['genome'])):
+            if any(c in path for c in ';#'):
+                raise InputError(f'{label} 경로에는 ; 와 # 을 쓸 수 없습니다.')
+        if head(v['genome']) != '>':
+            raise InputError('조립 결과가 FASTA 파일이 아닙니다:\n' + v['genome'])
+
+        lgs, hifi = ([], list(files) + extra_hifi) if v['read_type'] == 'hifi' else (list(files), extra_hifi)
+        n_long, n_short = int(v['long_rounds']), int(v['short_rounds'])
+        if short and not v['unpaired']:
+            pairs = pair_up(short)
+            if not pairs:
+                raise InputError('숏리드의 R1과 R2 짝을 찾지 못했습니다. 파일 이름이 sample_1.fq.gz, sample_2.fq.gz 또는 '
+                                 'sample_R1.fq.gz, sample_R2.fq.gz 꼴인지 확인해 주세요.\n싱글 엔드 데이터라면 고급 설정에서 '
+                                 '"숏리드를 짝 없이 쓰기"를 켜세요.')
+            bad = [f for f in pairs if head(f) != '@']
+            if bad:
+                raise InputError('짝지은 숏리드는 FASTQ 파일이어야 합니다:\n' + bad[0])
+            short = pairs
+        task = ('5' * n_long if lgs else '') + ('6' * n_long if hifi else '') + ('12' * n_short if short else '')
+        if not task:
+            raise InputError('다듬는 데 쓸 롱리드나 숏리드를 추가하고, 횟수를 1 이상으로 정해 주세요.')
+
+        def write(name, text):
+            with open(os.path.join(outdir, name), 'w', encoding='utf-8', newline='\n') as f:
+                f.write(text)
+
+        t, depth = v['threads'], v['max_depth']
+        genome = v['genome'].replace('\\', '/')
+        length = f'-min_read_len {v["min_read_len"].replace(" ", "")} -max_depth {depth}'
+        cfg = f'''[General]
+job_type = local
+job_prefix = nextPolish
+task = {task}
+rewrite = {'no' if restart else 'yes'}
+deltmp = {'yes' if v['deltmp'] else 'no'}
+rerun = 1
+parallel_jobs = {v['parallel_jobs']}
+multithread_jobs = {t}
+sort_memory = {v['sort_mem']}m
+genome = {genome}
+genome_size = auto
+workdir = 01_rundir
+polish_options = -p {t} {v['extra_polish']}
+'''
+        for kind, paths, options in (
+                ('sgs', short, f'sgs_options = -max_depth {depth}{" -unpaired" if v["unpaired"] else ""}\n'),
+                ('lgs', lgs, f'lgs_options = {length}\nlgs_minimap2_options = -x {"map-ont" if v["read_type"] == "ont" else "map-pb"}\n'),
+                ('hifi', hifi, f'hifi_options = {length}\nhifi_minimap2_options = -x map-hifi\n')):
+            if paths:
+                write(f'{kind}.fofn', ''.join(p.replace('\\', '/') + '\n' for p in paths))
+                cfg += f'\n[{kind}_option]\n{kind}_fofn = {kind}.fofn\n{options}'
+        write('run.cfg', cfg)
+        script = os.path.join(self.engine_dir(), 'nextPolish.py')
+        if not os.path.exists(script):
+            raise InputError('NextPolish 엔진을 찾을 수 없습니다. 압축을 모두 풀었는지 확인해 주세요.\n' + script)
+        return [python_exe(), '-X', 'utf8', '-u', script, 'run.cfg']
+
+    def parse(self, line):
+        m = re.search(r' progress ([\w.]+) (\d+)/(\d+)$', line)
+        if m:
+            return 'stage', m[1], int(m[2]), int(m[3])
+        m = re.search(r' skip step: (\w+)$', line)
+        if m:
+            sid = {'db_split': 'db_split', 'index_genome': 'index.ref', 'align_genome': 'map.ref', 'merge_bam': 'merge.bam',
+                   'polish_genome': 'polish.ref'}.get(m[1])
+            return ('stage', sid, 1, 1) if sid else None
+        m = re.search(r' ERROR\] \S+ \S+ (.*\.sh\.e)$', line)
+        if m:
+            return 'error_log', m[1]
+        return None
+
+    def result(self, outdir):
+        d = os.path.join(outdir, '01_rundir')
+        # the engine never overwrites: genome.nextpolish.fasta, genome.nextpolish.v1.fasta, ...
+        try:
+            found = [f for f in os.listdir(d) if re.fullmatch(r'genome\.nextpolish(\.v\d+)?\.fasta', f)]
+        except OSError:
+            return None
+        if not found:
+            return None
+        path = os.path.join(d, max(found, key=lambda f: os.path.getmtime(os.path.join(d, f))))
+        return path, fasta_stats(path)

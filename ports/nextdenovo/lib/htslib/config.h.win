@@ -1,0 +1,7 @@
+#define HAVE_FSEEKO 1
+#define HAVE_GMTIME_R 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_LIBZ 1
+#define HAVE_SETMODE 1
+#define HAVE_STDINT_H 1
+#define HAVE_CLOSESOCKET 1

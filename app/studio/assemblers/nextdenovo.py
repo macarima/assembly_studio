@@ -1,8 +1,9 @@
 import os
 import re
 
+from ..lang import T
 from .base import ROOT, Assembler, Field, InputError, fasta_stats, python_exe, whole
-from .cfg import EXTRA_TIP, RESERVED, SIZE, CfgImport, extra_lines, is_yes, missing_note, most_common, numbers, take
+from .cfg import RESERVED, SIZE, CfgImport, extra_lines, extra_tip, is_yes, missing_note, most_common, numbers, take
 
 
 def estimate_bases(files):
@@ -23,34 +24,56 @@ def estimate_bases(files):
 class NextDenovo(Assembler):
     id = 'nextdenovo'
     name = 'NextDenovo'
-    summary = '리드 오류를 먼저 교정한 뒤 조립합니다. ONT, PacBio CLR/RS, HiFi 데이터를 지원합니다.'
     available = True
-    stages = (
-        ('db_stat', '리드 통계'), ('db_split', '리드 분할'), ('raw_align', '리드 간 정렬'), ('sort_align', '정렬 결과 정리'),
-        ('seed_cns', '리드 교정'), ('cns_align', '교정 리드 간 정렬'), ('ctg_graph', '컨티그 구성'),
-        ('ctg_align', '컨티그에 리드 정렬'), ('ctg_cns', '컨티그 교정'))
+
+    @property
+    def summary(self):
+        return T('리드 오류를 먼저 교정한 뒤 조립합니다. ONT, PacBio CLR/RS, HiFi 데이터를 지원합니다.',
+                 'Corrects read errors first, then assembles. Supports ONT, PacBio CLR/RS and HiFi data.')
+
+    @property
+    def stages(self):
+        return (
+            ('db_stat', T('리드 통계', 'Read statistics')),
+            ('db_split', T('리드 분할', 'Split reads')),
+            ('raw_align', T('리드 간 정렬', 'Align raw reads')),
+            ('sort_align', T('정렬 결과 정리', 'Sort alignments')),
+            ('seed_cns', T('리드 교정', 'Correct reads')),
+            ('cns_align', T('교정 리드 간 정렬', 'Align corrected reads')),
+            ('ctg_graph', T('컨티그 구성', 'Build contigs')),
+            ('ctg_align', T('컨티그에 리드 정렬', 'Align reads to contigs')),
+            ('ctg_cns', T('컨티그 교정', 'Correct contigs')))
 
     def fields(self):
         return [
-            Field('read_type', '리드 종류', 'choice', 'ont', (
+            Field('read_type', T('리드 종류', 'Read type'), 'choice', 'ont', (
                 ('ont', 'Oxford Nanopore (ONT)'), ('clr', 'PacBio CLR (Sequel)'), ('clr-rs', 'PacBio RS / RS II (CLR)'),
                 ('hifi', 'PacBio HiFi / CCS'))),
-            Field('genome_size', '예상 게놈 크기', tip='예: 4.6m, 500m, 1.2g'),
-            Field('read_cutoff', '최소 리드 길이', default='1k', tip='이보다 짧은 리드는 쓰지 않습니다.'),
-            Field('parallel_jobs', '동시에 실행할 작업 수', default='1', resource=True,
-                  tip='큰 게놈에서는 작업 하나가 메모리를 32~64 GB까지 씁니다. 메모리가 부족하면 줄이세요.'),
-            Field('threads', '작업당 스레드 수', default='4', resource=True),
-            Field('sort_mem', '정렬 단계 메모리 (GB)', default='4', resource=True, advanced=True),
-            Field('seed_depth', '시드 깊이', default='45', advanced=True, tip='30~45를 권장합니다. HiFi에서 45로 두면 40을 씁니다.'),
-            Field('pa_correction', '동시에 교정할 묶음 수', default='1', advanced=True,
-                  tip='묶음마다 (전체 염기 수 ÷ 4) 바이트의 메모리가 필요합니다. 동시에 실행할 작업 수를 넘을 수 없습니다.'),
-            Field('nextgraph_options', 'nextgraph 옵션', default='-a 1', advanced=True,
-                  tip='조립 크기가 예상보다 작으면 -a 1 -q 10, 이형접합성이 높으면 -a 1 -A 를 시도해 보세요.'),
-            Field('extra_raw', 'minimap2 추가 옵션 (원본 리드)', advanced=True),
-            Field('extra_cns', 'minimap2 추가 옵션 (교정 리드)', advanced=True),
-            Field('extra_correction', '교정 추가 옵션', advanced=True, tip='예: -fast (빠르지만 정확도가 조금 낮음), -dbuf (메모리 절약)'),
-            Field('cfg_extra', 'run.cfg 추가 항목', 'lines', advanced=True, tip=EXTRA_TIP),
-            Field('deltmp', '끝난 단계의 중간 파일 지우기', 'bool', True, advanced=True),
+            Field('genome_size', T('예상 게놈 크기', 'Expected genome size'),
+                  tip=T('예: 4.6m, 500m, 1.2g', 'Examples: 4.6m, 500m, 1.2g')),
+            Field('read_cutoff', T('최소 리드 길이', 'Minimum read length'), default='1k',
+                  tip=T('이보다 짧은 리드는 쓰지 않습니다.', 'Shorter reads are not used.')),
+            Field('parallel_jobs', T('동시에 실행할 작업 수', 'Parallel jobs'), default='1', resource=True,
+                  tip=T('큰 게놈에서는 작업 하나가 메모리를 32~64 GB까지 씁니다. 메모리가 부족하면 줄이세요.',
+                        'With a large genome, one job can use 32 to 64 GB of memory. Lower this if memory runs short.')),
+            Field('threads', T('작업당 스레드 수', 'Threads per job'), default='4', resource=True),
+            Field('sort_mem', T('정렬 단계 메모리 (GB)', 'Memory for sorting (GB)'), default='4', resource=True, advanced=True),
+            Field('seed_depth', T('시드 깊이', 'Seed depth'), default='45', advanced=True,
+                  tip=T('30~45를 권장합니다. HiFi에서 45로 두면 40을 씁니다.', '30 to 45 is recommended. For HiFi, 45 is taken as 40.')),
+            Field('pa_correction', T('동시에 교정할 묶음 수', 'Parallel correction batches'), default='1', advanced=True,
+                  tip=T('묶음마다 (전체 염기 수 ÷ 4) 바이트의 메모리가 필요합니다. 동시에 실행할 작업 수를 넘을 수 없습니다.',
+                        'Each batch needs (total bases ÷ 4) bytes of memory. Cannot be more than the parallel jobs.')),
+            Field('nextgraph_options', T('nextgraph 옵션', 'nextgraph options'), default='-a 1', advanced=True,
+                  tip=T('조립 크기가 예상보다 작으면 -a 1 -q 10, 이형접합성이 높으면 -a 1 -A 를 시도해 보세요.',
+                        'If the assembly is smaller than expected, try -a 1 -q 10; for high heterozygosity, try -a 1 -A.')),
+            Field('extra_raw', T('minimap2 추가 옵션 (원본 리드)', 'Additional minimap2 options (raw reads)'), advanced=True),
+            Field('extra_cns', T('minimap2 추가 옵션 (교정 리드)', 'Additional minimap2 options (corrected reads)'), advanced=True),
+            Field('extra_correction', T('교정 추가 옵션', 'Additional correction options'), advanced=True,
+                  tip=T('예: -fast (빠르지만 정확도가 조금 낮음), -dbuf (메모리 절약)',
+                        'Examples: -fast (faster, slightly less accurate), -dbuf (saves memory)')),
+            Field('cfg_extra', T('run.cfg 추가 항목', 'Additional run.cfg items'), 'lines', advanced=True,
+                  tip=extra_tip('seed_cutoff = 10k')),
+            Field('deltmp', T('끝난 단계의 중간 파일 지우기', 'Delete intermediate files of finished steps'), 'bool', True, advanced=True),
         ]
 
     def suggest(self, files, cpus, ram_gb):
@@ -113,7 +136,8 @@ class NextDenovo(Assembler):
             if c.left.get(key) == usual:
                 c.pop(key)
         if c.left.get('task') == 'correct':
-            c.notes.append('task = correct 이므로 리드 교정까지만 실행하고 조립은 하지 않습니다.')
+            c.notes.append(T('task = correct 이므로 리드 교정까지만 실행하고 조립은 하지 않습니다.',
+                             'Because of task = correct, the run stops after read correction and does not assemble.'))
         c.finish()
         return c.values, files, c.notes
 
@@ -128,20 +152,24 @@ class NextDenovo(Assembler):
     def prepare(self, files, values, outdir, restart):
         v = {k: (x.strip() if isinstance(x, str) else x) for k, x in values.items()}
         if not SIZE.match(v['genome_size']):
-            raise InputError('예상 게놈 크기를 입력해 주세요. 예: 4.6m, 500m, 1.2g')
+            raise InputError(T('예상 게놈 크기를 입력해 주세요. 예: 4.6m, 500m, 1.2g',
+                               'Enter the expected genome size. Examples: 4.6m, 500m, 1.2g'))
         if not SIZE.match(v['read_cutoff']):
-            raise InputError('최소 리드 길이를 확인해 주세요. 예: 1k')
-        for key, label, low in (('parallel_jobs', '동시에 실행할 작업 수', 1), ('threads', '작업당 스레드 수', 2),
-                                ('sort_mem', '정렬 단계 메모리', 1), ('seed_depth', '시드 깊이', 1),
-                                ('pa_correction', '동시에 교정할 묶음 수', 1)):
+            raise InputError(T('최소 리드 길이를 확인해 주세요. 예: 1k', 'Check the minimum read length. Example: 1k'))
+        for key, label, low in (('parallel_jobs', T('동시에 실행할 작업 수', 'Parallel jobs'), 1),
+                                ('threads', T('작업당 스레드 수', 'Threads per job'), 2),
+                                ('sort_mem', T('정렬 단계 메모리', 'Memory for sorting'), 1),
+                                ('seed_depth', T('시드 깊이', 'Seed depth'), 1),
+                                ('pa_correction', T('동시에 교정할 묶음 수', 'Parallel correction batches'), 1)):
             if not v[key].isdigit() or int(v[key]) < low:
-                raise InputError(f'{label}에는 {low} 이상의 정수를 입력해 주세요.')
+                raise InputError(T(f'{label}에는 {low} 이상의 정수를 입력해 주세요.', f'{label}: enter a whole number of {low} or more.'))
         for f in files:
             if '\n' in f or f != f.strip():
-                raise InputError('파일 이름 앞뒤에 공백이 있으면 읽을 수 없습니다:\n' + f)
+                raise InputError(T('파일 이름 앞뒤에 공백이 있으면 읽을 수 없습니다:\n',
+                                   'Files whose names start or end with a space cannot be read:\n') + f)
         bad = [c for c in ';#' if c in outdir]
         if bad:
-            raise InputError('저장 폴더 경로에는 ; 와 # 을 쓸 수 없습니다.')
+            raise InputError(T('저장 폴더 경로에는 ; 와 # 을 쓸 수 없습니다.', 'The path of the output folder must not contain ; or #.'))
 
         extra = extra_lines(v['cfg_extra'], RESERVED + ('input_fofn',))
         if 'correction_options' in extra and '-p' not in extra['correction_options'].split():
@@ -180,7 +208,8 @@ nextgraph_options = {v['nextgraph_options'] or '-a 1'}
             f.write(cfg)
         script = os.path.join(self.engine_dir(), 'nextDenovo.py')
         if not os.path.exists(script):
-            raise InputError('NextDenovo 엔진을 찾을 수 없습니다. 압축을 모두 풀었는지 확인해 주세요.\n' + script)
+            raise InputError(T('NextDenovo 엔진을 찾을 수 없습니다. 압축을 모두 풀었는지 확인해 주세요.\n',
+                               'The NextDenovo engine was not found. Make sure that the ZIP file was unpacked completely.\n') + script)
         return [python_exe(), '-X', 'utf8', '-u', script, 'run.cfg']
 
     def parse(self, line):

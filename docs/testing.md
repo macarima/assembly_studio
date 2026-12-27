@@ -12,6 +12,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 - `tests/guiex.py`: 프로그램 하나의 예제
 - `tests/handoff.py`: NextDenovo 예제를 조립한 뒤 NextPolish로 이어서 다듬기
 - `tests/cfgrun.py`: 설정 파일 불러오기와 자주 쓰는 설정
+- `tests/language.py`: 한국어/영어 전환과 빠진 번역 검사. 엔진 없이 리눅스에서도 돌아갑니다: `QT_QPA_PLATFORM=offscreen python3 tests/language.py app`
 - `macos/intel-test/`: Claude 없이 맥에서 직접 돌리는 시험 도구. 스레드 수를 고정했을 때의 기준 MD5가 `evaluate.py`에 있습니다.
 
 ## 예제의 정상 결과

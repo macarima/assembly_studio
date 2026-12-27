@@ -2,8 +2,9 @@ import gzip
 import os
 import re
 
+from ..lang import T
 from .base import ROOT, Assembler, Field, InputError, fasta_stats, python_exe, whole
-from .cfg import EXTRA_TIP, RESERVED, SIZE, CfgImport, extra_lines, is_yes, missing_note, most_common, numbers, take
+from .cfg import RESERVED, SIZE, CfgImport, extra_lines, extra_tip, is_yes, missing_note, most_common, numbers, take
 from .nextdenovo import estimate_bases
 
 FILE_NAMES = ('genome', 'sgs_fofn', 'lgs_fofn', 'hifi_fofn')
@@ -40,37 +41,67 @@ def pair_up(files):
 class NextPolish(Assembler):
     id = 'nextpolish'
     name = 'NextPolish'
-    summary = '조립 결과의 염기 오류를 롱리드와 숏리드로 바로잡습니다. NextDenovo 결과에 이어서 쓰기 좋습니다.'
     available = True
-    job = '다듬기'
-    reads_label = '롱리드 (FASTA/FASTQ, .gz 가능, 숏리드만 쓰면 비워 두세요)'
     reads_optional = True
     assembly_field = 'genome'
-    stages = (
-        ('round', '다듬기 회차'), ('db_split', '리드 분할'), ('index.ref', '게놈 색인 (현재 회차)'), ('map.ref', '리드 정렬 (현재 회차)'),
-        ('merge.bam', '정렬 결과 병합 (현재 회차)'), ('polish.ref', '염기 교정 (현재 회차)'))
+
+    @property
+    def summary(self):
+        return T('조립 결과의 염기 오류를 롱리드와 숏리드로 바로잡습니다. NextDenovo 결과에 이어서 쓰기 좋습니다.',
+                 'Fixes base errors in an assembly with long and short reads. A good next step after NextDenovo.')
+
+    @property
+    def stages(self):
+        return (
+            ('round', T('다듬기 회차', 'Polishing round')),
+            ('db_split', T('리드 분할', 'Split reads')),
+            ('index.ref', T('게놈 색인 (현재 회차)', 'Index genome (this round)')),
+            ('map.ref', T('리드 정렬 (현재 회차)', 'Align reads (this round)')),
+            ('merge.bam', T('정렬 결과 병합 (현재 회차)', 'Merge alignments (this round)')),
+            ('polish.ref', T('염기 교정 (현재 회차)', 'Correct bases (this round)')))
+
+    @property
+    def job(self):
+        return T('다듬기', 'Polishing')
+
+    @property
+    def reads_label(self):
+        return T('롱리드 (FASTA/FASTQ, .gz 가능, 숏리드만 쓰면 비워 두세요)',
+                 'Long reads (FASTA/FASTQ, .gz allowed; empty for short reads only)')
 
     def fields(self):
         return [
-            Field('genome', '다듬을 조립 결과 (FASTA)', 'file', tip='NextDenovo라면 nd.asm.fasta 파일입니다.'),
-            Field('read_type', '롱리드 종류', 'choice', 'ont', (
+            Field('genome', T('다듬을 조립 결과 (FASTA)', 'Assembly to polish (FASTA)'), 'file',
+                  tip=T('NextDenovo라면 nd.asm.fasta 파일입니다.', 'From NextDenovo, this is nd.asm.fasta.')),
+            Field('read_type', T('롱리드 종류', 'Long read type'), 'choice', 'ont', (
                 ('ont', 'Oxford Nanopore (ONT)'), ('clr', 'PacBio CLR (Sequel)'), ('clr-rs', 'PacBio RS / RS II (CLR)'),
                 ('hifi', 'PacBio HiFi / CCS'))),
-            Field('short_reads', '숏리드 (Illumina, FASTQ)', 'files', optional=True,
-                  tip='R1과 R2 파일을 함께 추가하세요. 짝은 파일 이름의 _1/_2 또는 _R1/_R2로 찾습니다.'),
-            Field('long_rounds', '롱리드로 다듬는 횟수', default='2', tip='보통 1~3회면 충분합니다.'),
-            Field('short_rounds', '숏리드로 다듬는 횟수', default='2', tip='한 번에 두 단계(점수 사슬, k-mer 교정)를 실행합니다.'),
-            Field('parallel_jobs', '동시에 실행할 작업 수', default='1', tip='작업마다 정렬 메모리와 스레드를 따로 씁니다.'),
-            Field('threads', '작업당 스레드 수', default='4', resource=True),
-            Field('sort_mem', '정렬 메모리 (스레드당, MB)', default='1000', resource=True, advanced=True),
-            Field('hifi_reads', '추가 HiFi 리드', 'files', optional=True, advanced=True,
-                  tip='위의 롱리드가 ONT나 CLR일 때, HiFi 리드도 있으면 추가하세요.'),
-            Field('unpaired', '숏리드를 짝 없이 쓰기', 'bool', False, advanced=True, tip='싱글 엔드 데이터일 때 켜세요.'),
-            Field('min_read_len', '최소 롱리드 길이', default='1k', advanced=True),
-            Field('max_depth', '사용할 최대 깊이', default='100', advanced=True, tip='리드가 이보다 많으면 앞쪽 리드부터 이 깊이까지만 씁니다.'),
-            Field('extra_polish', '교정 추가 옵션', advanced=True, tip='예: -u (결과를 모두 대문자로)'),
-            Field('cfg_extra', 'run.cfg 추가 항목', 'lines', advanced=True, tip=EXTRA_TIP.replace('seed_cutoff = 10k', 'genome_size = 5m')),
-            Field('deltmp', '끝난 단계의 중간 파일 지우기', 'bool', True, advanced=True),
+            Field('short_reads', T('숏리드 (Illumina, FASTQ)', 'Short reads (Illumina, FASTQ)'), 'files', optional=True,
+                  tip=T('R1과 R2 파일을 함께 추가하세요. 짝은 파일 이름의 _1/_2 또는 _R1/_R2로 찾습니다.',
+                        'Add the R1 and R2 files together. They are paired by _1/_2 or _R1/_R2 in the file names.')),
+            Field('long_rounds', T('롱리드로 다듬는 횟수', 'Rounds with long reads'), default='2',
+                  tip=T('보통 1~3회면 충분합니다.', '1 to 3 rounds are usually enough.')),
+            Field('short_rounds', T('숏리드로 다듬는 횟수', 'Rounds with short reads'), default='2',
+                  tip=T('한 번에 두 단계(점수 사슬, k-mer 교정)를 실행합니다.', 'Each round runs two steps (score chain, k-mer correction).')),
+            Field('parallel_jobs', T('동시에 실행할 작업 수', 'Parallel jobs'), default='1',
+                  tip=T('작업마다 정렬 메모리와 스레드를 따로 씁니다.', 'Each job uses its own sorting memory and threads.')),
+            Field('threads', T('작업당 스레드 수', 'Threads per job'), default='4', resource=True),
+            Field('sort_mem', T('정렬 메모리 (스레드당, MB)',
+                                'Sorting memory (per thread, MB)'), default='1000', resource=True, advanced=True),
+            Field('hifi_reads', T('추가 HiFi 리드', 'Additional HiFi reads'), 'files', optional=True, advanced=True,
+                  tip=T('위의 롱리드가 ONT나 CLR일 때, HiFi 리드도 있으면 추가하세요.',
+                        'If the long reads above are ONT or CLR and you also have HiFi reads, add them here.')),
+            Field('unpaired', T('숏리드를 짝 없이 쓰기', 'Use short reads unpaired'), 'bool', False, advanced=True,
+                  tip=T('싱글 엔드 데이터일 때 켜세요.', 'Turn on for single-end data.')),
+            Field('min_read_len', T('최소 롱리드 길이', 'Minimum long read length'), default='1k', advanced=True),
+            Field('max_depth', T('사용할 최대 깊이', 'Maximum depth to use'), default='100', advanced=True,
+                  tip=T('리드가 이보다 많으면 앞쪽 리드부터 이 깊이까지만 씁니다.',
+                        'If there are more reads, only the first ones up to this depth are used.')),
+            Field('extra_polish', T('교정 추가 옵션', 'Additional correction options'), advanced=True,
+                  tip=T('예: -u (결과를 모두 대문자로)', 'Example: -u (result in upper case only)')),
+            Field('cfg_extra', T('run.cfg 추가 항목', 'Additional run.cfg items'), 'lines', advanced=True,
+                  tip=extra_tip('genome_size = 5m')),
+            Field('deltmp', T('끝난 단계의 중간 파일 지우기', 'Delete intermediate files of finished steps'), 'bool', True, advanced=True),
         ]
 
     def suggest(self, files, cpus, ram_gb):
@@ -190,40 +221,49 @@ class NextPolish(Assembler):
 
     def prepare(self, files, values, outdir, restart):
         v = {k: (x.strip() if isinstance(x, str) else x) for k, x in values.items()}
-        for key, label, low in (('long_rounds', '롱리드로 다듬는 횟수', 0), ('short_rounds', '숏리드로 다듬는 횟수', 0),
-                                ('parallel_jobs', '동시에 실행할 작업 수', 1), ('threads', '작업당 스레드 수', 1),
-                                ('sort_mem', '정렬 메모리', 100), ('max_depth', '사용할 최대 깊이', 1)):
+        for key, label, low in (('long_rounds', T('롱리드로 다듬는 횟수', 'Rounds with long reads'), 0),
+                                ('short_rounds', T('숏리드로 다듬는 횟수', 'Rounds with short reads'), 0),
+                                ('parallel_jobs', T('동시에 실행할 작업 수', 'Parallel jobs'), 1),
+                                ('threads', T('작업당 스레드 수', 'Threads per job'), 1),
+                                ('sort_mem', T('정렬 메모리', 'Sorting memory'), 100),
+                                ('max_depth', T('사용할 최대 깊이', 'Maximum depth to use'), 1)):
             if not v[key].isascii() or not v[key].isdigit() or int(v[key]) < low:
-                raise InputError(f'{label}에는 {low} 이상의 정수를 입력해 주세요.')
+                raise InputError(T(f'{label}에는 {low} 이상의 정수를 입력해 주세요.', f'{label}: enter a whole number of {low} or more.'))
         if not SIZE.match(v['min_read_len']):
-            raise InputError('최소 롱리드 길이를 확인해 주세요. 예: 1k')
+            raise InputError(T('최소 롱리드 길이를 확인해 주세요. 예: 1k', 'Check the minimum long read length. Example: 1k'))
         if not v['genome']:
-            raise InputError('다듬을 조립 결과를 골라 주세요.')
+            raise InputError(T('다듬을 조립 결과를 골라 주세요.', 'Choose the assembly to polish.'))
         short, extra_hifi = list(v['short_reads'] or []), list(v['hifi_reads'] or [])
         for f in [*files, *short, *extra_hifi, v['genome']]:
             if '\n' in f or f != f.strip():
-                raise InputError('파일 이름 앞뒤에 공백이 있으면 읽을 수 없습니다:\n' + f)
-        for label, path in (('저장 폴더', outdir), ('조립 결과', v['genome'])):
+                raise InputError(T('파일 이름 앞뒤에 공백이 있으면 읽을 수 없습니다:\n',
+                                   'Files whose names start or end with a space cannot be read:\n') + f)
+        for label, path in ((T('저장 폴더', 'Output folder'), outdir), (T('조립 결과', 'Assembly'), v['genome'])):
             if any(c in path for c in ';#'):
-                raise InputError(f'{label} 경로에는 ; 와 # 을 쓸 수 없습니다.')
+                raise InputError(T(f'{label} 경로에는 ; 와 # 을 쓸 수 없습니다.', f'{label}: the path must not contain ; or #.'))
         if head(v['genome']) != '>':
-            raise InputError('조립 결과가 FASTA 파일이 아닙니다:\n' + v['genome'])
+            raise InputError(T('조립 결과가 FASTA 파일이 아닙니다:\n', 'The assembly is not a FASTA file:\n') + v['genome'])
 
         lgs, hifi = ([], list(files) + extra_hifi) if v['read_type'] == 'hifi' else (list(files), extra_hifi)
         n_long, n_short = int(v['long_rounds']), int(v['short_rounds'])
         if short and not v['unpaired']:
             pairs = pair_up(short)
             if not pairs:
-                raise InputError('숏리드의 R1과 R2 짝을 찾지 못했습니다. 파일 이름이 sample_1.fq.gz, sample_2.fq.gz 또는 '
-                                 'sample_R1.fq.gz, sample_R2.fq.gz 꼴인지 확인해 주세요.\n싱글 엔드 데이터라면 고급 설정에서 '
-                                 '"숏리드를 짝 없이 쓰기"를 켜세요.')
+                raise InputError(T(
+                    '숏리드의 R1과 R2 짝을 찾지 못했습니다. 파일 이름이 sample_1.fq.gz, sample_2.fq.gz 또는 '
+                    'sample_R1.fq.gz, sample_R2.fq.gz 꼴인지 확인해 주세요.\n싱글 엔드 데이터라면 고급 설정에서 '
+                    '"숏리드를 짝 없이 쓰기"를 켜세요.',
+                    'Could not pair the R1 and R2 files of the short reads. The names should look like sample_1.fq.gz, '
+                    'sample_2.fq.gz or sample_R1.fq.gz, sample_R2.fq.gz.\nFor single-end data, turn on '
+                    '"Use short reads unpaired" in the advanced settings.'))
             bad = [f for f in pairs if head(f) != '@']
             if bad:
-                raise InputError('짝지은 숏리드는 FASTQ 파일이어야 합니다:\n' + bad[0])
+                raise InputError(T('짝지은 숏리드는 FASTQ 파일이어야 합니다:\n', 'Paired short reads must be FASTQ files:\n') + bad[0])
             short = pairs
         task = ('5' * n_long if lgs else '') + ('6' * n_long if hifi else '') + ('12' * n_short if short else '')
         if not task:
-            raise InputError('다듬는 데 쓸 롱리드나 숏리드를 추가하고, 횟수를 1 이상으로 정해 주세요.')
+            raise InputError(T('다듬는 데 쓸 롱리드나 숏리드를 추가하고, 횟수를 1 이상으로 정해 주세요.',
+                               'Add long or short reads to polish with, and set the number of rounds to 1 or more.'))
 
         extra = extra_lines(v['cfg_extra'], RESERVED + FILE_NAMES)
 
@@ -261,7 +301,8 @@ polish_options = -p {t} {v['extra_polish']}
         write('run.cfg', cfg)
         script = os.path.join(self.engine_dir(), 'nextPolish.py')
         if not os.path.exists(script):
-            raise InputError('NextPolish 엔진을 찾을 수 없습니다. 압축을 모두 풀었는지 확인해 주세요.\n' + script)
+            raise InputError(T('NextPolish 엔진을 찾을 수 없습니다. 압축을 모두 풀었는지 확인해 주세요.\n',
+                               'The NextPolish engine was not found. Make sure that the ZIP file was unpacked completely.\n') + script)
         return [python_exe(), '-X', 'utf8', '-u', script, 'run.cfg']
 
     def parse(self, line):

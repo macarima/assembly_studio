@@ -18,6 +18,8 @@ cp -r "$T"/{shiboken6,psutil} "$S/"; cp -r "$T"/*.dist-info "$S/"; rm -rf "$S"/p
 Q="$T/PySide6"; mkdir -p "$S/PySide6/plugins"
 cp "$Q"/{__init__,_config,_git_pyside_version}.py "$Q"/Qt{Core,Gui,Widgets}.pyd "$Q"/Qt6{Core,Gui,Widgets}.dll "$Q"/pyside6.abi3.dll "$Q"/{msvcp140,msvcp140_1,msvcp140_2,vcruntime140,vcruntime140_1}.dll "$S/PySide6/"
 for p in platforms/qwindows.dll styles imageformats/qico.dll; do mkdir -p "$S/PySide6/plugins/$(dirname $p)"; cp -r "$Q/plugins/$p" "$S/PySide6/plugins/$p"; done
+# OK, Cancel and the like in Korean
+mkdir -p "$S/PySide6/translations"; cp "$Q/translations/qtbase_ko.qm" "$S/PySide6/translations/"
 
 # engines, examples, window
 for t in nextdenovo nextpolish wtdbg2 flye; do bash "$R/ports/$t/win/install_engine.sh" "$D/engines/$t"; done
@@ -26,6 +28,6 @@ cp "$R/ports/nextpolish/test_data/"{lreads.fasta.gz,raw.genome.fasta,sreads.R1.f
 cp "$R/ports/flye/flye/tests/data/ecoli_500kb_reads_hifi.fastq.gz" "$D/examples/flye/"
 cp -r "$R/app/main.py" "$R/app/studio" "$D/app/"; find "$D/app" -name __pycache__ -prune -exec rm -rf {} +
 cp "$H/icon.ico" "$D/app/"; cp "$H/build/AssemblyStudio.exe" "$H/diagnose.cmd" "$D/"; cp "$R/LICENSE" "$D/LICENSE.txt"
-sed 's/$/\r/' "$H/README.txt" | sed '1s/^/\xef\xbb\xbf/' > "$D/README.txt"
+for l in ko en; do sed 's/$/\r/' "$H/README-$l.txt" | sed '1s/^/\xef\xbb\xbf/' > "$D/README-$l.txt"; done
 git -C "$R" archive --format=zip --prefix=assembly_studio/ -o "$D/source/assembly_studio-src.zip" HEAD
 echo "$D"

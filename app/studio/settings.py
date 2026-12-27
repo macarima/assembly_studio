@@ -11,6 +11,7 @@ from collections import Counter
 
 from .assemblers import ASSEMBLERS, InputError
 from .assemblers.cfg import missing_note, parse_cfg, read_text
+from .lang import T
 
 FILE_KINDS = ('file', 'files')
 
@@ -54,8 +55,9 @@ def other_tool(tool_id, assembler):
     if tool_id != assembler.id:
         name = next((a.name for a in ASSEMBLERS if a.id == tool_id), None)
         if not name:
-            raise InputError('이 프로그램에서 쓸 수 있는 설정 파일이 아닙니다.')
-        raise InputError(f'{name} 설정 파일입니다. 왼쪽에서 {name} 항목을 고른 뒤 불러와 주세요.')
+            raise InputError(T('이 프로그램에서 쓸 수 있는 설정 파일이 아닙니다.', 'This setting file is not for this program.'))
+        raise InputError(T(f'{name} 설정 파일입니다. 왼쪽에서 {name} 항목을 고른 뒤 불러와 주세요.',
+                           f'This is a setting file of {name}. Select {name} on the left, then load it.'))
 
 
 def load_file(path, assembler, fit=False):
@@ -63,14 +65,16 @@ def load_file(path, assembler, fit=False):
     try:
         text = read_text(path)
     except OSError as e:
-        raise InputError(f'설정 파일을 읽지 못했습니다.\n{e}') from None
+        raise InputError(T(f'설정 파일을 읽지 못했습니다.\n{e}', f'Could not read the setting file.\n{e}')) from None
     if text.lstrip().startswith('{'):
         return load_json(text, assembler, fit)
     cfg = parse_cfg(text)
     tool = Counter({a.id: len(set(a.cfg_names) & set(cfg)) for a in ASSEMBLERS if a.cfg_names}).most_common(1)[0]
     if not tool[1]:
-        raise InputError('설정 파일에서 읽을 수 있는 항목을 찾지 못했습니다.\n'
-                         'NextDenovo와 NextPolish의 run.cfg, 또는 이 프로그램에서 저장한 .json 파일을 골라 주세요.')
+        raise InputError(T('설정 파일에서 읽을 수 있는 항목을 찾지 못했습니다.\n'
+                           'NextDenovo와 NextPolish의 run.cfg, 또는 이 프로그램에서 저장한 .json 파일을 골라 주세요.',
+                           'No usable items were found in the setting file.\n'
+                           'Choose a run.cfg of NextDenovo or NextPolish, or a .json file saved by this program.'))
     other_tool(tool[0], assembler)
     values, files, notes = assembler.from_cfg(cfg, os.path.dirname(os.path.abspath(path)), fit)
     return Loaded(clean(assembler, values), files, notes)
@@ -83,7 +87,8 @@ def load_json(text, assembler, fit):
         if not isinstance(values, dict) or not (files is None or isinstance(files, list)):
             raise ValueError
     except (ValueError, KeyError, RecursionError):
-        raise InputError('이 프로그램에서 저장한 설정 파일이 아니거나 내용이 손상되었습니다.') from None
+        raise InputError(T('이 프로그램에서 저장한 설정 파일이 아니거나 내용이 손상되었습니다.',
+                           'This file was not saved by this program, or it is damaged.')) from None
     other_tool(tool, assembler)
     values, notes = clean(assembler, values), []
     if fit:

@@ -2,22 +2,28 @@
 
 [한국어](README.md) | English
 
-A desktop app for Windows and macOS that runs four programs for long-read genome assembly from one window. Unpack it and start: no WSL, no virtual machine, no installation.
+A desktop app for Windows and macOS that runs everything from read preprocessing to long-read genome assembly and polishing from one window. Unpack it and start: no WSL, no virtual machine, no installation.
 
-| Program | What it does | Original version | License |
-|---|---|---|---|
-| [NextDenovo](https://github.com/Nextomics/NextDenovo) | Corrects and assembles long reads | 2.5.2 | GPLv3 |
-| [NextPolish](https://github.com/Nextomics/NextPolish) | Polishes an assembly (short and long reads) | 1.4.1 | GPLv3 |
-| [wtdbg2](https://github.com/ruanjue/wtdbg2) | Fast long-read assembly | 2.5 (`b77c565`) | GPLv3 |
-| [Flye](https://github.com/mikolmogorov/Flye) | Long-read assembly | 2.9.7 | BSD-3-Clause |
+| Step | Program | What it does | Original version | License |
+|---|---|---|---|---|
+| Preprocessing | [fastp](https://github.com/OpenGene/fastp) | Trims adapters and poor quality from short reads | 1.4.0 | MIT |
+| Preprocessing | [FastQC](https://github.com/s-andrews/FastQC) | Checks read quality | 0.13.0 | GPLv3 |
+| Preprocessing | [GenomeScope 2.0](https://github.com/tbenavi1/genomescope2.0) | Genome size, heterozygosity and repeats from k-mers (R code rewritten in Python) | 2.1 | Apache-2.0 |
+| Preprocessing | [KMC](https://github.com/refresh-bio/KMC) | Counts the k-mers for GenomeScope | 3.2.4 | GPLv3 |
+| Assembly | [NextDenovo](https://github.com/Nextomics/NextDenovo) | Corrects and assembles long reads | 2.5.2 | GPLv3 |
+| Assembly | [wtdbg2](https://github.com/ruanjue/wtdbg2) | Fast long-read assembly | 2.5 (`b77c565`) | GPLv3 |
+| Assembly | [Flye](https://github.com/mikolmogorov/Flye) | Long-read assembly | 2.9.7 | BSD-3-Clause |
+| Polishing | [NextPolish](https://github.com/Nextomics/NextPolish) | Polishes an assembly (short and long reads) | 1.4.1 | GPLv3 |
+| Polishing | [Racon](https://github.com/isovic/racon) | Fast polishing with long reads | 1.5.0 | MIT |
 
-The current version is **0.2.4**. Changes are listed in [CHANGELOG.md](CHANGELOG.md) (in Korean).
+The current version is **0.3**. Changes are listed in [CHANGELOG.md](CHANGELOG.md) (in Korean).
 
 ## Features
 
 - Drop your read files, set read type and genome size, and the app fills in jobs and threads that suit your computer.
 - A run that was stopped or failed resumes from the same output folder.
-- One button continues a finished assembly in NextPolish.
+- One button hands a finished result to the next program, for example from fastp to FastQC, or an assembly to NextPolish or Racon.
+- Reports of the preprocessing programs open in the browser without internet.
 - Save settings you use often under a name, and load your own `run.cfg` (NextDenovo, NextPolish).
 - The window is available in Korean and English.
 - Every program comes with example data for a quick try.
@@ -47,7 +53,7 @@ The manuals in the archives explain how to start the app and where the results a
 ```
 app/        the window (Python, PySide6), the same source for all systems
   studio/assemblers/   form and start of each program
-ports/      source of the four programs, changed to run on Windows and macOS
+ports/      source of the programs, changed to run on Windows and macOS
   <program>/win/       compatibility code and build scripts for Windows
 windows/    Windows launcher, build and packaging scripts, manuals
 macos/      macOS compatibility code, build and packaging scripts, manuals, test kit for Intel Macs
@@ -66,4 +72,4 @@ Both the Windows and the macOS version are cross-compiled on Linux.
 
 Assembly Studio is under the [GPLv3](LICENSE). The programs in `ports/` are changed versions of other people's work and keep their own licenses, listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-If you publish results, please cite the original papers of the assemblers you used. Their repositories say how.
+If you publish results, please cite the original papers of the programs you used. Their repositories say how.

@@ -1,11 +1,11 @@
 #!/bin/bash
-# build.sh TARGET OUT [TOOL...]: builds the engines from ports/{nextdenovo,nextpolish,wtdbg2,flye} into OUT/<tool>/{bin,lib}
+# build.sh TARGET OUT [TOOL...]: builds the engines from ports/{nextdenovo,nextpolish,wtdbg2,flye,fastp,racon,genomescope} into OUT/<tool>/{bin,lib}
 #   TARGET: macos-arm64, macos-x64 (cross-compiled, needs: pip install ziglang),
 #           linux-arm64 (same code and compiler for tests under qemu), linux-x64-zig (same code and compiler as macos-x64),
 #           linux-x64 (gcc, reference)
 #   X86CPU: processor for the x64 targets of zig (default x86_64_v2 = up to SSE4.2 and popcnt, no AVX: the 2013 Mac Pro has no AVX2, Rosetta may lack AVX)
 set -eo pipefail; CLANG=
-T=$1; mkdir -p "$2"; OUT=$(cd "$2" && pwd); shift 2; TOOLS=${*:-zlib nextdenovo nextpolish wtdbg2 flye}
+T=$1; T0=$1; mkdir -p "$2"; OUT=$(cd "$2" && pwd); shift 2; TOOLS=${*:-zlib nextdenovo nextpolish wtdbg2 flye fastp racon genomescope}
 M=$(cd "$(dirname "$0")" && pwd); S=$(dirname "$M")/ports; ZIG="python3 -m ziglang"
 case $T in
 macos-arm64) CC="$ZIG cc -target aarch64-macos.12.0 -mcpu=apple_m1"; CXX="${CC/ cc / c++ }"; AR="$ZIG ar"; ARM=1; SH="-dynamiclib";;
@@ -106,5 +106,40 @@ b_flye() {
 	$CC $O/fl_mmmain/*.o $O/fl_mm.a $O/main_flye.o $O/compat.o $O/libz.a $LD -o $L/flye-minimap2
 	$CC $O/fl_sam/*.o $O/fl_hts/*.o $O/main_flye.o $O/compat.o $O/libz.a $LD -o $L/flye-samtools
 	$CXX $O/fl_mod/*.o $O/fl_mm.a $O/main_flye.o $O/compat.o $O/libz.a $LD -o $L/flye-modules
+}
+# C++ programs, whose own main() is compiled as tool_main: link_cxx OUT OBJDIR
+link_cxx() { mkdir -p "$(dirname "$OUT/$1")"; $CXX $(ls $O/$2/*.o) $O/main.o $O/compat.o $O/libz.a $LD -o "$OUT/$1"; }
+entry() { echo "int tool_main(int, char **); extern \"C\" int nd_real_main(int c, char **v) { return tool_main(c, v); }" > "$O/entry.cpp"; $CXX -O2 -c "$O/entry.cpp" -o "$O/$1/entry.o"; }
+b_fastp() {
+	cd "$S/fastp"; local T=third_party f m I X="$CXX -std=c++17 -O3 $W $DEF"; mkdir -p "$O/fp"
+	I="-I$T/isa-l/include -I$T/isa-l/include/isa-l -I$T/libdeflate -I$T/highway -I."
+	{ SRCS=$(find $T/libdeflate/lib -name '*.c'); c fp $I
+	SRCS="$T/isa-l/igzip/igzip_inflate.c $T/isa-l/igzip/hufftables_c.c $T/isa-l/dispatch.c"; c fp $I
+	if [ $ARM ]; then echo "$CC $DEF -D__ASSEMBLY__ $I -I$T/isa-l/igzip -I$T/isa-l/igzip/aarch64 -c $T/isa-l/igzip/aarch64/igzip_decode_huffman_code_block_aarch64.S -o $O/fp/decode.o" | sed "s/-include [^ ]*//"
+	else for f in igzip_decode_block_stateless_01 igzip_decode_block_stateless_04 rfc1951_lookup; do echo "nasm -f $([[ $T0 = macos* ]] && echo macho64 --gprefix _ || echo elf64) -I $T/isa-l/include/ -I $T/isa-l/igzip/ $T/isa-l/igzip/$f.asm -o $O/fp/$f.o"; done; fi
+	for f in $T/highway/hwy/*.cc src/*.cpp; do m=; [ $f = src/main.cpp ] && m=-Dmain=tool_main; echo "$X $I $m -c $f -o $O/fp/$(basename ${f%.c*}).cc.o"; done; } | par
+	entry fp; link_cxx fastp/bin/fastp fp
+}
+b_racon() {
+	cd "$S/racon"; local T=third_party f m X SSE= A=$O/rc/a; mkdir -p "$O/rc"
+	[ $ARM ] && SSE=$SIMD; [ "$T0" = linux-x64 ] && SSE=-msse4.1
+	X="$CXX -std=c++14 -O3 $W $DEF -DNDEBUG $([ $ARM ] || echo -DSPOA_GENERATE_DISPATCH) -DVERSION='\"1.5.0\"' -I$T/spoa/include -I$T/edlib -I$T/bioparser/include -I$T/thread_pool/include"
+	{ for f in src/{logger,overlap,polisher,sequence,window,main}.cpp $T/edlib/edlib.cpp $T/spoa/src/{alignment_engine,graph,sisd_alignment_engine,simd_alignment_engine_dispatcher,simd_alignment_engine_dispatch}.cpp; do m=; [ $f = src/main.cpp ] && m=-Dmain=tool_main; echo "$X $SSE $m -c $f -o $O/rc/$(basename $f .cpp).o"; done
+	# the copy for AVX2 is linked last: the linker keeps the first copy of shared inline functions, and that has to run without AVX2
+	[ $ARM ] || echo "$(echo "$X" | sed 's/-mcpu=[^ ]*/-mcpu=x86_64_v3/') $([ $CLANG ] || echo -mavx2) -c $T/spoa/src/simd_alignment_engine_dispatch.cpp -o $O/rc/z_avx2.o"; } | par
+	entry rc; link_cxx racon/bin/racon rc
+	[ -f "$OUT/wtdbg2/bin/minimap2" ] && cp "$OUT/wtdbg2/bin/minimap2" "$OUT/racon/bin/" || echo "build wtdbg2 first: Racon uses its minimap2" >&2
+}
+b_genomescope() {
+	cd "$S/genomescope/kmc"; local f v X="$CXX -std=c++14 -O3 $W $DEF -DMAX_K=32 -include cstring -include string -I."; mkdir -p "$O"/{gs,gh}
+	{ for f in mem_disk_file rev_byte bkb_writer cpu_info bkb_reader fastq_reader timer develop kb_completer kb_storer kmer splitter kb_collector kmc_runner kff_writer; do echo "$X -c kmc_core/$f.cpp -o $O/gs/$f.o"; done
+	if [ $ARM ]; then echo "$X -c kmc_core/raduls_neon.cpp -o $O/gs/raduls_neon.o"
+	else for f in sse2:x86_64 sse41:x86_64_v2 avx:x86_64_v2+avx avx2:x86_64_v3; do
+		v=$(echo ${f%:*} | sed 's/sse41/sse4.1/'); echo "$(echo "$X" | sed "s/-mcpu=[^ ]*/-mcpu=${f#*:}/") $([ $CLANG ] || echo -m$v) -c kmc_core/raduls_${f%:*}.cpp -o $O/gs/z_raduls_${f%:*}.o"; done; fi
+	for f in mmer kmc_file kmer_api; do echo "$X -c kmc_api/$f.cpp -o $O/gh/$f.o"; done
+	echo "$X -Dmain=tool_main -c kmc_CLI/kmc.cpp -o $O/gs/kmc.o"
+	echo "$X -Dmain=tool_main -c kmc_histogram.cpp -o $O/gh/kmc_histogram.o"; } | par
+	cp "$O"/gh/{mmer,kmc_file,kmer_api}.o "$O/gs/"
+	entry gs; entry gh; link_cxx genomescope/bin/kmc gs; link_cxx genomescope/bin/kmc_histogram gh
 }
 for t in $TOOLS; do echo "== $t"; b_$t; done

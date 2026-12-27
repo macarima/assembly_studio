@@ -2,13 +2,14 @@
 
 Everything is cross-compiled on Linux; no Mac or Xcode is needed.
 
-1. `pip install ziglang==0.17.1` and `cargo install apple-codesign` (0.29.0).
+1. `pip install ziglang==0.17.1` and `cargo install apple-codesign` (0.29.0); `apt install nasm openjdk-21-jdk-headless`.
 2. `macos/build.sh macos-arm64 BUILD`
 3. `python3 -m ziglang cc -target aarch64-macos.12.0 -O2 macos/launcher.c -s -o BUILD/AssemblyStudio`
 4. `macos/conda.py REPODATA osx-arm64 PYTHON` downloads Python 3.13 and its libraries from conda-forge
    (REPODATA: https://conda.anaconda.org/conda-forge/osx-arm64/repodata.json.zst).
-5. Unpack the macOS wheels of PySide6-Essentials 6.9.3, shiboken6 6.9.3 and psutil 7.2.2 into WHEELS.
-6. `python3 macos/package.py BUILD PYTHON WHEELS RCODESIGN OUT`
+5. Unpack the macOS wheels of PySide6-Essentials 6.9.3, shiboken6 6.9.3, psutil 7.2.2 and numpy 2.5.5 into WHEELS,
+   and the `openjdk` 21 package of conda-forge for osx-arm64; JMODS is its folder `lib/jvm/jmods` (FastQC gets a small Java made from it).
+6. `python3 macos/package.py BUILD PYTHON WHEELS JMODS RCODESIGN OUT`
 
 `macos/build.sh linux-arm64 DIR` builds the same code with the same compiler for ARM Linux (runs under qemu), and
 `macos/build.sh linux-x64 DIR` builds the reference with gcc. `tests/run_all_macos.py` runs the examples through the window on a Mac.
@@ -23,7 +24,7 @@ What differs from Linux:
 ## Intel Macs (macOS 12 to 26)
 
 Same steps with these differences: `macos/build.sh macos-x64 BUILD`; launcher with `-target x86_64-macos.12.0`; `macos/conda.py REPODATA osx-64 PYTHON`
-(repodata of osx-64); the psutil wheel `macosx_10_9_x86_64`; `python3 macos/package.py BUILD PYTHON WHEELS RCODESIGN OUT x64`.
+(repodata of osx-64); the wheels `macosx_10_9_x86_64` (psutil) and `macosx_10_13_x86_64` (numpy); openjdk of osx-64; `python3 macos/package.py BUILD PYTHON WHEELS JMODS RCODESIGN OUT x64`.
 
 - The engines use SSE4.2 and popcnt, no AVX: the oldest Mac with macOS 12, the 2013 Mac Pro, has no AVX2.
 - `macos/build.sh linux-x64-zig DIR` builds the same code with the same compiler and libc++ for x86 Linux, to test it without a Mac.

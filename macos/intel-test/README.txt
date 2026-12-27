@@ -9,7 +9,7 @@ Assembly Studio 인텔 맥 평가 프로그램 (macOS 12 이상)
 4. 끝나면 "보내주세요-날짜.zip" 파일이 만들어지고 Finder에 표시됩니다. 이 파일 하나만 보내 주세요.
 
 [하는 일]
-1부 (약 10분): 맥 정보 기록, 모든 프로그램이 열리는지 확인, 앱 열기, 네 프로그램의 예제를 돌려 리눅스 결과와 비교
+1부 (약 10분): 맥 정보 기록, 모든 프로그램이 열리는지 확인, 앱 열기, NextDenovo, NextPolish, wtdbg2, Flye의 예제를 돌려 리눅스 결과와 비교
 2부 (선택, 수 시간): 실제 대장균 리드로 시간, 최대 메모리, 조립 결과 측정
    2부를 하려면 대장균 리드 파일 다섯 개를 이 폴더 안 data 폴더에 넣고 실행하세요. 없으면 1부만 합니다.
    ecoli_hifi.fasta.gz, ecoli_ont.fasta.gz, ecoli_rs.fasta.gz, ecoli_il_1.fastq.gz, ecoli_il_2.fastq.gz

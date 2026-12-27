@@ -1,6 +1,6 @@
-"""Interface between the window and one assembler.
+"""Interface between the window and one tool: an assembler, or a program for the work before or after the assembly.
 
-To add an assembler, subclass Assembler, list it in assemblers/__init__.py and put
+To add a tool, subclass Assembler, list it in assemblers/__init__.py and put
 its programs in engines/<id>/. The window builds its form from fields().
 """
 import os
@@ -32,6 +32,9 @@ class Field:
 READ_KIND = {'ont-old': 'ont', 'ont-corr': 'ont', 'clr-corr': 'clr', 'clr-rs': 'clr'}
 
 
+READ_EXT = ('.fa', '.fasta', '.fq', '.fastq', '.fna', '.fa.gz', '.fasta.gz', '.fq.gz', '.fastq.gz', '.fna.gz')
+
+
 class InputError(Exception):
     pass
 
@@ -40,7 +43,10 @@ class Assembler:
     id = ''
     name = ''
     available = False
+    section = 'assembly'  # preprocess | assembly | polish: the group in the list on the left
     reads_optional = False
+    read_ext = READ_EXT  # endings of the files that the list of reads takes
+    report = False  # the result is a page to open in the browser
     assembly_field = ''  # key of the 'file' field that takes an assembly made by another tool
 
     # texts are looked up each time, because the user can change the language
@@ -87,8 +93,13 @@ class Assembler:
         """-> (threads, GB of RAM) that the settings ask for at the same time, as far as they say"""
         return whole(values.get('threads')), 0
 
-    def from_run(self, other, files, values, assembly):
-        """a finished run of `other` -> (files, values) that continue with this tool"""
+    def follows(self, other):
+        """can this tool go on with the result of `other`?"""
+        return bool(self.assembly_field) and other.section != 'preprocess' and other is not self
+
+    def from_run(self, other, files, values, result):
+        """a finished run of `other` and the path of its result -> (files, values) that continue with this tool;
+        files None: leave the list of reads as it is"""
         out = {}
         fd = next((f for f in self.fields() if f.key == 'read_type'), None)
         if fd and values.get('read_type'):
@@ -97,7 +108,7 @@ class Assembler:
             t = t if t in offered else READ_KIND.get(t, t)
             if t in offered:
                 out['read_type'] = t
-        out[self.assembly_field] = assembly
+        out[self.assembly_field] = result
         return list(files), out
 
     def prepare(self, files, values, outdir, restart):
@@ -109,7 +120,7 @@ class Assembler:
         return None
 
     def result(self, outdir):
-        """-> (path of the assembly, [((Korean label, English label), value), ...]) or None"""
+        """-> (path of the assembly or report, [((Korean label, English label), value), ...]) or None"""
         return None
 
 

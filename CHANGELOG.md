@@ -2,6 +2,13 @@
 
 세 배포판(Windows, macOS Apple silicon, macOS Intel)은 0.2.3부터 같은 번호와 같은 기능으로 나옵니다.
 
+## 0.3 (2026-12-27)
+- 프로그램 목록을 전처리, 조립, 다듬기(Polishing) 세 부분으로 나눴습니다.
+- 전처리: fastp 1.4.0, FastQC 0.13.0, GenomeScope 2.1(k-mer는 KMC 3.2.4로 셈)을 추가했습니다. 결과 보고서를 브라우저에서 봅니다.
+- 다듬기: Racon 1.5.0을 추가했습니다.
+- 결과 아래의 버튼으로 다음 프로그램에 결과를 넘깁니다. fastp로 정리한 리드는 FastQC, GenomeScope, NextPolish로, 조립 결과는 NextPolish와 Racon으로 갑니다.
+- NextDenovo, NextPolish, wtdbg2, Flye는 0.2.4와 같습니다.
+
 ## 0.2.4 (2026-12-27)
 - 화면, 메시지, 설명서를 한국어와 영어로 제공합니다. 왼쪽 아래에서 고르며, 실행 중에도 바꿀 수 있습니다.
 - 처음에는 컴퓨터의 언어를 따릅니다. 한국어가 아니면 영어로 열립니다.

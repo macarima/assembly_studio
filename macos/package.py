@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""package.py BUILD PYTHON WHEELS RCODESIGN OUT [arm64|x64]: puts AssemblyStudio.app together on Linux.
+"""package.py BUILD PYTHON WHEELS JMODS RCODESIGN OUT [arm64|x64]: puts AssemblyStudio.app together on Linux.
 
 BUILD: macos-arm64 or macos-x64 output of build.sh; PYTHON: unpacked conda-forge python 3.13 for osx-arm64 or osx-64 with its libraries;
-WHEELS: folder with the unpacked wheels of PySide6-Essentials, shiboken6 and psutil; RCODESIGN: from "cargo install apple-codesign"
+WHEELS: folder with the unpacked wheels of PySide6-Essentials, shiboken6, psutil and numpy;
+JMODS: jmods folder of a JDK 21 for the Mac, see ports/fastqc/build.sh; RCODESIGN: from "cargo install apple-codesign"
 """
 import glob
 import os
@@ -12,15 +13,15 @@ import struct
 import subprocess
 import sys
 
-VERSION = '0.2.4'
+VERSION = '0.3'
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.dirname(HERE)
-build, py, wheels, rcodesign, out = map(os.path.abspath, sys.argv[1:6])
+build, py, wheels, jmods, rcodesign, out = map(os.path.abspath, sys.argv[1:7])
 app = os.path.join(out, 'AssemblyStudio.app')
 res = os.path.join(app, 'Contents', 'Resources')
 rt = os.path.join(res, 'runtime')
 site = os.path.join(rt, 'lib', 'python3.13', 'site-packages')
-ARCH = sys.argv[6] if len(sys.argv) > 6 else 'arm64'
+ARCH = sys.argv[7] if len(sys.argv) > 7 else 'arm64'
 CPU = {'arm64': 0x0100000C, 'x64': 0x01000007}[ARCH]
 
 
@@ -68,6 +69,7 @@ for d in glob.glob(os.path.join(py, 'info', '*', 'info', 'licenses')):
 os.makedirs(site)
 for d in ('shiboken6', 'psutil'):
     shutil.copytree(os.path.join(wheels, d), os.path.join(site, d), ignore=shutil.ignore_patterns('tests', '*.pyi', '__pycache__'))
+subprocess.check_call([os.path.join(SRC, 'ports', 'common', 'copy_numpy.sh'), wheels, site])
 for d in glob.glob(os.path.join(wheels, '*.dist-info')):
     shutil.copytree(d, os.path.join(site, os.path.basename(d)))
 Q, q = os.path.join(wheels, 'PySide6'), os.path.join(site, 'PySide6')
@@ -82,7 +84,7 @@ for n in ('platforms/libqcocoa', 'platforms/libqoffscreen', 'styles/libqmacstyle
 copy(os.path.join(Q, 'Qt', 'translations', 'qtbase_ko.qm'), os.path.join(q, 'Qt', 'translations', 'qtbase_ko.qm'))
 
 # engines, examples, window
-subprocess.check_call([os.path.join(HERE, 'install_engines.sh'), build, res])
+subprocess.check_call([os.path.join(HERE, 'install_engines.sh'), build, res, jmods])
 for d in ('main.py', 'studio'):
     s = os.path.join(SRC, 'app', d)
     if os.path.isdir(s):

@@ -2,7 +2,8 @@
 
 ## 새 프로그램 추가하기
 
-1. `app/studio/assemblers/`에 `Assembler`의 하위 클래스를 만들고 `__init__.py`의 목록에 넣습니다. 창은 `fields()`를 보고 양식을 만듭니다.
+1. `app/studio/assemblers/`에 `Assembler`의 하위 클래스를 만들고 `__init__.py`의 목록에 넣습니다. `section`이 왼쪽 목록의 자리(전처리, 조립, 다듬기)를 정하고, 창은 `fields()`를 보고 양식을 만듭니다.
+   여러 명령을 차례로 돌리는 프로그램은 `steps.py`의 `ScriptTool`과 `ports/common/steps.py`를 쓰면 됩니다. `follows()`와 `from_run()`을 채우면 앞 단계의 결과 아래에 이어서 실행하는 버튼이 생깁니다.
 2. 소스를 `ports/<id>/`에 두고 `win/build.sh`와 `win/install_engine.sh`를 만듭니다. 앱은 `engines/<id>/`에서 프로그램을 찾습니다.
 3. `windows/build.sh`, `windows/package.sh`, `macos/build.sh`, `macos/install_engines.sh`에 추가합니다.
 
@@ -24,6 +25,15 @@
 - clang에는 중첩 함수가 없어서 wtdbg2의 중첩 함수는 block으로 바꿨습니다.
 - 스레드 스택은 512 KB, 열 수 있는 파일은 256개가 기본이라 둘 다 늘립니다.
 - libc++의 `std::sort`는 힙 정렬로 넘어갈 때 `it[n]`을 씁니다. Flye의 반복자가 이때 스스로 움직여 멈췄습니다.
+
+## 전처리 프로그램과 Racon
+
+- GenomeScope는 R과 `minpack.lm`에 의존해서 계산을 numpy로 옮겼습니다 (`ports/genomescope/genomescope`). LM 반복까지 원본과 같아서 배수성 1~3에서는 출력이 원본과 같습니다. 배수성 4 이상에서 봉우리가 뚜렷하지 않으면 반올림 차이로 원본의 오차 범위 안에서 달라질 수 있습니다.
+- FastQC는 Java 그대로이고, `jlink`로 만든 약 50 MB의 Java를 함께 넣습니다. Fast5 입력은 뺐습니다. Windows의 Java는 앱 폴더 경로에 한글이 있으면 시작하지 못해서 짧은 경로를 씁니다.
+- fastp 보고서는 원래 plotly를 인터넷에서 불러옵니다. 실행 스크립트가 함께 든 plotly를 보고서 안에 넣습니다.
+- `std::sort`는 같은 값의 순서를 정하지 않아 libc++와 libstdc++에서 Racon 결과가 달라집니다. `ports/racon/src/gnu_sort.hpp`가 libstdc++의 순서를 씁니다.
+- AVX2로 컴파일한 오브젝트는 맨 뒤에 링크합니다. 링커가 겹치는 인라인 함수의 첫 번째 것을 남기므로, 앞에 두면 AVX2가 없는 컴퓨터에서 멈춥니다.
+- Windows에서 `stat()`은 한글 경로를 찾지 못합니다. `ports/common/utf8_stat.h`를 씁니다.
 
 ## 실행마다 달라지는 결과
 

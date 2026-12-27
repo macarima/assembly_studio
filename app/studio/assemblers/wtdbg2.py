@@ -1,20 +1,13 @@
 import json
 import os
 import re
-import shlex
 
 from ..lang import T
 from .base import ROOT, Assembler, Field, InputError, fasta_stats, python_exe, whole
 from .nextdenovo import SIZE, estimate_bases
+from .steps import split_options
 
 PRESET = {'ont': 'ont', 'clr': 'sq', 'clr-rs': 'rs', 'hifi': 'ccs'}
-
-
-def split_options(text, label):
-    try:
-        return shlex.split(text)
-    except ValueError:
-        raise InputError(T(f'{label}의 따옴표를 확인해 주세요.', f'Check the quotation marks in: {label}')) from None
 
 
 class Wtdbg2(Assembler):

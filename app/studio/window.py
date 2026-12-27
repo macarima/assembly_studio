@@ -5,7 +5,7 @@ import subprocess
 import sys
 import time
 
-from PySide6.QtCore import QLibraryInfo, QLocale, QStandardPaths, Qt, QThread, QTimer, QTranslator, QUrl, Signal
+from PySide6.QtCore import QLibraryInfo, QLocale, QSize, QStandardPaths, Qt, QThread, QTimer, QTranslator, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QFontDatabase, QIcon, QPalette
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout, QFrame, QGraphicsOpacityEffect, QGroupBox, QHBoxLayout,
@@ -13,14 +13,13 @@ from PySide6.QtWidgets import (
     QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QScrollArea,
     QSplitter, QStackedWidget, QTabWidget, QToolButton, QVBoxLayout, QWidget)
 
-from .assemblers import ASSEMBLERS, InputError
-from .assemblers.base import ROOT
+from .assemblers import ASSEMBLERS, SECTIONS, InputError
+from .assemblers.base import READ_EXT, ROOT
 from .lang import LANGUAGES, T, follow, language, say, set_language
 from .runner import Runner, keep_awake
 from .settings import FILE_KINDS, Presets, clean, load_file, save_file, without_files, write_json
 
 APP = 'Assembly Studio'
-READ_EXT = ('.fa', '.fasta', '.fq', '.fastq', '.fna', '.fa.gz', '.fasta.gz', '.fq.gz', '.fastq.gz', '.fna.gz')
 STATE_FILE = 'studio.json'
 SIZE_ROLE = Qt.UserRole + 1
 WAITING = '대기', 'waiting'
@@ -28,8 +27,8 @@ MAC = sys.platform == 'darwin'
 MEMORY_LIMIT = 0.85  # of the RAM; beyond it macOS starts to swap and becomes unusable
 
 
-def file_filter():
-    return T('서열 파일', 'Sequence files') + f' ({" ".join("*" + e for e in READ_EXT)});;' + all_files()
+def file_filter(endings=READ_EXT):
+    return T('서열 파일', 'Sequence files') + f' ({" ".join("*" + e for e in endings)});;' + all_files()
 
 
 def all_files():
@@ -92,8 +91,9 @@ def elapsed(sec):
 class FileList(QListWidget):
     changed = Signal()
 
-    def __init__(self):
+    def __init__(self, endings=READ_EXT):
         super().__init__()
+        self.endings = endings
         self.setAcceptDrops(True)
         self.setSelectionMode(QListWidget.ExtendedSelection)
         self.setMinimumHeight(90)
@@ -135,7 +135,7 @@ class FileList(QListWidget):
 
     def dropEvent(self, e):
         paths = [u.toLocalFile() for u in e.mimeData().urls()]
-        self.add(p for p in paths if p.lower().endswith(READ_EXT))
+        self.add(p for p in paths if p.lower().endswith(self.endings))
         e.acceptProposedAction()
 
 
@@ -278,7 +278,7 @@ class ResultLoader(QThread):
 class AssemblerPage(QWidget):
     """form, progress and log of one assembler"""
     state_changed = Signal()
-    hand_over = Signal(object, list, dict)  # next tool, reads, values
+    hand_over = Signal(object, object, dict)  # next tool, reads or None, values
 
     def __init__(self, assembler):
         super().__init__()
@@ -338,7 +338,7 @@ class AssemblerPage(QWidget):
         box = QGroupBox()
         follow(box, lambda box=box: box.setTitle(self.a.reads_label))
         b = QVBoxLayout(box)
-        self.files = FileList()
+        self.files = FileList(self.a.read_ext)
         self.files.changed.connect(self.suggest)
         b.addWidget(self.files)
         row = QHBoxLayout()
@@ -488,19 +488,26 @@ class AssemblerPage(QWidget):
         self.result_label = QLabel(textFormat=Qt.RichText)
         self.result_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
         r.addWidget(self.result_label)
-        row = QHBoxLayout()
         self.open_btn = button('결과 폴더 열기', 'Open result folder',
                                lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(self.result_dir)))
-        row.addWidget(self.open_btn)
+        buttons = [self.open_btn]
+        if self.a.report:
+            self.report_btn = button('보고서 열기', 'Open report',
+                                     lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(self.result_path)))
+            buttons.insert(0, self.report_btn)
         for b in ASSEMBLERS:
-            if b.available and b.assembly_field and b is not self.a:
+            if b.available and b.follows(self.a):
                 btn = button('', '', lambda b=b: self.hand_over.emit(
                     b, *b.from_run(self.a, self.run_files, self.run_values, self.result_path)))
                 follow((btn, 'setText'), lambda b=b, btn=btn: btn.setText(
                     T(f'{b.name}에서 이어서 {b.job}', f'Continue in {b.name}')))
+                buttons.append(btn)
+        for i in range(0, len(buttons), 2):
+            row = QHBoxLayout()
+            for btn in buttons[i:i + 2]:
                 row.addWidget(btn)
-        row.addStretch()
-        r.addLayout(row)
+            row.addStretch()
+            r.addLayout(row)
         self.result_box.hide()
         lay.addSpacing(8)
         lay.addWidget(self.result_box)
@@ -536,7 +543,7 @@ class AssemblerPage(QWidget):
         self.set_values({k: v for k, v in s.items() if k not in self.touched})
 
     def pick_files(self):
-        paths, _ = QFileDialog.getOpenFileNames(self, T('리드 파일 선택', 'Choose read files'), '', file_filter())
+        paths, _ = QFileDialog.getOpenFileNames(self, T('리드 파일 선택', 'Choose read files'), '', file_filter(self.a.read_ext))
         self.files.add(paths)
 
     def pick_out(self):
@@ -688,12 +695,13 @@ class AssemblerPage(QWidget):
         return True if box.clickedButton() is yes else False if box.clickedButton() is no else None
 
     def receive(self, files, values):
-        """take over reads and assembly from a finished run"""
-        self.files.clear()
+        """take over what a finished run of another tool gives; files None: leave the reads as they are"""
+        if files is not None:
+            self.files.clear()
         self.touched.clear()
         self.out_edit.clear()
         self.set_values(values)
-        self.files.add(files)
+        self.files.add(files or [])
 
     def load_example(self):
         files, values = self.a.example()
@@ -902,6 +910,7 @@ class AssemblerPage(QWidget):
 class PlannedPage(QWidget):
     def __init__(self, assembler):
         super().__init__()
+        self.a = assembler
         lay = QVBoxLayout(self)
         t = QLabel(f'<h2>{assembler.name}</h2><p>{assembler.summary}</p><p>{T("아직 포팅하지 않았습니다.", "Not ported yet.")}</p>')
         t.setAlignment(Qt.AlignCenter)
@@ -914,28 +923,22 @@ class Window(QMainWindow):
         self.setWindowTitle(APP)
         self.resize(1240, 800)
         self.list = QListWidget()
-        self.list.setFixedWidth(170)
+        self.list.setFixedWidth(190)
         self.pages = []
         self.stack = QStackedWidget()
-        for a in ASSEMBLERS:
-            item = QListWidgetItem()
-            follow((self, a.id), lambda a=a, item=item: (
-                item.setText(a.name if a.available else a.name + T('\n준비 중', '\nnot ready')), item.setToolTip(a.summary)))
-            self.list.addItem(item)
-            page = AssemblerPage(a) if a.available else PlannedPage(a)
-            if a.available:
-                page.state_changed.connect(self.update_title)
-                page.hand_over.connect(self.open_with)
-                self.pages.append(page)
-            self.stack.addWidget(page)
-        self.list.setSpacing(4)
-        self.list.currentRowChanged.connect(self.stack.setCurrentIndex)
-        self.list.setCurrentRow(0)
+        for section, *name in SECTIONS:
+            self.add_heading(name)
+            for a in ASSEMBLERS:
+                if a.section == section:
+                    self.add_tool(a)
+        self.list.setSpacing(2)
+        self.list.currentItemChanged.connect(lambda item: item and self.stack.setCurrentIndex(item.data(Qt.UserRole)))
+        self.select(ASSEMBLERS[0])
         c = QWidget()
         lay = QHBoxLayout(c)
         left = QVBoxLayout()
         head = QLabel()
-        say(head, 'setText', '어셈블러', 'Assembler')
+        say(head, 'setText', '프로그램', 'Tools')
         left.addWidget(head)
         left.addWidget(self.list, 1)
         cpus, ram = machine()
@@ -963,6 +966,35 @@ class Window(QMainWindow):
         lay.addWidget(self.stack, 1)
         self.setCentralWidget(c)
 
+    def add_heading(self, name):
+        """name of a section in the list: cannot be selected"""
+        item = QListWidgetItem()
+        item.setFlags(Qt.NoItemFlags)
+        f = item.font(); f.setBold(True); item.setFont(f)
+        item.setForeground(self.palette().color(QPalette.WindowText))
+        follow((self, name[1]), lambda: item.setText(T(*name)))
+        if self.list.count():
+            item.setSizeHint(QSize(0, 40))
+            item.setTextAlignment(Qt.AlignLeft | Qt.AlignBottom)
+        self.list.addItem(item)
+
+    def add_tool(self, a):
+        item = QListWidgetItem()
+        item.setData(Qt.UserRole, self.stack.count())
+        follow((self, a.id), lambda: (
+            item.setText('   ' + a.name + ('' if a.available else T('\n   준비 중', '\n   not ready'))), item.setToolTip(a.summary)))
+        self.list.addItem(item)
+        page = AssemblerPage(a) if a.available else PlannedPage(a)
+        if a.available:
+            page.state_changed.connect(self.update_title)
+            page.hand_over.connect(self.open_with)
+            self.pages.append(page)
+        self.stack.addWidget(page)
+
+    def select(self, assembler):
+        index = next(i for i in range(self.stack.count()) if self.stack.widget(i).a is assembler)
+        self.list.setCurrentItem(next(i for i in map(self.list.item, range(self.list.count())) if i.data(Qt.UserRole) == index))
+
     def change_language(self):
         code = self.language.currentData()
         use_language(code)
@@ -975,7 +1007,7 @@ class Window(QMainWindow):
                                                 f'{assembler.name} is running. Try again when it has ended.'))
             return
         page.receive(files, values)
-        self.list.setCurrentRow(ASSEMBLERS.index(assembler))
+        self.select(assembler)
 
     def busy(self):
         return [p for p in self.pages if p.runner.running()]
@@ -1009,7 +1041,7 @@ def main():
     if len(sys.argv) == 3 and sys.argv[1] == '--open':  # reopen a run folder
         state = AssemblerPage.read_state(sys.argv[2])
         page = next((p for p in w.pages if state and p.a.id == state.get('assembler')), w.pages[0])
-        w.list.setCurrentRow(ASSEMBLERS.index(page.a))
+        w.select(page.a)
         page.out_edit.setText(norm(sys.argv[2]))
         if state:
             page.load(state)

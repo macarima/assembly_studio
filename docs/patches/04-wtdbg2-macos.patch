@@ -1,0 +1,194 @@
+diff --git a/filereader.h b/filereader.h
+index 02f05f4..aef7871 100644
+--- a/filereader.h
++++ b/filereader.h
+@@ -77,7 +77,8 @@ typedef struct {
+ 	filesrcv *files;
+ 	int fidx;
+ 	char *buffer[2];
+-	int ridx, widx, flag;
++	int ridx, widx;
++	volatile int flag; // shared with the reading thread, as running and eof
+ 	u8i bufmax, bufoff, bufcnt[2];
+ #ifdef FR_USE_SPINLOCK
+ 	pthread_spinlock_t lock;
+@@ -92,8 +93,8 @@ typedef struct {
+ 	int rollback; // line will be re-used in next readline
+ 	// thread
+ 	pthread_t pid;
+-	int running;
+-	int eof;
++	volatile int running;
++	volatile int eof;
+ } FileReader;
+ 
+ static inline BioSequence* init_biosequence(){
+diff --git a/filewriter.h b/filewriter.h
+index cec825a..1d60ec3 100644
+--- a/filewriter.h
++++ b/filewriter.h
+@@ -53,7 +53,7 @@ typedef struct {
+ 	size_t nbytes;
+ 	pthread_mutex_t lock;
+ 	pthread_t pid;
+-	int running, flush;
++	volatile int running, flush;
+ } BufferedWriter;
+ 
+ static inline void* _buffered_writer_thread_func(void *obj){
+diff --git a/kbm.h b/kbm.h
+index 9d543ff..4e1523c 100644
+--- a/kbm.h
++++ b/kbm.h
+@@ -951,6 +951,7 @@ static inline void index_kbm(KBM *kbm, u8i beg, u8i end, u4i ncpu, FILE *kmstat)
+ 	kcnts = NULL;
+ 	MAX = KBM_MAX_KCNT;
+ 	hash_locks = calloc(KBM_N_HASH, sizeof(pthread_mutex_t));
++	for(i=0;i<KBM_N_HASH;i++) pthread_mutex_init(hash_locks + i, NULL); // all zero is a valid mutex on Linux only
+ 	thread_beg_init(midx, ncpu);
+ 	midx->kbm = kbm;
+ 	midx->beg  = beg;
+diff --git a/mem_share.h b/mem_share.h
+index 8548ab7..7e13afc 100644
+--- a/mem_share.h
++++ b/mem_share.h
+@@ -536,6 +536,44 @@ static inline size_t fread_stepwise(void *_ptr, size_t size, size_t ne, FILE *st
+ #ifdef _WIN32
+ #define get_linux_sys_info(memtotal, memavail, ncpu) wt_sys_info(memtotal, memavail, ncpu)
+ #define get_linux_proc_info(rss, vsize, utime, stime) wt_proc_info(rss, vsize, utime, stime)
++#elif defined(__APPLE__)
++#include <mach/mach.h>
++#include <sys/resource.h>
++#include <sys/sysctl.h>
++static inline int get_linux_sys_info(u8i *memtotal, u8i *memavail, int *ncpu){
++	size_t len;
++	if(memtotal){
++		len = sizeof(*memtotal);
++		if(sysctlbyname("hw.memsize", memtotal, &len, NULL, 0) != 0) *memtotal = 0;
++	}
++	if(memavail){
++		vm_statistics64_data_t vm;
++		mach_msg_type_number_t n = HOST_VM_INFO64_COUNT;
++		*memavail = 0;
++		if(host_statistics64(mach_host_self(), HOST_VM_INFO64, (host_info64_t)&vm, &n) == KERN_SUCCESS){
++			*memavail = ((u8i)vm.free_count + vm.inactive_count) * sysconf(_SC_PAGESIZE);
++		}
++	}
++	if(ncpu) *ncpu = sysconf(_SC_NPROCESSORS_ONLN);
++	return 0;
++}
++
++static inline int get_linux_proc_info(u8i *rss, u8i *vsize, double *utime, double *stime){
++	struct mach_task_basic_info ti;
++	mach_msg_type_number_t n = MACH_TASK_BASIC_INFO_COUNT;
++	struct rusage ru;
++	*rss = *vsize = 0;
++	*utime = *stime = 0;
++	if(task_info(mach_task_self(), MACH_TASK_BASIC_INFO, (task_info_t)&ti, &n) == KERN_SUCCESS){
++		*rss = ti.resident_size;
++		*vsize = ti.virtual_size;
++	}
++	if(getrusage(RUSAGE_SELF, &ru) == 0){
++		*utime = ru.ru_utime.tv_sec + ru.ru_utime.tv_usec / 1000000.0;
++		*stime = ru.ru_stime.tv_sec + ru.ru_stime.tv_usec / 1000000.0;
++	}
++	return 0;
++}
+ #else
+ static inline int get_linux_sys_info(u8i *memtotal, u8i *memavail, int *ncpu){
+ 	FILE *fp;
+@@ -708,7 +746,7 @@ ce = microtime();
+ _proc_deamon->rtime = (ce - cb) / 1000000.0;
+ thread_end_func(_proc_deamon);
+ 
+-#if defined(__linux__) || defined(__unix__) || defined(__CYGWIN__) || defined(_WIN32)
++#if defined(__linux__) || defined(__unix__) || defined(__CYGWIN__) || defined(__APPLE__) || defined(_WIN32)
+ #define BEG_STAT_PROC_INFO(log, argc, argv)	\
+ thread_preprocess(_proc_deamon);	\
+ thread_beg_init(_proc_deamon, 1);	\
+@@ -743,7 +781,7 @@ if(log){	\
+ }
+ #endif
+ 
+-#if defined(__linux__) || defined(__unix__) || defined(__CYGWIN__) || defined(_WIN32)
++#if defined(__linux__) || defined(__unix__) || defined(__CYGWIN__) || defined(__APPLE__) || defined(_WIN32)
+ #define SET_PROC_LIMIT(memory, time)	\
+ thread_beg_iter(_proc_deamon);	\
+ _proc_deamon->rss_limit = memory;	\
+@@ -753,7 +791,7 @@ thread_end_iter(_proc_deamon)
+ #define SET_PROC_LIMIT(memory, time)
+ #endif
+ 
+-#if defined(__linux__) || defined(__unix__) || defined(__CYGWIN__) || defined(_WIN32)
++#if defined(__linux__) || defined(__unix__) || defined(__CYGWIN__) || defined(__APPLE__) || defined(_WIN32)
+ #define END_STAT_PROC_INFO(log)	\
+ _proc_deamon->once = 1;	\
+ thread_beg_close(_proc_deamon);	\
+diff --git a/pgzf.h b/pgzf.h
+index 11c23e6..c0bb96c 100644
+--- a/pgzf.h
++++ b/pgzf.h
+@@ -59,7 +59,8 @@ int task, zerosize;
+ thread_end_def(pgz);
+ 
+ typedef struct PGZF {
+-	u4i ncpu, ridx, widx;
++	u4i ncpu;
++	volatile u4i ridx, widx; // handed from thread to thread, as eof and error
+ 	int rw_mode, seekable;
+ 	u4i bufsize; // MUST be multiple of 1MB
+ 	u8i xsize; // total uncompressed size
+@@ -72,7 +73,7 @@ typedef struct PGZF {
+ 	FILE *file;
+ 	thread_def_shared_vars(pgz);
+ 	int step; // used in decompress gzip file
+-	int eof, error;
++	volatile int eof, error;
+ } PGZF;
+ 
+ static inline void _num2bytes_pgzf(u1i *bs, u1i bl, u8i val){
+diff --git a/thread.h b/thread.h
+index d067759..357a873 100644
+--- a/thread.h
++++ b/thread.h
+@@ -106,7 +106,30 @@ struct tname##_struct {		\
+ 	}
+ #define thread_begin_func(tname) static thread_begin_func_core(tname)
+ #define thread_beg_func(tname) thread_begin_func(tname)
+-#define thread_beg_func_inline(tname) inline void* thread_##tname##_func(void *obj){\
++#ifdef __BLOCKS__
++/* clang has no nested functions; a block reads the variables of the enclosing function in the same way */
++typedef void* (*thread_plain_func)(void*);
++typedef void* (^thread_block_func)(void*);
++typedef struct { thread_block_func func; void *obj; } thread_block_arg;
++static void* thread_run_block(void *p){
++	thread_block_arg a = *(thread_block_arg*)p;
++	free(p);
++	return a.func(a.obj);
++}
++static inline int thread_create_plain(pthread_t *pid, thread_plain_func func, void *obj){ return pthread_create(pid, NULL, func, obj); }
++static inline int thread_create_block(pthread_t *pid, thread_block_func func, void *obj){
++	thread_block_arg *a = (thread_block_arg*)malloc(sizeof(thread_block_arg));
++	if(a == NULL) return -1;
++	a->func = func; a->obj = obj;
++	return pthread_create(pid, NULL, thread_run_block, a);
++}
++#define wt_thread_create(pid, func, obj) _Generic((func), thread_plain_func: thread_create_plain, thread_block_func: thread_create_block)(pid, func, obj)
++#define thread_nested_func(tname) void* (^thread_##tname##_func)(void*) = ^void* (void *obj)
++#else
++#define wt_thread_create(pid, func, obj) pthread_create(pid, NULL, func, obj)
++#define thread_nested_func(tname) inline void* thread_##tname##_func(void *obj)
++#endif
++#define thread_beg_func_inline(tname) thread_nested_func(tname){\
+ 	struct tname##_struct * tname = (struct tname##_struct *)obj;\
+ 	int tname##_var_i;\
+ 	struct tname##_struct * tname##_params;	\
+@@ -189,7 +212,7 @@ struct tname##_struct {		\
+ #define thread_beg_init(tname, n_thread) thread_begin_init(tname, n_thread)
+ 
+ #define thread_end_init(tname) \
+-		if(pthread_create(tname##_pids + tname##_i, NULL, thread_##tname##_func, (void*)tname) != 0){\
++		if(wt_thread_create(tname##_pids + tname##_i, thread_##tname##_func, (void*)tname) != 0){\
+ 			fprintf(stderr, " -- Failed to create thread [%s, %04d] in %s -- %s:%d --\n", #tname, tname##_i, __FUNCTION__, __FILE__, __LINE__);\
+ 			exit(1);\
+ 		}\

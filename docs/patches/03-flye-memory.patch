@@ -1,0 +1,1828 @@
+diff --git a/flye/polishing/alignment.py b/flye/polishing/alignment.py
+index 79f1d10..73857b4 100644
+--- a/flye/polishing/alignment.py
++++ b/flye/polishing/alignment.py
+@@ -235,8 +235,13 @@ def _run_minimap(reference_file, reads_files, num_proc, reads_type, out_file):
+     work_dir = os.path.dirname(out_file)
+     stderr_file = os.path.join(work_dir, "minimap.stderr")
+     SORT_THREADS = "4"
+-    SORT_MEM = "4G" if os.path.getsize(reference_file) > 100 * 1024 * 1024 else "1G"
+-    BATCH = "5G" if os.path.getsize(reference_file) > 100 * 1024 * 1024 else "1G"
++    #For each sorting thread. Affects the number of temporary files, but not the result
++    SORT_MEM = "1G" if os.path.getsize(reference_file) > 100 * 1024 * 1024 else "500M"
++    #The number of read bases aligned at once. Up to three batches with their
++    #alignments are in memory. Doesn't affect the result
++    BATCH = "200M"
++    #Working memory that each thread may keep after a read is done (1G by default)
++    THREAD_CACHE = "100M"
+ 
+     mode = None
+     extra_args = []
+@@ -267,7 +272,8 @@ def _run_minimap(reference_file, reads_files, num_proc, reads_type, out_file):
+     tmp_prefix = os.path.join(os.path.dirname(out_file),
+                               "sort_" + datetime.datetime.now().strftime("%y%m%d_%H%M%S"))
+     cmdline.extend(["-a", "-p", "0.5", "-N", "10", "--sam-hit-only", "-L", "-K", BATCH,
+-                    "-z", "1000", "-Q", "--secondary-seq", "-I", "64G"])
++                    "-z", "1000", "-Q", "--secondary-seq", "-I", "64G",
++                    "--cap-kalloc", THREAD_CACHE])
+     commands = [cmdline,
+                 [SAMTOOLS_BIN, "view", "-T", reference_file, "-u", "-"],
+                 [SAMTOOLS_BIN, "sort", "-T", tmp_prefix, "-O", "bam",
+diff --git a/flye/polishing/bubbles.py b/flye/polishing/bubbles.py
+index 22a9eb1..cb32a11 100644
+--- a/flye/polishing/bubbles.py
++++ b/flye/polishing/bubbles.py
+@@ -9,9 +9,11 @@ Separates alignment into small bubbles for further correction
+ from __future__ import absolute_import
+ from __future__ import division
+ import logging
++from array import array
+ from bisect import bisect
+ from flye.six.moves import range
+ from collections import defaultdict
++from itertools import groupby
+ from queue import Queue
+ 
+ import multiprocessing
+@@ -28,18 +30,24 @@ from flye.six.moves import zip
+ logger = logging.getLogger()
+ 
+ 
+-class ProfileInfo(object):
+-    __slots__ = ("nucl", "insertions", "propagated_ins", "num_deletions",
++class Profile(object):
++    """
++    Alignment statistics for each position of a contig
++    """
++    __slots__ = ("nucl", "propagated_ins", "num_deletions",
+                  "num_missmatch", "coverage")
+ 
+-    def __init__(self):
+-        self.nucl = ""
+-        #self.num_inserts = 0
+-        self.propagated_ins = 0
+-        self.insertions = defaultdict(str)
+-        self.num_deletions = 0
+-        self.num_missmatch = 0
+-        self.coverage = 0
++    def __init__(self, sequence):
++        def zeros():
++            return array("i", bytes(4 * len(sequence)))
++        self.nucl = sequence
++        self.propagated_ins = zeros()
++        self.num_deletions = zeros()
++        self.num_missmatch = zeros()
++        self.coverage = zeros()
++
++    def __len__(self):
++        return len(self.nucl)
+ 
+ 
+ class Bubble(object):
+@@ -79,6 +87,7 @@ def _thread_worker(aln_reader, chunk_feeder, contigs_info, err_mode,
+             profile, aln_errors = _compute_profile(ctg_aln, ref_seq)
+             partition, num_long_bubbles = _get_partition(profile, err_mode)
+             ctg_bubbles = _get_bubble_seqs(ctg_aln, profile, partition, ctg_id)
++            del ctg_aln, profile, partition
+ 
+             ##
+             coverage_cap = 0.9 * cfg.vals["max_read_coverage"]
+@@ -106,7 +115,6 @@ def _thread_worker(aln_reader, chunk_feeder, contigs_info, err_mode,
+             if bubbles_file_lock:
+                 bubbles_file_lock.release()
+ 
+-            del profile
+             del ctg_bubbles
+ 
+     except Exception as e:
+@@ -148,6 +156,7 @@ def make_bubbles(alignment_path, contigs_info, contigs_path,
+         
+     if not error_queue.empty():
+         raise error_queue.get()
++    aln_reader.close()
+ 
+     #logging
+     total_bubbles = 0
+@@ -281,24 +290,22 @@ def _postprocess_bubbles(bubbles):
+     return new_bubbles, empty_bubbles
+ 
+ 
+-def _is_solid_kmer(profile, position, err_mode):
++def _get_solid_positions(profile, err_mode):
+     """
+-    Checks if the kmer at given position is solid
++    Checks if each position is solid. All positions of a solid kmer are such
+     """
+     MISSMATCH_RATE = cfg.vals["err_modes"][err_mode]["solid_missmatch"]
+     INS_RATE = cfg.vals["err_modes"][err_mode]["solid_indel"]
+-    SOLID_LEN = cfg.vals["solid_kmer_length"]
+ 
+-    for i in range(position, position + SOLID_LEN):
+-        if profile[i].coverage == 0:
+-            return False
+-        local_missmatch = (profile[i].num_missmatch +
+-                           profile[i].num_deletions) / profile[i].coverage
+-        #local_ins = len(profile[i].insertions) / profile[i].coverage
+-        local_ins = profile[i].propagated_ins / profile[i].coverage
+-        if local_missmatch > MISSMATCH_RATE or local_ins > INS_RATE:
+-            return False
+-    return True
++    solid = bytearray(len(profile))
++    for i, (coverage, missmatch, deletions, ins) in \
++            enumerate(zip(profile.coverage, profile.num_missmatch,
++                          profile.num_deletions, profile.propagated_ins)):
++        if coverage == 0:
++            continue
++        solid[i] = not ((missmatch + deletions) / coverage > MISSMATCH_RATE or
++                        ins / coverage > INS_RATE)
++    return solid
+ 
+ 
+ def _is_simple_kmer(profile, position):
+@@ -308,8 +315,8 @@ def _is_simple_kmer(profile, position):
+     SIMPLE_LEN = cfg.vals["simple_kmer_length"]
+ 
+     extended_len = SIMPLE_LEN * 2
+-    nucl_str = [p.nucl for p in profile[position - extended_len // 2 :
+-                                        position + extended_len // 2]]
++    nucl_str = profile.nucl[position - extended_len // 2 :
++                            position + extended_len // 2]
+ 
+     #single nucleotide homopolymers
+     for i in range(extended_len // 2 - SIMPLE_LEN // 2,
+@@ -345,57 +352,41 @@ def _compute_profile(alignment, ref_sequence):
+ 
+     #max_aln_err = cfg.vals["err_modes"][platform]["max_aln_error"]
+     min_aln_len = min(cfg.vals["min_polish_aln_len"], genome_len // 2)
+-    aln_errors = []
+-    #filtered = 0
+-    profile = [ProfileInfo() for _ in range(genome_len)]
+-
+-    for i in range(genome_len):
+-        profile[i].nucl = ref_sequence[i]
+-
+-    for aln in alignment:
+-        #if aln.err_rate > max_aln_err or len(aln.qry_seq) < min_aln_len:
+-        if len(aln.qry_seq) < min_aln_len:
+-            #filtered += 1
+-            continue
+-
+-        aln_errors.append(aln.err_rate)
+-
+-        qry_seq = shift_gaps(aln.trg_seq, aln.qry_seq)
+-        trg_seq = shift_gaps(qry_seq, aln.trg_seq)
+-
+-        trg_pos = aln.trg_start
+-        for trg_nuc, qry_nuc in zip(trg_seq, qry_seq):
+-            if trg_nuc == "-":
+-                trg_pos -= 1
+-            #if trg_pos >= genome_len:
+-            #    trg_pos -= genome_len
+-
+-            prof_elem = profile[trg_pos]
+-            if trg_nuc == "-":
+-                prof_elem.insertions[aln.qry_id] += qry_nuc
+-                #prof_elem.num_inserts += 1
+-            else:
+-                #prof_elem.nucl = trg_nuc
+-                prof_elem.coverage += 1
+-
++    profile = Profile(ref_sequence[:genome_len])
++    coverage = profile.coverage
++    num_deletions = profile.num_deletions
++    num_missmatch = profile.num_missmatch
++    propagated_ins = profile.propagated_ins
++
++    good_alignments = [aln for aln in alignment if len(aln.qry_seq) >= min_aln_len]
++    aln_errors = [aln.err_rate for aln in good_alignments]
++
++    #Insertions are counted once for each read, so all alignments of a read should go together.
++    #This way it's enough to remember insertions of a single read
++    for _qry_id, read_alignments in groupby(sorted(good_alignments, key=lambda a: a.qry_id),
++                                            key=lambda a: a.qry_id):
++        insertions = defaultdict(int)
++        for aln in read_alignments:
++            qry_seq = shift_gaps(aln.trg_seq, aln.qry_seq)
++            trg_seq = shift_gaps(qry_seq, aln.trg_seq)
++
++            trg_pos = aln.trg_start
++            for trg_nuc, qry_nuc in zip(trg_seq, qry_seq):
++                if trg_nuc == "-":
++                    insertions[(trg_pos - 1) % genome_len] += 1
++                    continue
++
++                coverage[trg_pos] += 1
+                 if qry_nuc == "-":
+-                    prof_elem.num_deletions += 1
++                    num_deletions[trg_pos] += 1
+                 elif trg_nuc != qry_nuc:
+-                    prof_elem.num_missmatch += 1
++                    num_missmatch[trg_pos] += 1
++                trg_pos += 1
+ 
+-            trg_pos += 1
+-
+-    for i in range(genome_len):
+-        for ins_read, ins_str in profile[i].insertions.items():
+-            profile[i].propagated_ins += 1
+-            span = len(ins_str)
+-            for j in range(max(0, i - span), i):
+-                profile[j].propagated_ins += 1
+-            for j in range(i + 1, min(i + span + 1, genome_len)):
+-                profile[j].propagated_ins += 1
+-            
++        for pos, span in insertions.items():
++            for j in range(max(0, pos - span), min(pos + span + 1, genome_len)):
++                propagated_ins[j] += 1
+ 
+-    #logger.debug("Filtered: {0} out of {1}".format(filtered, len(alignment)))
+     return profile, aln_errors
+ 
+ 
+@@ -408,10 +399,12 @@ def _get_partition(profile, err_mode):
+     SIMPLE_LEN = cfg.vals["simple_kmer_length"]
+     MAX_BUBBLE = cfg.vals["max_bubble_length"]
+ 
++    solid_positions = _get_solid_positions(profile, err_mode)
++    solid_kmer = b"\x01" * SOLID_LEN
+     solid_flags = [False for _ in range(len(profile))]
+     prof_pos = 0
+     while prof_pos < len(profile) - SOLID_LEN:
+-        if _is_solid_kmer(profile, prof_pos, err_mode):
++        if solid_positions.startswith(solid_kmer, prof_pos):
+             for i in range(prof_pos, prof_pos + SOLID_LEN):
+                 solid_flags[i] = True
+             prof_pos += SOLID_LEN
+@@ -457,8 +450,7 @@ def _get_bubble_seqs(alignment, profile, partition, contig_id):
+     ext_partition = [0] + partition + [ctg_len]
+     for p_left, p_right in zip(ext_partition[:-1], ext_partition[1:]):
+         bubbles.append(Bubble(contig_id, p_left))
+-        consensus = [p.nucl for p in profile[p_left : p_right]]
+-        bubbles[-1].consensus = "".join(consensus)
++        bubbles[-1].consensus = profile.nucl[p_left : p_right]
+ 
+     for aln in alignment:
+         bubble_id = bisect(ext_partition, aln.trg_start) - 1
+diff --git a/flye/polishing/consensus.py b/flye/polishing/consensus.py
+index 0e0befc..79743de 100644
+--- a/flye/polishing/consensus.py
++++ b/flye/polishing/consensus.py
+@@ -9,9 +9,10 @@ Quick and dirty alignment consensus
+ from __future__ import absolute_import
+ from __future__ import division
+ import logging
++from array import array
+ from collections import defaultdict
++from itertools import groupby
+ from flye.six.moves import range
+-from flye.six import itervalues
+ 
+ import multiprocessing
+ import traceback
+@@ -27,12 +28,21 @@ logger = logging.getLogger()
+ 
+ 
+ class Profile(object):
+-    __slots__ = ("insertions", "matches", "nucl")
++    """
++    Alignment statistics for each position of a contig
++    """
++    __slots__ = ("length", "short_insertions", "long_insertions", "matches")
+ 
+-    def __init__(self):
+-        self.insertions = defaultdict(str)
+-        self.matches = defaultdict(int)
+-        self.nucl = "-"
++    def __init__(self, length):
++        self.length = length
++        def zeros():
++            return array("i", bytes(4 * length))
++        #nucleotide -> number of reads with this insertion for each position
++        self.short_insertions = defaultdict(zeros)
++        #the same for longer ones: position -> inserted sequence -> number of reads
++        self.long_insertions = {}
++        #nucleotide (or gap) -> number of alignments for each position
++        self.matches = defaultdict(zeros)
+ 
+ 
+ def _thread_worker(aln_reader, chunk_feeder, platform, results_queue, error_queue):
+@@ -53,6 +63,7 @@ def _thread_worker(aln_reader, chunk_feeder, platform, results_queue, error_queu
+             profile, aln_errors = _contig_profile(ctg_aln, platform)
+             sequence = _flatten_profile(profile)
+             results_queue.put((ctg_id, ctg_region.start, sequence, aln_errors))
++            del ctg_aln, profile
+ 
+     except Exception as e:
+         logger.error("Thread exception")
+@@ -83,6 +94,7 @@ def get_consensus(alignment_path, contigs_path, contigs_info, num_proc,
+ 
+     if not error_queue.empty():
+         raise error_queue.get()
++    aln_reader.close()
+ 
+     chunk_consensus = defaultdict(list)
+     total_aln_errors = []
+@@ -109,77 +121,85 @@ def _contig_profile(alignment, platform):
+     """
+ 
+     if not alignment:
+-        return []
++        return None, []
+ 
+     genome_len = alignment[0].trg_len
+ 
+-    aln_errors = []
+-    profile = [Profile() for _ in range(genome_len)]
+-    #max_aln_err = cfg.vals["err_modes"][platform]["max_aln_error"]
+-    for aln in alignment:
+-        #if aln.err_rate > max_aln_err: continue
+-        aln_errors.append(aln.err_rate)
+-
+-        #after gap shifting it is possible that
+-        #two gaps are aligned against each other
+-        qry_seq = shift_gaps(aln.trg_seq, aln.qry_seq)
+-        trg_seq = shift_gaps(qry_seq, aln.trg_seq)
+-
+-        trg_pos = aln.trg_start
+-        for trg_nuc, qry_nuc in zip(trg_seq, qry_seq):
+-            if trg_nuc == "-":
+-                trg_pos -= 1
+-            if trg_pos >= genome_len:
+-                trg_pos -= genome_len
+-
+-            #total += 1
+-            prof_elem = profile[trg_pos]
+-            if trg_nuc == "-" and qry_nuc != "-":
+-                prof_elem.insertions[aln.qry_id] += qry_nuc
++    aln_errors = [aln.err_rate for aln in alignment]
++    profile = Profile(genome_len)
++    matches = profile.matches
++
++    #Different reads with the same insertion are counted, so all alignments of a read
++    #should go together. This way it's enough to remember insertions of a single read
++    for _qry_id, read_alignments in groupby(sorted(alignment, key=lambda a: a.qry_id),
++                                            key=lambda a: a.qry_id):
++        read_insertions = {}
++        for aln in read_alignments:
++            #after gap shifting it is possible that
++            #two gaps are aligned against each other
++            qry_seq = shift_gaps(aln.trg_seq, aln.qry_seq)
++            trg_seq = shift_gaps(qry_seq, aln.trg_seq)
++
++            trg_pos = aln.trg_start
++            for trg_nuc, qry_nuc in zip(trg_seq, qry_seq):
++                if trg_nuc == "-":
++                    trg_pos -= 1
++                if trg_pos >= genome_len:
++                    trg_pos -= genome_len
++
++                if trg_nuc == "-" and qry_nuc != "-":
++                    ins_pos = trg_pos % genome_len
++                    read_insertions[ins_pos] = read_insertions.get(ins_pos, "") + qry_nuc
++                else:
++                    matches[qry_nuc][trg_pos] += 1
++
++                trg_pos += 1
++
++        for pos, ins_str in read_insertions.items():
++            if len(ins_str) == 1:
++                profile.short_insertions[ins_str][pos] += 1
++                continue
++            ins_group = profile.long_insertions.get(pos)
++            if ins_group is None:
++                profile.long_insertions[pos] = {ins_str: 1}
+             else:
+-                prof_elem.nucl = trg_nuc
+-                prof_elem.matches[qry_nuc] += 1
+-
+-            trg_pos += 1
+-
+-    #print "len", genome_len, "median coverage", cov_threshold
+-    #print "total bases: ", total, "discarded bases: ", discarded
+-    #print "filtered", float(discarded) / total
+-    #print ""
++                ins_group[ins_str] = ins_group.get(ins_str, 0) + 1
+ 
+     return profile, aln_errors
+ 
+ 
+ def _flatten_profile(profile):
+-    growing_seq = []
+-    ins_group = defaultdict(int)
++    if profile is None:
++        return ""
+ 
+-    for elem in profile:
+-        pos_matches = elem.matches
+-        pos_insertions = elem.insertions
+-        pos_nucl = elem.nucl
+-
+-        ins_group.clear()
+-        for ins_str in itervalues(pos_insertions):
+-            ins_group[ins_str] += 1
+-
+-        match_and_del_num = sum(itervalues(pos_matches))
+-        del_num = pos_matches["-"]
+-        num_ins = len(pos_insertions)
+-
+-        max_match = pos_nucl
+-        if len(pos_matches):
+-            max_match = max(sorted(pos_matches), key=pos_matches.get)
+-        max_insert = None
+-        if ins_group:
+-            max_insert = max(sorted(ins_group), key=ins_group.get)
+-
+-        is_deletion = max_match == "-" or del_num > match_and_del_num // 3
+-        is_insertion = max_insert and max_insert != "-" and num_ins > match_and_del_num // 3
++    growing_seq = []
++    symbols = sorted(profile.matches)
++    counts = [profile.matches[s] for s in symbols]
++    deletions = profile.matches["-"]
++    ins_symbols = sorted(profile.short_insertions)
++    ins_counts = [profile.short_insertions[s] for s in ins_symbols]
++
++    for pos, pos_matches in enumerate(zip(*counts)):
++        match_and_del_num = sum(pos_matches)
++        del_num = deletions[pos]
++        num_ins = 0
++        for ins in ins_counts:
++            num_ins += ins[pos]
++        long_group = profile.long_insertions.get(pos)
++        if long_group:
++            num_ins += sum(long_group.values())
++
++        #the first one, if there are many
++        max_match = symbols[pos_matches.index(max(pos_matches))]
++        is_deletion = (match_and_del_num == 0 or max_match == "-" or
++                       del_num > match_and_del_num // 3)
++        is_insertion = num_ins > match_and_del_num // 3
+ 
+         if not is_deletion:
+             growing_seq.append(max_match)
+         if is_insertion:
+-            growing_seq.append(max_insert)
++            ins_group = dict(long_group) if long_group else {}
++            ins_group.update((s, ins[pos]) for s, ins in zip(ins_symbols, ins_counts) if ins[pos])
++            growing_seq.append(max(sorted(ins_group), key=ins_group.get))
+ 
+     return "".join(growing_seq)
+diff --git a/flye/utils/sam_parser.py b/flye/utils/sam_parser.py
+index 97cac41..a43176a 100644
+--- a/flye/utils/sam_parser.py
++++ b/flye/utils/sam_parser.py
+@@ -19,6 +19,9 @@ import multiprocessing
+ import ctypes
+ import time
+ import random
++import mmap
++import tempfile
++import weakref
+ from copy import copy
+ 
+ #In Python2, everything is bytes (=str)
+@@ -36,7 +39,7 @@ from flye.six.moves import range
+ from flye.six import iteritems
+ 
+ import flye.utils.fasta_parser as fp
+-from flye.utils.utils import get_median
++from flye.utils.utils import get_median, remove_file
+ 
+ logger = logging.getLogger()
+ 
+@@ -203,6 +206,62 @@ class SynchonizedChunkManager(object):
+         return region
+ 
+ 
++class SharedReference(object):
++    """
++    Reference sequences in a temporary file, which is mapped to memory.
++    So parallel processes share a single copy, and only read the parts they need
++    """
++    class Sequence(object):
++        __slots__ = ("data", "start", "length")
++        def __init__(self, data, start, length):
++            self.data = data
++            self.start = start
++            self.length = length
++
++        def __len__(self):
++            return self.length
++
++        def __getitem__(self, region):
++            start, end, _step = region.indices(self.length)
++            return self.data[self.start + start : self.start + max(start, end)]
++
++    def __init__(self, reference_fasta, directory):
++        self.regions = {}
++        if not os.access(directory, os.W_OK):
++            directory = None    #system default
++        fd, self.path = tempfile.mkstemp(prefix="reference_", suffix=".tmp", dir=directory)
++        offset = 0
++        with os.fdopen(fd, "wb") as f:
++            for (h, s) in iteritems(reference_fasta):
++                f.write(_BYTES(s).upper())
++                self.regions[_BYTES(h)] = (offset, len(s))
++                offset += len(s)
++        self.mapped = []
++        self.close = weakref.finalize(self, SharedReference._remove, self.path,
++                                      self.mapped, os.getpid())
++
++    @staticmethod
++    def _remove(path, mapped, owner_pid):
++        if os.getpid() != owner_pid:
++            return
++        for data in mapped:
++            data.close()
++        if os.path.exists(path):
++            remove_file(path)
++
++    def __getstate__(self):
++        return {"path": self.path, "regions": self.regions, "mapped": []}
++
++    def __getitem__(self, name):
++        start, length = self.regions[name]
++        if length == 0:
++            return SharedReference.Sequence(b"", 0, 0)
++        if not self.mapped:
++            with open(self.path, "rb") as f:
++                self.mapped.append(mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ))
++        return SharedReference.Sequence(self.mapped[0], start, length)
++
++
+ class SynchronizedSamReader(object):
+     """
+     Parses SAM file in multiple threads.
+@@ -221,10 +280,14 @@ class SynchronizedSamReader(object):
+         self.use_secondary = use_secondary
+         self.cigar_parser = re.compile(b"[0-9]+[MIDNSHP=X]")
+ 
+-        #self.shared_manager = multiprocessing.Manager()
+-        self.ref_fasta = dict() if multiproc_manager == None else multiproc_manager.dict()
+-        for (h, s) in iteritems(reference_fasta):
+-            self.ref_fasta[_BYTES(h)] = _BYTES(s).upper()
++        self.ref_fasta = SharedReference(reference_fasta,
++                                         os.path.dirname(os.path.abspath(sam_alignment)))
++
++    def close(self):
++        """
++        Removes temporary files. Should be called when all processes have finished
++        """
++        self.ref_fasta.close()
+ 
+     def get_region_sequence(self, region_id, region_start=None, region_end=None):
+         parsed_contig = _BYTES(region_id)
+@@ -254,8 +317,11 @@ class SynchronizedSamReader(object):
+         matches = 0
+         total_len = 0
+         from_bytes = int.from_bytes
+-        for token in self.cigar_parser.findall(cigar_str):
+-            size, op = int(token[:-1]), token[-1:]
++        cigar = [(int(token[:-1]), token[-1:]) for token in self.cigar_parser.findall(cigar_str)]
++        #the aligned part of the reference, seq_pos is a position inside
++        seq_pos = 0
++        ref_seq = ctg_str[trg_pos : trg_pos + sum(size for size, op in cigar if op in b"MX=D")]
++        for size, op in cigar:
+             if op == b"H":
+                 if left_hard:
+                     qry_start += size
+@@ -270,7 +336,8 @@ class SynchronizedSamReader(object):
+                     soft_clipped_right += size
+             elif op in b"MX=":
+                 q_seg = read_str[qry_pos : qry_pos + size]
+-                t_seg = ctg_str[trg_pos : trg_pos + size]
++                t_seg = ref_seq[seq_pos : seq_pos + size]
++                seq_pos += size
+                 qry_seq.append(q_seg)
+                 trg_seq.append(t_seg)
+                 qry_pos += size
+@@ -290,7 +357,8 @@ class SynchronizedSamReader(object):
+                 total_len += size
+             elif op == b"D":
+                 qry_seq.append(b"-" * size)
+-                trg_seq.append(ctg_str[trg_pos : trg_pos + size])
++                trg_seq.append(ref_seq[seq_pos : seq_pos + size])
++                seq_pos += size
+                 trg_pos += size
+                 total_len += size
+             else:
+@@ -407,12 +475,15 @@ class SynchronizedSamReader(object):
+         #shuffle alignments so that they uniformly distributed. Needed for
+         #max_coverage subsampling. Using the same seed for determinism
+         random.Random(42).shuffle(chunk_buffer)
++        #lines are released as soon as they are parsed
++        chunk_buffer.reverse()
+ 
+         ###
+ 
+         sequence_length = 0
+         alignments = []
+-        for line in chunk_buffer:
++        while chunk_buffer:
++            line = chunk_buffer.pop()
+             tokens = line.strip().split()
+             if len(tokens) < 11:
+                 #raise AlignmentException("Error reading SAM file")
+@@ -454,6 +525,7 @@ class SynchronizedSamReader(object):
+             sequence_length += qry_end - qry_start
+             if sequence_length // len(contig_str) > self.max_coverage:
+                 break
++        chunk_buffer.clear()
+ 
+         #finally, sort alignments by read and by score
+         alignments.sort(key=lambda a: (a.qry_id, -(a.qry_end - a.qry_start)))
+diff --git a/src/assemble/extender.cpp b/src/assemble/extender.cpp
+index 29320a3..04b489a 100644
+--- a/src/assemble/extender.cpp
++++ b/src/assemble/extender.cpp
+@@ -399,6 +399,7 @@ void Extender::assembleDisjointigs()
+ 	processInParallel(allReads, threadWorker,
+ 					  Parameters::get().numThreads, /*progress*/ false);
+ 	progress.setDone();
++	Logger::get().debug() << "Stored overlaps: " << _ovlpContainer.indexSize();
+ 
+ 	/*bool addSingletons = (bool)Config::get("add_unassembled_reads");
+ 	if (addSingletons)
+diff --git a/src/sequence/kmer_tables.h b/src/sequence/kmer_tables.h
+new file mode 100644
+index 0000000..b1f4e76
+--- /dev/null
++++ b/src/sequence/kmer_tables.h
+@@ -0,0 +1,440 @@
++//This file is a part of the Flye program.
++//Released under the BSD license (see LICENSE file)
++
++//Compact hash tables for k-mer counting and indexing. Unlike a general purpose table,
++//they are split into many small parts, each growing on its own by 1/3. So there
++//is little empty space, and never a second copy of the whole table
++
++#pragma once
++
++#include <algorithm>
++#include <cstdint>
++#include <cstring>
++#include <mutex>
++#include <stdexcept>
++#include <unordered_map>
++#include <vector>
++
++#include "kmer.h"
++
++//Dense numbering of canonical k-mers. For odd k, exactly one of the
++//two strands has A or C in the middle, which makes one bit redundant
++struct CompactKmer
++{
++	static size_t numCanonical()
++	{
++		const size_t k = Parameters::get().kmerSize;
++		return 1ULL << (k % 2 ? 2 * k - 1 : 2 * k);
++	}
++
++	//works for any strand
++	static size_t index(Kmer kmer)
++	{
++		const size_t k = Parameters::get().kmerSize;
++		if (k % 2 == 0)
++		{
++			kmer.standardForm();
++			return kmer.numRepr();
++		}
++		if ((kmer.numRepr() >> k) & 1) kmer = kmer.reverseComplement();
++		const size_t repr = kmer.numRepr();
++		return (repr & ((1ULL << k) - 1)) | ((repr >> (k + 1)) << k);
++	}
++};
++
++namespace kmer_tables
++{
++	inline size_t mixBits(size_t x)
++	{
++		return Kmer(x).hash();
++	}
++
++	static const size_t SHARD_BITS = 10;
++	inline size_t shardOf(size_t hash) {return hash >> (64 - SHARD_BITS);}
++	inline size_t slotOf(size_t hash, size_t capacity)
++	{
++		return ((hash & 0xFFFFFFFFULL) * capacity) >> 32;
++	}
++	inline bool needsToGrow(size_t size, size_t capacity)
++	{
++		return size + 1 > capacity / 4 * 3;
++	}
++	inline size_t grownCapacity(size_t capacity)
++	{
++		return std::max(capacity + capacity / 3, (size_t)64) / 4 * 4;
++	}
++}
++
++//key (33 bits) -> counter (31 bits), 8 bytes for a slot
++class KmerCountTable
++{
++public:
++	KmerCountTable(): _shards(1 << kmer_tables::SHARD_BITS) {}
++
++	void add(size_t key)
++	{
++		const size_t hash = kmer_tables::mixBits(key);
++		Shard& shard = _shards[kmer_tables::shardOf(hash)];
++		std::lock_guard<std::mutex> lock(shard.mutex);
++
++		if (kmer_tables::needsToGrow(shard.size, shard.slots.size())) grow(shard);
++		uint64_t& slot = shard.slots[findSlot(shard.slots, key, hash)];
++		if (!slot)
++		{
++			slot = key << COUNT_BITS;
++			++shard.size;
++		}
++		if ((slot & MAX_COUNT) != MAX_COUNT) ++slot;
++	}
++
++	//0 if there is no such key. Not to be called together with add()
++	size_t find(size_t key) const
++	{
++		const size_t hash = kmer_tables::mixBits(key);
++		const Shard& shard = _shards[kmer_tables::shardOf(hash)];
++		if (shard.slots.empty()) return 0;
++		return shard.slots[findSlot(shard.slots, key, hash)] & MAX_COUNT;
++	}
++
++	template <class F>
++	void forEach(F fun) const
++	{
++		for (const auto& shard : _shards)
++		{
++			for (uint64_t slot : shard.slots) if (slot) fun(size_t(slot & MAX_COUNT));
++		}
++	}
++
++	size_t size() const
++	{
++		size_t total = 0;
++		for (const auto& shard : _shards) total += shard.size;
++		return total;
++	}
++
++	void clear()
++	{
++		for (auto& shard : _shards)
++		{
++			std::vector<uint64_t>().swap(shard.slots);
++			shard.size = 0;
++		}
++	}
++
++private:
++	static const size_t COUNT_BITS = 31;
++	static const uint64_t MAX_COUNT = (1ULL << COUNT_BITS) - 1;
++
++	struct Shard
++	{
++		Shard(): size(0) {}
++		std::mutex mutex;
++		std::vector<uint64_t> slots;	//0 = empty, since counters are positive
++		size_t size;
++	};
++
++	static size_t findSlot(const std::vector<uint64_t>& slots, size_t key, size_t hash)
++	{
++		size_t pos = kmer_tables::slotOf(hash, slots.size());
++		while (slots[pos] && (slots[pos] >> COUNT_BITS) != key)
++		{
++			if (++pos == slots.size()) pos = 0;
++		}
++		return pos;
++	}
++
++	static void grow(Shard& shard)
++	{
++		std::vector<uint64_t> newSlots(kmer_tables::grownCapacity(shard.slots.size()), 0);
++		for (uint64_t slot : shard.slots)
++		{
++			if (!slot) continue;
++			const size_t key = slot >> COUNT_BITS;
++			newSlots[findSlot(newSlots, key, kmer_tables::mixBits(key))] = slot;
++		}
++		shard.slots.swap(newSlots);
++	}
++
++	std::vector<Shard> _shards;
++};
++
++//k-mer -> list of positions in reads, 16 bytes for a slot and 5 bytes for a position.
++//A single position is stored inside the slot. Building: addCount() for all k-mers, then
++//markRepetitive(), allocatePositions(), addPosition() for the same k-mers, finalizeShard()
++class KmerIndexTable
++{
++public:
++	static const size_t NUM_SHARDS = 1 << kmer_tables::SHARD_BITS;
++
++	//40-bit number
++	struct Position
++	{
++		size_t get() const
++		{
++			uint64_t val = 0;
++			std::memcpy(&val, bytes, sizeof(bytes));
++			return val;
++		}
++		void set(size_t val)
++		{
++			std::memcpy(bytes, &val, sizeof(bytes));
++		}
++		uint8_t bytes[5];
++	};
++	static_assert(sizeof(Position) == 5, "Unexpected size of Position structure");
++
++	struct ReadVector
++	{
++		ReadVector(): size(0), data(nullptr) {}
++		ReadVector(size_t size, const Position* data): size(size), data(data) {}
++		size_t size;
++		const Position* data;
++	};
++
++	KmerIndexTable(): _shards(NUM_SHARDS) {}
++	~KmerIndexTable() {this->clear();}
++	KmerIndexTable(const KmerIndexTable&) = delete;
++	void operator=(const KmerIndexTable&) = delete;
++
++	void addCount(Kmer kmer)
++	{
++		const size_t hash = kmer.hash();
++		Shard& shard = _shards[kmer_tables::shardOf(hash)];
++		std::lock_guard<std::mutex> lock(shard.mutex);
++
++		if (kmer_tables::needsToGrow(shard.size, shard.slots.size())) grow(shard);
++		Slot& slot = shard.slots[findSlot(shard.slots, kmer.numRepr(), hash)];
++		if (slot.key == EMPTY)
++		{
++			slot.key = kmer.numRepr();
++			++shard.size;
++		}
++		if (slot.count() < MAX_COUNT) slot.set(slot.count() + 1, NO_POSITION);
++		else ++shard.countExcess[slot.key];
++	}
++
++	template <class F>
++	void forEachCount(F fun) const
++	{
++		for (const auto& shard : _shards)
++		{
++			for (const auto& slot : shard.slots)
++			{
++				if (slot.key != EMPTY) fun(shard.fullCount(slot));
++			}
++		}
++	}
++
++	//k-mers above the frequency will have no positions. Returns the sum of their counts
++	size_t markRepetitive(size_t maxFrequency)
++	{
++		size_t total = 0;
++		for (auto& shard : _shards)
++		{
++			for (auto& slot : shard.slots)
++			{
++				if (slot.key == EMPTY) continue;
++				const size_t count = shard.fullCount(slot);
++				if (count > maxFrequency)
++				{
++					total += count;
++					slot.set(0, REPETITIVE);
++					++shard.numRepetitive;
++				}
++			}
++		}
++		return total;
++	}
++
++	void allocatePositions()
++	{
++		size_t offset = MEM_CHUNK;
++		for (auto& shard : _shards)
++		{
++			for (auto& slot : shard.slots)
++			{
++				if (slot.key == EMPTY || slot.count() < 2) continue;
++				if (MEM_CHUNK < shard.fullCount(slot))
++				{
++					throw std::runtime_error("k-mer is too frequent");
++				}
++				if (MEM_CHUNK - offset < slot.count())
++				{
++					_memoryChunks.push_back(new Position[MEM_CHUNK]());
++					offset = 0;
++				}
++				slot.set(slot.count(), (_memoryChunks.size() - 1) * MEM_CHUNK + offset);
++				offset += slot.count();
++			}
++			std::unordered_map<uint64_t, size_t>().swap(shard.countExcess);
++		}
++	}
++
++	//Until the list is full, its last element holds the number of added positions
++	bool addPosition(Kmer kmer, size_t position)
++	{
++		const size_t hash = kmer.hash();
++		Shard& shard = _shards[kmer_tables::shardOf(hash)];
++		if (shard.slots.empty()) return false;
++		Slot& slot = shard.slots[findSlot(shard.slots, kmer.numRepr(), hash)];
++		if (slot.key == EMPTY) return false;
++
++		std::lock_guard<std::mutex> lock(shard.mutex);
++		const size_t count = slot.count();
++		if (count == 0) return false;
++		if (count == 1)
++		{
++			if (slot.value() != NO_POSITION) return false;
++			slot.set(1, position);
++			return true;
++		}
++		Position* data = this->listData(slot);
++		const size_t numAdded = data[count - 1].get();
++		if (numAdded >= count) return false;
++		data[numAdded].set(position);
++		if (numAdded + 1 < count) data[count - 1].set(numAdded + 1);
++		return true;
++	}
++
++	//sorts positions, returns their number
++	size_t finalizeShard(size_t shardId)
++	{
++		size_t total = 0;
++		for (auto& slot : _shards[shardId].slots)
++		{
++			if (slot.key == EMPTY || slot.count() == 0) continue;
++			if (slot.count() == 1)
++			{
++				if (slot.value() == NO_POSITION) slot.set(0, NO_POSITION);
++			}
++			else
++			{
++				//k-mers that got no positions: the first and the last ones can't be both zero
++				Position* data = this->listData(slot);
++				if (data[0].get() == 0 && data[slot.count() - 1].get() == 0)
++				{
++					slot.set(0, NO_POSITION);
++				}
++				else
++				{
++					std::sort(data, data + slot.count(),
++							  [](const Position& p1, const Position& p2)
++							  	{return p1.get() < p2.get();});
++				}
++			}
++			total += slot.count();
++		}
++		return total;
++	}
++
++	ReadVector find(Kmer kmer) const
++	{
++		const Slot* slot = this->findKmer(kmer);
++		if (!slot || slot->count() == 0) return ReadVector();
++		if (slot->count() == 1) return ReadVector(1, reinterpret_cast<const Position*>(&slot->data));
++		return ReadVector(slot->count(), this->listData(*slot));
++	}
++
++	bool isRepetitive(Kmer kmer) const
++	{
++		const Slot* slot = this->findKmer(kmer);
++		return slot && slot->count() == 0 && slot->value() == REPETITIVE;
++	}
++
++	//without repetitive ones
++	size_t size() const
++	{
++		size_t total = 0;
++		for (const auto& shard : _shards) total += shard.size - shard.numRepetitive;
++		return total;
++	}
++
++	void clear()
++	{
++		for (auto& shard : _shards)
++		{
++			std::vector<Slot>().swap(shard.slots);
++			shard.countExcess.clear();
++			shard.size = 0;
++			shard.numRepetitive = 0;
++		}
++		for (auto chunk : _memoryChunks) delete[] chunk;
++		std::vector<Position*>().swap(_memoryChunks);
++	}
++
++private:
++	static const uint64_t EMPTY = ~0ULL;
++	static const size_t VALUE_BITS = 40;
++	static const uint64_t VALUE_MASK = (1ULL << VALUE_BITS) - 1;
++	static const uint64_t NO_POSITION = VALUE_MASK;
++	static const uint64_t REPETITIVE = VALUE_MASK - 1;
++	static const size_t MAX_COUNT = (1ULL << (64 - VALUE_BITS)) - 1;
++	static const size_t MEM_CHUNK = 32 * 1024 * 1024 / sizeof(Position);
++
++	struct Slot
++	{
++		Slot(): key(EMPTY), data(NO_POSITION) {}
++		size_t   count() const {return data >> VALUE_BITS;}
++		uint64_t value() const {return data & VALUE_MASK;}
++		void set(size_t count, uint64_t value) {data = ((uint64_t)count << VALUE_BITS) | value;}
++
++		uint64_t key;
++		uint64_t data;	//little-endian, so that the first 5 bytes are Position
++	};
++
++	struct Shard
++	{
++		Shard(): size(0), numRepetitive(0) {}
++
++		size_t fullCount(const Slot& slot) const
++		{
++			if (slot.count() < MAX_COUNT) return slot.count();
++			auto excess = countExcess.find(slot.key);
++			return slot.count() + (excess != countExcess.end() ? excess->second : 0);
++		}
++
++		std::mutex mutex;
++		std::vector<Slot> slots;
++		std::unordered_map<uint64_t, size_t> countExcess;	//for counts above MAX_COUNT
++		size_t size;
++		size_t numRepetitive;
++	};
++
++	static size_t findSlot(const std::vector<Slot>& slots, uint64_t key, size_t hash)
++	{
++		size_t pos = kmer_tables::slotOf(hash, slots.size());
++		while (slots[pos].key != EMPTY && slots[pos].key != key)
++		{
++			if (++pos == slots.size()) pos = 0;
++		}
++		return pos;
++	}
++
++	const Slot* findKmer(Kmer kmer) const
++	{
++		const size_t hash = kmer.hash();
++		const Shard& shard = _shards[kmer_tables::shardOf(hash)];
++		if (shard.slots.empty()) return nullptr;
++		const Slot& slot = shard.slots[findSlot(shard.slots, kmer.numRepr(), hash)];
++		return slot.key != EMPTY ? &slot : nullptr;
++	}
++
++	static void grow(Shard& shard)
++	{
++		std::vector<Slot> newSlots(kmer_tables::grownCapacity(shard.slots.size()));
++		for (const auto& slot : shard.slots)
++		{
++			if (slot.key == EMPTY) continue;
++			newSlots[findSlot(newSlots, slot.key, kmer_tables::mixBits(slot.key))] = slot;
++		}
++		shard.slots.swap(newSlots);
++	}
++
++	Position* listData(const Slot& slot) const
++	{
++		return _memoryChunks[slot.value() / MEM_CHUNK] + slot.value() % MEM_CHUNK;
++	}
++
++	std::vector<Shard> 		_shards;
++	std::vector<Position*> 	_memoryChunks;
++};
+diff --git a/src/sequence/vertex_index.cpp b/src/sequence/vertex_index.cpp
+index 556d297..220108a 100644
+--- a/src/sequence/vertex_index.cpp
++++ b/src/sequence/vertex_index.cpp
+@@ -8,6 +8,7 @@
+ #include <algorithm>
+ #include <queue>
+ #include <cmath>
++#include <cstdlib>
+ 
+ #include "../common/thread_storage.h"
+ #include "vertex_index.h"
+@@ -19,7 +20,7 @@
+ 
+ void VertexIndex::countKmers()
+ {
+-	_kmerCounter.count(/*use flat counter*/ true);
++	_kmerCounter.count();
+ }
+ 
+ 
+@@ -37,7 +38,6 @@ void VertexIndex::buildIndexUnevenCoverage(int globalMinFreq, float selectRate,
+ 	}
+ 
+ 	//first, count the number of k-mers that will be actually stored in the index
+-	_kmerIndex.reserve(_kmerCounter.getKmerNum() / 10);
+ 	if (_outputProgress) Logger::get().info() << "Filling index table (1/2)";
+ 	std::function<void(const FastaRecord::Id&)> initializeIndex = 
+ 	[this, globalMinFreq, selectRate, tandemFreq] (const FastaRecord::Id& readId)
+@@ -51,16 +51,14 @@ void VertexIndex::buildIndexUnevenCoverage(int globalMinFreq, float selectRate,
+ 
+ 			if (kmerFreq.freq < (size_t)globalMinFreq) continue;
+ 
+-			ReadVector defVec((uint32_t)1, (uint32_t)0);
+-			_kmerIndex.upsert(kmerFreq.kmer, 
+-							  [](ReadVector& rv){++rv.capacity;}, defVec);
++			_kmerIndex.addCount(kmerFreq.kmer);
+ 		}
+ 	};
+ 	processInParallel(allReads, initializeIndex, 
+ 					  Parameters::get().numThreads, _outputProgress);
+ 	
+ 	this->filterFrequentKmers(globalMinFreq, (float)Config::get("repeat_kmer_rate"));
+-	this->allocateIndexMemory();
++	_kmerIndex.allocatePositions();
+ 
+ 	if (_outputProgress) Logger::get().info() << "Filling index table (2/2)";
+ 	std::function<void(const FastaRecord::Id&)> indexUpdate = 
+@@ -85,20 +83,9 @@ void VertexIndex::buildIndexUnevenCoverage(int globalMinFreq, float selectRate,
+ 				targetRead = targetRead.rc();
+ 			}
+ 
+-			//will not trigger update for k-mer not in the index
+-			_kmerIndex.update_fn(kmerPos.kmer, 
+-				[targetRead, &kmerPos, this](ReadVector& rv)
+-				{
+-					if (rv.size == rv.capacity) 
+-					{
+-						Logger::get().warning() << "Index size mismatch " << rv.capacity;
+-						return;
+-					}
+-					size_t globPos = _seqContainer
+-							.globalPosition(targetRead, kmerPos.position);
+-					rv.data[rv.size].set(globPos);
+-					++rv.size;
+-				});
++			//does nothing if k-mer is not in the index, or is repetitive
++			_kmerIndex.addPosition(kmerPos.kmer,
++				_seqContainer.globalPosition(targetRead, kmerPos.position));
+ 		}
+ 	};
+ 	processInParallel(allReads, indexUpdate, 
+@@ -106,19 +93,7 @@ void VertexIndex::buildIndexUnevenCoverage(int globalMinFreq, float selectRate,
+ 
+ 	_kmerCounter.clear();
+ 
+-	Logger::get().debug() << "Sorting k-mer index";
+-	for (const auto& kmerVec : _kmerIndex.lock_table())
+-	{
+-		std::sort(kmerVec.second.data, kmerVec.second.data + kmerVec.second.size,
+-				  [](const IndexChunk& p1, const IndexChunk& p2)
+-				  	{return p1.get() < p2.get();});
+-	}
+-	
+-	size_t totalEntries = 0;
+-	for (const auto& kmerRec : _kmerIndex.lock_table())
+-	{
+-		totalEntries += kmerRec.second.size;
+-	}
++	size_t totalEntries = this->finalizeIndex();
+ 	Logger::get().debug() << "Selected k-mers: " << _kmerIndex.size();
+ 	Logger::get().debug() << "Index size: " << totalEntries;
+ 	Logger::get().debug() << "Mean k-mer index frequency: " 
+@@ -141,32 +116,18 @@ void VertexIndex::filterFrequentKmers(int minCoverage, float rate)
+ {
+ 	size_t totalKmers = 0;
+ 	size_t uniqueKmers = 0;
+-	for (const auto& kmer : _kmerIndex.lock_table())
++	_kmerIndex.forEachCount([&](size_t count)
+ 	{
+-		if (kmer.second.capacity >= (size_t)minCoverage)
++		if (count >= (size_t)minCoverage)
+ 		{
+-			totalKmers += kmer.second.capacity;
++			totalKmers += count;
+ 			uniqueKmers += 1;
+ 		}
+-	}
++	});
+ 	float meanFrequency = (float)totalKmers / (uniqueKmers + 1);
+ 	_repetitiveFrequency = rate * meanFrequency;
+ 	
+-	size_t repetitiveKmers = 0;
+-	for (const auto& kmer : _kmerIndex.lock_table())
+-	{
+-		if (kmer.second.capacity > _repetitiveFrequency)
+-		{
+-			//++repetitiveKmers;
+-			repetitiveKmers += kmer.second.capacity;
+-			_repetitiveKmers.insert(kmer.first, true);
+-		}
+-	}
+-
+-	for (const auto& kmer : _repetitiveKmers.lock_table())
+-	{
+-		_kmerIndex.erase(kmer.first);
+-	}
++	size_t repetitiveKmers = _kmerIndex.markRepetitive(_repetitiveFrequency);
+ 
+ 	float filteredRate = (float)repetitiveKmers / totalKmers;
+ 	Logger::get().debug() << "Mean k-mer frequency: " 
+@@ -178,6 +139,23 @@ void VertexIndex::filterFrequentKmers(int minCoverage, float rate)
+ 						  filteredRate << ")";
+ }
+ 
++//sorts positions of each k-mer, returns the total number of positions
++size_t VertexIndex::finalizeIndex()
++{
++	Logger::get().debug() << "Sorting k-mer index";
++	std::vector<size_t> shards(KmerIndexTable::NUM_SHARDS);
++	for (size_t i = 0; i < shards.size(); ++i) shards[i] = i;
++
++	std::atomic<size_t> totalEntries(0);
++	std::function<void(const size_t&)> sortShard = 
++	[this, &totalEntries](const size_t& shardId)
++	{
++		totalEntries += _kmerIndex.finalizeShard(shardId);
++	};
++	processInParallel(shards, sortShard, Parameters::get().numThreads, false);
++	return totalEntries;
++}
++
+ std::vector<VertexIndex::KmerFreq>
+ 	VertexIndex::yieldFrequentKmers(const FastaRecord::Id& seqId,
+ 									float selectRate, int tandemFreq)
+@@ -272,33 +250,6 @@ std::vector<VertexIndex::KmerFreq>
+ 
+ 
+ 
+-void VertexIndex::allocateIndexMemory()
+-{
+-	_memoryChunks.push_back(new IndexChunk[MEM_CHUNK]);
+-	size_t chunkOffset = 0;
+-	//Important: since packed structures are apparently not thread-safe,
+-	//make sure that adjacent k-mer index arrays (that are accessed in parallel)
+-	//do not overlap within 8-byte window
+-	const size_t PADDING = 1;
+-	for (auto& kmer : _kmerIndex.lock_table())
+-	{
+-		if (MEM_CHUNK < kmer.second.capacity + PADDING) 
+-		{
+-			throw std::runtime_error("k-mer is too frequent");
+-		}
+-		if (MEM_CHUNK - chunkOffset < kmer.second.capacity + PADDING)
+-		{
+-			_memoryChunks.push_back(new IndexChunk[MEM_CHUNK]);
+-			chunkOffset = 0;
+-		}
+-		kmer.second.data = _memoryChunks.back() + chunkOffset;
+-		chunkOffset += kmer.second.capacity + PADDING;
+-	}
+-
+-	//Logger::get().debug() << "Total chunks " << _memoryChunks.size()
+-	//	<< " wasted space: " << wasted;
+-}
+-
+ void VertexIndex::buildIndexMinimizers(int minCoverage, int wndLen)
+ {
+ 	if (_outputProgress) Logger::get().info() << "Building minimizer index";
+@@ -311,7 +262,6 @@ void VertexIndex::buildIndexMinimizers(int minCoverage, int wndLen)
+ 		if (seq.id.strand()) totalLen += seq.sequence.length();
+ 	}
+ 
+-	_kmerIndex.reserve(1000000);
+ 	if (_outputProgress) Logger::get().info() << "Pre-calculating index storage";
+ 	std::function<void(const FastaRecord::Id&)> initializeIndex = 
+ 	[this, minCoverage, wndLen] (const FastaRecord::Id& readId)
+@@ -323,16 +273,14 @@ void VertexIndex::buildIndexMinimizers(int minCoverage, int wndLen)
+ 		{
+ 			auto stdKmer = kmerPos.kmer;
+ 			stdKmer.standardForm();
+-			ReadVector defVec((uint32_t)1, (uint32_t)0);
+-			_kmerIndex.upsert(stdKmer, 
+-							  [](ReadVector& rv){++rv.capacity;}, defVec);
++			_kmerIndex.addCount(stdKmer);
+ 		}
+ 	};
+ 	processInParallel(allReads, initializeIndex, 
+ 					  Parameters::get().numThreads, _outputProgress);
+ 
+ 	this->filterFrequentKmers(minCoverage, (float)Config::get("repeat_kmer_rate"));
+-	this->allocateIndexMemory();
++	_kmerIndex.allocatePositions();
+ 	
+ 	if (_outputProgress) Logger::get().info() << "Filling index";
+ 	std::function<void(const FastaRecord::Id&)> indexUpdate = 
+@@ -352,39 +300,15 @@ void VertexIndex::buildIndexMinimizers(int minCoverage, int wndLen)
+ 				targetRead = targetRead.rc();
+ 			}
+ 
+-			if (_repetitiveKmers.contains(kmerPos.kmer)) continue;
+-
+-			_kmerIndex.update_fn(kmerPos.kmer, 
+-				[targetRead, &kmerPos, this](ReadVector& rv)
+-				{
+-					if (rv.size == rv.capacity) 
+-					{
+-						Logger::get().warning() << "Index size mismatch " << rv.capacity;
+-						return;
+-					}
+-					size_t globPos = _seqContainer
+-							.globalPosition(targetRead, kmerPos.position);
+-					rv.data[rv.size].set(globPos);
+-					++rv.size;
+-				});
++			//does nothing if k-mer is not in the index, or is repetitive
++			_kmerIndex.addPosition(kmerPos.kmer,
++				_seqContainer.globalPosition(targetRead, kmerPos.position));
+ 		}
+ 	};
+ 	processInParallel(allReads, indexUpdate, 
+ 					  Parameters::get().numThreads, _outputProgress);
+ 
+-	Logger::get().debug() << "Sorting k-mer index";
+-	for (const auto& kmerVec : _kmerIndex.lock_table())
+-	{
+-		std::sort(kmerVec.second.data, kmerVec.second.data + kmerVec.second.size,
+-				  [](const IndexChunk& p1, const IndexChunk& p2)
+-				  	{return p1.get() < p2.get();});
+-	}
+-	
+-	size_t totalEntries = 0;
+-	for (const auto& kmerRec : _kmerIndex.lock_table())
+-	{
+-		totalEntries += kmerRec.second.size;
+-	}
++	size_t totalEntries = this->finalizeIndex();
+ 	Logger::get().debug() << "Selected k-mers: " << _kmerIndex.size();
+ 	Logger::get().debug() << "K-mer index size: " << totalEntries;
+ 	Logger::get().debug() << "Mean k-mer frequency: " 
+@@ -398,114 +322,100 @@ void VertexIndex::buildIndexMinimizers(int minCoverage, int wndLen)
+ 
+ void VertexIndex::clear()
+ {
+-	for (auto& chunk : _memoryChunks) delete[] chunk;
+-	_memoryChunks.clear();
+-
+ 	_kmerIndex.clear();
+-	_kmerIndex.reserve(0);
+-
+ 	_kmerCounter.clear();
+-	//_kmerCounts.reserve(0);
+ }
+ 
+ 
+-void KmerCounter::count(bool useFlatCounter)
++void KmerCounter::count()
+ {
+-	//Logger::get().debug() << "Before counter: " 
+-	//	<< getPeakRSS() / 1024 / 1024 / 1024 << " Gb";
+-
+-	if (useFlatCounter && Parameters::get().kmerSize > 17)
++	if (Parameters::get().kmerSize > 17)
+ 	{
+ 		throw std::runtime_error("Can't use flat counter for k-mer size > 17");
+ 	}
+-	_useFlatCounter = useFlatCounter;
+ 
+-	//flat array for all possible k-mers, 4 bits for each
+-	//in case of k=17, takes 8Gb
+-	static const size_t COUNTER_LEN = std::pow(4, Parameters::get().kmerSize) / 2;
+-	if (useFlatCounter)
++	std::vector<FastaRecord::Id> allReads;
++	size_t totalLength = 0;
++	for (const auto& seq : _seqContainer.iterSeqs())
+ 	{
+-		_flatCounter = new std::atomic<uint8_t>[COUNTER_LEN];
+-		std::memset(_flatCounter, 0, COUNTER_LEN);
++		if (!seq.id.strand()) continue;
++		allReads.push_back(seq.id);
++		totalLength += seq.sequence.length();
+ 	}
++
++	//At most a half of k-mers are in the excess table (12 bytes for each on average),
++	//usually much less. So within this limit, sparse mode saves memory with usual data,
++	//and at worst it needs less than a full table for both strands (8.6 Gb for k = 17)
++	const size_t numCanonical = CompactKmer::numCanonical();
++	_sparse = totalLength < numCanonical / 8;
++	_flatLen = _sparse ? numCanonical / 8 : numCanonical / 2;
++	_flatCounter = (std::atomic<uint8_t>*)std::calloc(_flatLen, 1);
++	if (!_flatCounter) throw std::bad_alloc();
++	Logger::get().debug() << "K-mer counter: " << (_sparse ? "sparse" : "dense");
+  
+ 	if (_outputProgress) Logger::get().info() << "Counting k-mers:";
+ 	std::function<void(const FastaRecord::Id&)> readUpdate = 
+ 	[this] (const FastaRecord::Id& readId)
+ 	{
+-		if (!readId.strand()) return;
+-		
++		size_t newKmers = 0;
+ 		for (auto kmerPos : IterKmers(_seqContainer.getSeq(readId)))
+ 		{
+-			kmerPos.kmer.standardForm();
+-			bool addOne = true;
+-			if (_useFlatCounter)
++			const size_t kmerId = CompactKmer::index(kmerPos.kmer);
++			if (_sparse)
+ 			{
+-				size_t arrayPos = kmerPos.kmer.numRepr() / 2;
+-				bool highBits = kmerPos.kmer.numRepr() % 2;
++				const uint8_t bit = 1 << (kmerId % 8);
++				if (_flatCounter[kmerId / 8].fetch_or(bit) & bit) _excess.add(kmerId);
++				else ++newKmers;
++				continue;
++			}
+ 
+-				while (true)
++			const size_t arrayPos = kmerId / 2;
++			const bool highBits = kmerId % 2;
++			uint8_t expected = _flatCounter[arrayPos]; 
++			while (true)
++			{
++				uint8_t count = highBits ? (expected >> 4) : (expected & 15);
++				if (count == 15)	//saturated
+ 				{
+-					uint8_t expected = _flatCounter[arrayPos]; 
+-					uint8_t count = highBits ? (expected >> 4) : (expected & 15);
+-					if (count == 15)
+-					{
+-						break;
+-					}
+-
+-					uint8_t updated = highBits ? (expected + 16) : (expected + 1);
+-					if (_flatCounter[arrayPos].compare_exchange_weak(expected,  updated))
+-					{
+-						if (count == 0) ++_numKmers;
+-						addOne = false; //not saturated yet, don't update hash counter
+-						break;
+-					}
++					_excess.add(kmerId);
++					break;
+ 				}
+-			}
+ 
+-			if (addOne)
+-			{
+-				_hashCounter.upsert(kmerPos.kmer, [](size_t& num){++num;}, 1);
++				uint8_t updated = highBits ? (expected + 16) : (expected + 1);
++				if (_flatCounter[arrayPos].compare_exchange_weak(expected, updated))
++				{
++					if (count == 0) ++newKmers;
++					break;
++				}
+ 			}
+ 		}
++		_numKmers += newKmers;
+ 	};
+-	std::vector<FastaRecord::Id> allReads;
+-	for (const auto& seq : _seqContainer.iterSeqs())
+-	{
+-		allReads.push_back(seq.id);
+-	}
+ 	processInParallel(allReads, readUpdate, Parameters::get().numThreads, _outputProgress);
+ 
+ 	Logger::get().debug() << "Updating k-mer histogram";
+-	if (_useFlatCounter)
++	const size_t baseCount = _sparse ? 1 : 15;
++	size_t globalSmallHist[16] = {0};
++	if (_sparse)
++	{
++		globalSmallHist[1] = _numKmers;
++	}
++	else
+ 	{
+ 		const size_t numChunks = 256;
+ 		std::vector<size_t> chunks(numChunks);
+ 		for (size_t i = 0; i < numChunks; ++i) chunks[i] = i;
+ 
+ 		std::mutex histMutex;
+-		size_t globalSmallHist[16] = {0};
+ 		const uint8_t* rawFlat = reinterpret_cast<const uint8_t*>(_flatCounter);
+ 
+ 		std::function<void(const size_t&)> scanChunk =
+-		[rawFlat, numChunks, &histMutex, &globalSmallHist](const size_t& chunkId)
++		[this, rawFlat, numChunks, &histMutex, &globalSmallHist](const size_t& chunkId)
+ 		{
+-			const size_t startByte = (COUNTER_LEN * chunkId) / numChunks;
+-			const size_t endByte = (COUNTER_LEN * (chunkId + 1)) / numChunks;
++			const size_t startByte = (_flatLen * chunkId) / numChunks;
++			const size_t endByte = (_flatLen * (chunkId + 1)) / numChunks;
+ 			size_t localHist[16] = {0};
+-
+-			size_t i = startByte;
+-			for (; i + 8 <= endByte; i += 8)
+-			{
+-				uint64_t word;
+-				std::memcpy(&word, rawFlat + i, sizeof(uint64_t));
+-				if (word == 0) continue;
+-				for (int b = 0; b < 16; ++b)
+-				{
+-					++localHist[(word >> (b * 4)) & 0xF];
+-				}
+-			}
+-			for (; i < endByte; ++i)
++			for (size_t i = startByte; i < endByte; ++i)
+ 			{
+ 				uint8_t byte = rawFlat[i];
+ 				if (byte == 0) continue;
+@@ -513,76 +423,43 @@ void KmerCounter::count(bool useFlatCounter)
+ 				++localHist[byte >> 4];
+ 			}
+ 
+-			histMutex.lock();
++			std::lock_guard<std::mutex> lock(histMutex);
+ 			for (int f = 1; f < 16; ++f) globalSmallHist[f] += localHist[f];
+-			histMutex.unlock();
+ 		};
+ 		processInParallel(chunks, scanChunk, Parameters::get().numThreads, false);
+-
+-		for (const auto& kv : _hashCounter.lock_table())
+-		{
+-			--globalSmallHist[15];
+-			_kmerDistribution[15 + kv.second] += 1;
+-		}
+-		for (size_t f = 1; f < 16; ++f)
+-		{
+-			if (globalSmallHist[f] > 0) _kmerDistribution[f] += globalSmallHist[f];
+-		}
+ 	}
+-	else
++	_excess.forEach([&](size_t count)
+ 	{
+-		for (const auto& kmer : _hashCounter.lock_table())
+-		{
+-			_kmerDistribution[kmer.second] += 1;
+-		}
++		--globalSmallHist[baseCount];
++		_kmerDistribution[baseCount + count] += 1;
++	});
++	for (size_t f = 1; f < 16; ++f)
++	{
++		if (globalSmallHist[f] > 0) _kmerDistribution[f] += globalSmallHist[f];
+ 	}
+ 
+-	//Logger::get().debug() << "After counter: " 
+-	//	<< getPeakRSS() / 1024 / 1024 / 1024 << " Gb";
+-
+-	Logger::get().debug() << "Hash size: " << _hashCounter.size();
++	Logger::get().debug() << "Hash size: " << _excess.size();
+ 	Logger::get().debug() << "Total k-mers " << _numKmers;
+ }
+ 
+ 
+ size_t KmerCounter::getFreq(Kmer kmer) const
+ {
+-	//kmer.standardForm();
+-
+-	size_t addCount = 0;
+-	if (_useFlatCounter)
++	const size_t kmerId = CompactKmer::index(kmer);
++	if (_sparse)
+ 	{
+-		size_t arrayPos = kmer.numRepr() / 2;
+-		bool highBits = kmer.numRepr() % 2;
+-		uint8_t count = highBits ? (_flatCounter[arrayPos]) >> 4 : (_flatCounter[arrayPos] & 15);
+-		if (count < 15) 
+-		{
+-			return count;
+-		}
+-		else
+-		{
+-			addCount = count;
+-		}
++		if (!((_flatCounter[kmerId / 8] >> (kmerId % 8)) & 1)) return 0;
++		return 1 + _excess.find(kmerId);
+ 	}
+ 
+-	size_t freq = 0;
+-	_hashCounter.find(kmer, freq);
+-	return freq + addCount;
++	const uint8_t byte = _flatCounter[kmerId / 2];
++	const size_t count = kmerId % 2 ? byte >> 4 : byte & 15;
++	return count < 15 ? count : count + _excess.find(kmerId);
+ }
+ 
+ void KmerCounter::clear()
+ {
+-	_hashCounter.clear();
+-	_hashCounter.reserve(0);
+-	if (_flatCounter)
+-	{
+-		delete[] _flatCounter;
+-		_flatCounter = nullptr;
+-	}
+-}
+-
+-size_t KmerCounter::getKmerNum() const
+-{
+-	if (!_useFlatCounter) return _hashCounter.size();
+-	return _numKmers;
++	_excess.clear();
++	std::free((void*)_flatCounter);
++	_flatCounter = nullptr;
+ }
+diff --git a/src/sequence/vertex_index.h b/src/sequence/vertex_index.h
+index b38c3ac..092bde3 100644
+--- a/src/sequence/vertex_index.h
++++ b/src/sequence/vertex_index.h
+@@ -15,6 +15,7 @@
+ #include <cuckoohash_map.hh>
+ 
+ #include "kmer.h"
++#include "kmer_tables.h"
+ #include "sequence_container.h"
+ #include "../common/config.h"
+ #include "../common/logger.h"
+@@ -22,45 +23,52 @@
+ 
+ typedef std::map<size_t, size_t> KmerDistribution;
+ 
++//Counts of canonical k-mers for k <= 17. Memory depends on the amount of reads:
++//- dense: a flat table with 4 bits for each canonical k-mer (4.3 Gb for k = 17),
++//  the excess over 15 is stored in a hash table;
++//- sparse: a bitmap of the k-mers that were seen (1.1 Gb for k = 17),
++//  the excess over 1 is stored in a hash table. Used for small read sets,
++//  where k-mers seen more than once are few.
++//The counts are exact and equal in both cases
+ class KmerCounter
+ {
+ public:
+ 	KmerCounter(const SequenceContainer& seqContainer):
+-		_seqContainer(seqContainer), 
+-		_flatCounter(nullptr), _numKmers(0)
++		_seqContainer(seqContainer), _outputProgress(false),
++		_sparse(false), _flatCounter(nullptr), _flatLen(0),
++		_numKmers(0)
+ 	{}
+ 
+ 	~KmerCounter()
+ 	{
+-		if (_flatCounter) 
+-		{
+-			delete[] _flatCounter;
+-			_flatCounter = nullptr;
+-		}
++		this->clear();
+ 	}
+ 
++	KmerCounter(const KmerCounter&) = delete;
++	void operator=(const KmerCounter&) = delete;
++
+ 	const KmerDistribution& getKmerHist() const
+ 	{
+ 		return _kmerDistribution;
+ 	}
+ 
+-	void   count(bool useFlatCounter);
+-	size_t getFreq(Kmer kmer) const;
+-	size_t getKmerNum() const;
++	void   count();
++	size_t getFreq(Kmer kmer) const;	//takes canonical k-mer
++	size_t getKmerNum() const {return _numKmers;}
+ 	void clear();
+ 	void setOutputProgress(bool progress) {_outputProgress = progress;}
+ 
+ private:
+ 	const SequenceContainer& 	_seqContainer;
+ 	bool _outputProgress;
+-	bool _useFlatCounter;
++	bool _sparse;
+ 
+-	std::atomic<uint8_t>*			_flatCounter;
+-	//std::vector<std::atomic<char>>  _flatCounter;
+-	cuckoohash_map<Kmer, size_t> 	_hashCounter;
+-	KmerDistribution _kmerDistribution;
++	std::atomic<uint8_t>*	_flatCounter;
++	size_t 					_flatLen;
++	KmerCountTable 			_excess;
++	KmerDistribution 		_kmerDistribution;
+ 
+-	std::atomic<size_t> _numKmers;
++	std::atomic<size_t> 	_numKmers;
+ };
+ 
+ class VertexIndex
+@@ -82,39 +90,6 @@ public:
+ 	void operator=(const VertexIndex&) = delete;
+ 
+ private:
+-	struct IndexChunk
+-	{
+-		IndexChunk(): 
+-			hi(0), low(0) {}
+-		IndexChunk(const IndexChunk& other): 
+-			hi(other.hi), low(other.low) {}
+-		IndexChunk(IndexChunk&& other):
+-			hi(other.hi), low(other.low) {}
+-		IndexChunk& operator=(const IndexChunk& other)
+-		{
+-			hi = other.hi;
+-			low = other.low;
+-			return *this;
+-		}
+-
+-		size_t get() const
+-		{
+-			return ((size_t)hi << 32) + (size_t)low;
+-		}
+-		void set(size_t val)
+-		{
+-			low = val & ((1ULL << 32) - 1);
+-			hi = val >> 32;
+-		}
+-
+-		uint8_t hi;
+-		uint32_t low;
+-	} __attribute__((packed));
+-	static_assert(sizeof(IndexChunk) == 5, 
+-				  "Unexpected size of IndexChunk structure");
+-
+-	//static const size_t MAX_INDEX = 1ULL << (sizeof(IndexChunk) * 8);
+-
+ 	struct ReadPosition
+ 	{
+ 		ReadPosition(FastaRecord::Id readId = FastaRecord::ID_NONE, 
+@@ -124,14 +99,7 @@ private:
+ 		int32_t position;
+ 	};
+ 
+-	struct ReadVector
+-	{
+-		ReadVector(uint32_t capacity = 0, uint32_t size = 0): 
+-			capacity(capacity), size(size), data(nullptr) {}
+-		uint32_t capacity;
+-		uint32_t size;
+-		IndexChunk* data;
+-	};
++	typedef KmerIndexTable::ReadVector ReadVector;
+ 
+ public:
+ 	typedef std::map<size_t, size_t> KmerDistribution;
+@@ -211,50 +179,19 @@ public:
+ 	};
+ 
+ 	void countKmers();
+-	void buildIndex(int minCoverage);
+ 	void buildIndexUnevenCoverage(int minCoverage, float selectRate, 
+ 								  int tandemFreq);
+ 	void buildIndexMinimizers(int minCoverage, int wndLen);
+ 	void clear();
+ 
+-	IterHelper iterKmerPos(Kmer kmer) const
+-	{
+-		bool revComp = kmer.standardForm();
+-		return IterHelper(_kmerIndex.find(kmer), revComp,
+-						  _seqContainer);
+-	}
+-
+ 	IterHelper iterKmerPosCanonical(Kmer stdKmer, bool revComp) const
+ 	{
+-		ReadVector rv;
+-		_kmerIndex.find(stdKmer, rv);
+-		return IterHelper(rv, revComp, _seqContainer);
+-	}
+-
+-	//__attribute__((always_inline))
+-	/*bool isSolid(Kmer kmer) const
+-	{
+-		kmer.standardForm();
+-		return _kmerIndex.contains(kmer);
+-	}*/
+-
+-	bool isRepetitive(Kmer kmer) const
+-	{
+-		kmer.standardForm();
+-		return _repetitiveKmers.contains(kmer);
++		return IterHelper(_kmerIndex.find(stdKmer), revComp, _seqContainer);
+ 	}
+ 
+ 	bool isRepetitiveCanonical(Kmer stdKmer) const
+ 	{
+-		return _repetitiveKmers.contains(stdKmer);
+-	}
+-	
+-	size_t kmerFreq(Kmer kmer) const
+-	{
+-		kmer.standardForm();
+-		ReadVector rv;
+-		_kmerIndex.find(kmer, rv);
+-		return rv.size;
++		return _kmerIndex.isRepetitive(stdKmer);
+ 	}
+ 
+ 	void outputProgress(bool set) 
+@@ -285,8 +222,8 @@ private:
+ 		yieldFrequentKmers(const FastaRecord::Id& seqId,
+ 						   float selctRate, int tandemFreq);
+ 
+-	void allocateIndexMemory();
+ 	void filterFrequentKmers(int minCoverage, float rate);
++	size_t finalizeIndex();
+ 
+ 	const SequenceContainer& _seqContainer;
+ 	//KmerDistribution 		 _kmerDistribution;
+@@ -295,12 +232,6 @@ private:
+ 	size_t  _repetitiveFrequency;
+ 	//int32_t _solidMultiplier;
+ 
+-	const size_t MEM_CHUNK = 32 * 1024 * 1024 / sizeof(IndexChunk);
+-	std::vector<IndexChunk*> _memoryChunks;
+-
+-	cuckoohash_map<Kmer, ReadVector> _kmerIndex;
+-	//cuckoohash_map<Kmer, size_t> 	 _kmerCounts;
+-	cuckoohash_map<Kmer, char> 	 	 _repetitiveKmers;
+-
++	KmerIndexTable _kmerIndex;
+ 	KmerCounter _kmerCounter;
+ };

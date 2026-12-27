@@ -1,0 +1,22 @@
+--- a/nextpolish/lib/ctg_cns.c
++++ b/nextpolish/lib/ctg_cns.c
+@@ -353,7 +353,7 @@
+ 			}
+ 			if (! updated){
+ 				if (i >= p_base->max_size){
+-					reallocate_msa_p_d_b_pp_ppp_mem(p_base, 10);
++					reallocate_msa_p_d_b_pp_ppp_mem(p_base, p_base->max_size ? p_base->max_size : 2); // most nodes hold 1 or 2 links
+ 				}
+ 				p_base->pp_ppp[p_base->len].pp = pp;
+ 				p_base->pp_ppp[p_base->len].ppp = ppp;
+--- a/nextdenovo/lib/ctg_cns.c
++++ b/nextdenovo/lib/ctg_cns.c
+@@ -349,7 +349,7 @@
+ 			}
+ 			if (! updated){
+ 				if (i >= p_base->max_size){
+-					reallocate_msa_p_d_b_pp_ppp_mem(p_base, 10);
++					reallocate_msa_p_d_b_pp_ppp_mem(p_base, p_base->max_size ? p_base->max_size : 2); // most nodes hold 1 or 2 links
+ 				}
+ 				p_base->pp_ppp[p_base->len].pp = pp;
+ 				p_base->pp_ppp[p_base->len].ppp = ppp;

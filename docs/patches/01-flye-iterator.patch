@@ -1,0 +1,11 @@
+--- a/flye/src/common/bfcontainer.h
++++ b/flye/src/common/bfcontainer.h
+@@ -238,7 +238,7 @@
+ 		}
+ 
+ 		//must not move the iterator itself: std::sort of libc++ (macOS) uses it[n], libstdc++ does not
+-		T& operator[](difference_type n) {return *(*this += n);}
++		T& operator[](difference_type n) const {return *(*this + n);}
+ 
+ 		T& operator*() const {return *_chunkCur;}
+         T* operator->() const {return _chunkCur;}

@@ -1,0 +1,102 @@
+import json
+import os
+import re
+import shlex
+
+from .base import ROOT, Assembler, Field, InputError, fasta_stats, python_exe, whole
+from .nextdenovo import SIZE, estimate_bases
+
+PRESET = {'ont': 'ont', 'clr': 'sq', 'clr-rs': 'rs', 'hifi': 'ccs'}
+
+
+def split_options(text, label):
+    try:
+        return shlex.split(text)
+    except ValueError:
+        raise InputError(f'{label}의 따옴표를 확인해 주세요.') from None
+
+
+class Wtdbg2(Assembler):
+    id = 'wtdbg2'
+    name = 'wtdbg2'
+    summary = '리드를 교정하지 않고 바로 조립해 빠릅니다. ONT, PacBio CLR/RS, HiFi 데이터를 지원합니다.'
+    available = True
+    stages = (
+        ('index', '리드 읽기와 색인'), ('align', '리드 간 정렬'), ('graph', '그래프와 컨티그 구성'), ('cns', '합의 서열 작성'),
+        ('map', '컨티그에 리드 정렬'), ('polish', '합의 서열 다듬기'))
+
+    def fields(self):
+        return [
+            Field('read_type', '리드 종류', 'choice', 'ont', (
+                ('ont', 'Oxford Nanopore (ONT)'), ('clr', 'PacBio CLR (Sequel)'), ('clr-rs', 'PacBio RS / RS II (CLR)'),
+                ('hifi', 'PacBio HiFi / CCS'))),
+            Field('genome_size', '예상 게놈 크기', tip='예: 4.6m, 500m, 1.2g'),
+            Field('polish', '리드를 다시 정렬해 한 번 다듬기 (권장)', 'bool', True),
+            Field('threads', '스레드 수', default='4', resource=True),
+            Field('min_len', '최소 리드 길이 (bp)', advanced=True,
+                  tip='비워 두면 리드 종류에 맞는 기본값을 씁니다. (ONT와 CLR은 5000, HiFi는 제한 없음)'),
+            Field('depth', '사용할 깊이', default='50', advanced=True, tip='긴 리드부터 이 깊이만큼만 골라 씁니다.'),
+            Field('edge_min', '연결에 필요한 최소 리드 수', advanced=True,
+                  tip='비워 두면 자동으로 정합니다. 깊이가 낮으면 2, 매우 높으면 4를 시도해 보세요.'),
+            Field('sort_mem', '정렬 결과를 정리할 메모리 (GB)', default='4', resource=True, advanced=True),
+            Field('extra_asm', 'wtdbg2 추가 옵션', advanced=True, tip='예: --kbm-parts 4 (색인을 나눠 만들어 메모리를 아낌), -S 4'),
+            Field('extra_cns', 'wtpoa-cns 추가 옵션', advanced=True),
+            Field('deltmp', '끝나면 중간 파일 지우기', 'bool', True, advanced=True),
+        ]
+
+    def suggest(self, files, cpus, ram_gb):
+        big = estimate_bases(files) > 5e9
+        return {'threads': str(cpus), 'sort_mem': str(max(1, int(min(16 if big else 4, ram_gb / 4))))}
+
+    def demand(self, values):
+        return whole(values.get('threads')), whole(values.get('sort_mem'))
+
+    def example(self):
+        for d in ('wtdbg2', 'nextdenovo'):  # the same reads serve both
+            reads = os.path.join(ROOT, 'examples', d, 'reads_test.fa.gz')
+            if os.path.exists(reads):
+                return [reads], {'read_type': 'clr-rs', 'genome_size': '308161'}
+        return None
+
+    def prepare(self, files, values, outdir, restart):
+        v = {k: (x.strip() if isinstance(x, str) else x) for k, x in values.items()}
+        if not SIZE.match(v['genome_size']):
+            raise InputError('예상 게놈 크기를 입력해 주세요. 예: 4.6m, 500m, 1.2g')
+        for key, label, empty in (('threads', '스레드 수', False), ('min_len', '최소 리드 길이', True),
+                                  ('depth', '사용할 깊이', False), ('edge_min', '연결에 필요한 최소 리드 수', True),
+                                  ('sort_mem', '정렬 결과를 정리할 메모리', False)):
+            if not (empty and not v[key]) and not (v[key].isdigit() and int(v[key]) > 0):
+                raise InputError(f'{label}에는 1 이상의 정수를 입력해 주세요.')
+        opts = ['-X', v['depth']]
+        if v['min_len']:
+            opts += ['-L', v['min_len']]
+        if v['edge_min']:
+            opts += ['-e', v['edge_min']]
+        cfg = {
+            'reads': files, 'preset': PRESET[v['read_type']],
+            'genome_size': re.sub(r'[\sbB]', '', v['genome_size']), 'threads': int(v['threads']), 'polish': v['polish'],
+            'sort_mem_gb': int(v['sort_mem']), 'wtdbg2_args': opts + split_options(v['extra_asm'], 'wtdbg2 추가 옵션'),
+            'consensus_args': split_options(v['extra_cns'], 'wtpoa-cns 추가 옵션'), 'deltmp': v['deltmp'], 'restart': restart}
+        script = os.path.join(self.engine_dir(), 'wtdbg2_run.py')
+        if not os.path.exists(script):
+            raise InputError('wtdbg2 엔진을 찾을 수 없습니다. 압축을 모두 풀었는지 확인해 주세요.\n' + script)
+        with open(os.path.join(outdir, 'run.json'), 'w', encoding='utf-8') as f:
+            json.dump(cfg, f, ensure_ascii=False, indent=1)
+        return [python_exe(), '-X', 'utf8', '-u', script, 'run.json']
+
+    def parse(self, line):
+        m = re.search(r'\] progress (\w+) (\d+)/(\d+)$', line)
+        if m:
+            return 'stage', m[1], int(m[2]), int(m[3])
+        m = re.search(r'\] error log: (.+)$', line)
+        if m:
+            return 'error_log', m[1]
+        return None
+
+    def result(self, outdir):
+        d = os.path.join(outdir, 'wtdbg2_out')
+        for name in ('asm.cns.fa', 'asm.raw.fa'):  # polished, not polished
+            path = os.path.join(d, name)
+            if os.path.exists(path):
+                return path, fasta_stats(path)
+        return None

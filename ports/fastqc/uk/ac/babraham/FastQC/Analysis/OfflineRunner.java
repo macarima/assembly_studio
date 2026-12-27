@@ -151,9 +151,12 @@ public class OfflineRunner implements AnalysisListener {
 			catch (InterruptedException e) {}
 		}
 		if (somethingFailed) {
-			System.exit(1);
+			System.err.flush();
+			Runtime.getRuntime().halt(1);  // see below
 		}
-		System.exit(0);
+		// Assembly Studio: not System.exit(), which can hang while Java winds down its graphics; all reports are written
+		System.out.flush();
+		Runtime.getRuntime().halt(0);
 		
 	}
 	

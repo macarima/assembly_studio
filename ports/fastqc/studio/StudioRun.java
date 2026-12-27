@@ -22,6 +22,7 @@ public class StudioRun {
 				files.add(line);
 			}
 		}
+		javax.imageio.ImageIO.setUseCache(false);  // no temporary files for the icons of the report
 		FastQCConfig.getInstance().do_unzip = false;  // as FastQCApplication does
 		new OfflineRunner(files.toArray(new String[0]));
 	}

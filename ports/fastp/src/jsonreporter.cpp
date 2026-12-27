@@ -166,7 +166,14 @@ void JsonReporter::report(FilterResult* result, Stats* preStats1, Stats* postSta
         postStats2 -> reportJson(ofs, "\t");
     }
 
-    ofs << "\t\"command\": " << "\"" << command << "\"" << endl;
+    // Windows paths have backslashes, and a file name may have quotes elsewhere
+    string escaped;
+    for (char ch : command) {
+        if (ch == '"' || ch == '\\')
+            escaped += '\\';
+        escaped += ch;
+    }
+    ofs << "\t\"command\": " << "\"" << escaped << "\"" << endl;
 
     ofs << "}";
 }

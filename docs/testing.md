@@ -27,7 +27,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 | NextPolish | 2 | 약 111.5 kb |
 | wtdbg2 | 1 | 약 301 kb |
 | Flye | 4 | 약 417 kb |
-| Racon | 2 | 111,314 bp (MD5 `20f15920`, 스레드 수와 무관) |
+| Racon | 2 | 111,285 bp (MD5 `20f15920`, 스레드 수와 무관) |
 
 ## 대장균 전체 데이터
 

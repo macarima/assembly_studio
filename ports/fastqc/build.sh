@@ -21,5 +21,5 @@ cp -r lib LICENSE run_fastqc.py "$OUT/"
 if [ -n "$JMODS" ]; then
 	rm -rf "$OUT/jre"
 	jlink --module-path "$JMODS" --add-modules java.base,java.desktop,java.xml,java.logging,java.naming \
-		--strip-debug --no-header-files --no-man-pages --compress zip-6 --output "$OUT/jre"
+		--strip-java-debug-attributes --no-header-files --no-man-pages --compress zip-6 --output "$OUT/jre"
 fi

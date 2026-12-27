@@ -6,10 +6,12 @@ run.json: files (list), threads, and optionally memory (MB per file read at the 
 adapters (file), lang (ko|en, for the overview). The output goes to fastqc_out/ next to run.json. Files that already
 have a complete report are skipped when it is started again.
 """
+import hashlib
 import html
 import json
 import os
 import re
+import shutil
 import sys
 import zipfile
 from urllib.parse import quote
@@ -61,19 +63,39 @@ def read_report(folder, path):
     return {t[1]: t[0] for t in tests if len(t) > 1}, basic
 
 
+def plain_copy():
+    jar = os.path.join(HERE, 'fastqc.jar')
+    with open(jar, 'rb') as f:
+        name = 'fastqc-' + hashlib.sha256(f.read()).hexdigest()[:12]
+    for base in (os.environ.get('LOCALAPPDATA'), os.environ.get('PROGRAMDATA')):
+        if not base or not base.isascii() or not os.path.isdir(base):
+            continue
+        copy = os.path.join(base, 'AssemblyStudio', name)
+        if os.path.isdir(copy):
+            return copy
+        part = f'{copy}.{os.getpid()}'
+        try:
+            say('copying Java to ' + copy)
+            for d in ('jre', 'lib'):
+                shutil.copytree(os.path.join(HERE, d), os.path.join(part, d), copy_function=shutil.copyfile)
+            shutil.copyfile(jar, os.path.join(part, 'fastqc.jar'))
+            os.rename(part, copy)
+            return copy
+        except OSError as e:
+            shutil.rmtree(part, ignore_errors=True)
+            if os.path.isdir(copy):  # another run was faster
+                return copy
+            say(str(e))
+    fail('Java cannot start from this folder. Move the program to a folder whose name has only English letters: ' + HERE)
+
+
 def java():
     """-> (program, folder of the engine), in a form that Java can handle"""
     folder = HERE
-    if WIN:
-        import ctypes
-        if not folder.isascii():  # java.exe reads its own path in the code page of the computer
-            buf = ctypes.create_unicode_buffer(32768)
-            if ctypes.windll.kernel32.GetShortPathNameW(folder, buf, len(buf)):
-                folder = buf.value
-            try:
-                folder.encode('mbcs', 'strict')
-            except UnicodeError:
-                fail('Java cannot start from this folder. Move the program to a folder whose name has only English letters: ' + HERE)
+    if WIN and not HERE.isascii():
+        # java.exe finds its files through its own path in the code page of the computer, which cannot hold every name:
+        # work from a copy (50 MB, made once) in a folder with a plain name
+        folder = plain_copy()
     exe = os.path.join(folder, 'jre', 'bin', 'java' + ('.exe' if WIN else ''))
     return (exe if os.path.exists(exe) else 'java'), folder
 

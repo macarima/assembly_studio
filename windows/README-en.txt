@@ -39,6 +39,8 @@ With several threads, wtdbg2 and Flye give a slightly different result in each r
   always look at the plots of the report.
 - Racon keeps all reads in memory: about 2 to 3 times the size of the unpacked reads.
 - Large genomes have not been tested yet.
+- If the path of the program has letters other than English ones, FastQC copies its Java (about 50 MB) once to
+  %LOCALAPPDATA%\AssemblyStudio.
 
 [Saved settings and setting files]
 - [Save…] under [Saved settings] saves the current settings under a name; choose the name in the list to apply them.

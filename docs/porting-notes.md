@@ -30,7 +30,7 @@
 
 - GenomeScope는 R과 `minpack.lm`에 의존해서 계산을 numpy로 옮겼습니다 (`ports/genomescope/genomescope`). LM 반복까지 원본과 같아서 배수성 1~3에서는 출력이 원본과 같습니다. 배수성 4 이상에서 봉우리가 뚜렷하지 않으면 반올림 차이로 원본의 오차 범위 안에서 달라질 수 있습니다.
 - fastp는 실행한 명령을 JSON에 그대로 적어서 Windows 경로의 역슬래시가 JSON을 깨뜨렸습니다. 이제 이스케이프합니다.
-- FastQC는 Java 그대로이고, `jlink`로 만든 약 50 MB의 Java를 함께 넣습니다. Fast5 입력은 뺐습니다. Windows의 Java는 앱 폴더 경로에 한글이 있으면 시작하지 못해서 짧은 경로를 씁니다.
+- FastQC는 Java 그대로이고, `jlink`로 만든 약 50 MB의 Java를 함께 넣습니다. Fast5 입력은 뺐습니다. Windows의 Java는 앱 폴더 경로에 한글이 있으면 시작하지 못해서, 그럴 때만 Java를 `%LOCALAPPDATA%\AssemblyStudio`(이 경로에도 한글이 있으면 `%PROGRAMDATA%`)에 한 번 복사해 씁니다.
 - fastp 보고서는 원래 plotly를 인터넷에서 불러옵니다. 실행 스크립트가 함께 든 plotly를 보고서 안에 넣습니다.
 - `std::sort`는 같은 값의 순서를 정하지 않아 libc++와 libstdc++에서 Racon 결과가 달라집니다. `ports/racon/src/gnu_sort.hpp`가 libstdc++의 순서를 씁니다.
 - AVX2로 컴파일한 오브젝트는 맨 뒤에 링크합니다. 링커가 겹치는 인라인 함수의 첫 번째 것을 남기므로, 앞에 두면 AVX2가 없는 컴퓨터에서 멈춥니다.

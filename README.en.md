@@ -40,7 +40,7 @@ Genomes larger than a few Mb have not been run to the end yet. Measurements are 
 
 ## Use
 
-This repository holds the source only, not the ready-to-run archives. To build them yourself, see [Building](#building).
+Download the ready-to-run ZIP files from the [release page](https://github.com/macarima/assembly_studio/releases/latest). To build them yourself, see [Building](#building).
 
 The manuals in the archives explain how to start the app and where the results are:
 

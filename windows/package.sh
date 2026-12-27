@@ -1,0 +1,31 @@
+#!/bin/bash
+# package.sh PY_DIR WHEEL_DIR OUT: puts the portable folder OUT/AssemblyStudio together, after build.sh
+#   PY_DIR: tools/ of the "python" NuGet package (3.13); WHEEL_DIR: win_amd64 wheels of PySide6-Essentials, shiboken6, psutil
+# The source of the committed state (git HEAD) goes into source/, as the GPL asks for.
+set -e
+H=$(cd "$(dirname "$0")" && pwd); R=$(dirname "$H"); PY=$1; WH=$2; D=$3/AssemblyStudio
+[ $# = 3 ] || { sed -n '2,3p' "$0"; exit 1; }
+rm -rf "$D"; mkdir -p "$D"/{app,runtime,source,examples/{nextdenovo,nextpolish,flye}}
+D=$(cd "$D" && pwd); T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+
+# Python and Qt
+cp -r "$PY"/. "$D/runtime/"
+rm -rf "$D"/runtime/{include,libs} "$D"/runtime/Lib/{test,idlelib,ensurepip,turtledemo,tkinter,venv,pydoc_data,site-packages}
+find "$D/runtime" -name __pycache__ -prune -exec rm -rf {} +
+S="$D/runtime/Lib/site-packages"; mkdir -p "$S"
+for w in "$WH"/*.whl; do unzip -q -o "$w" -d "$T"; done
+cp -r "$T"/{shiboken6,psutil} "$S/"; cp -r "$T"/*.dist-info "$S/"; rm -rf "$S"/psutil/tests
+Q="$T/PySide6"; mkdir -p "$S/PySide6/plugins"
+cp "$Q"/{__init__,_config,_git_pyside_version}.py "$Q"/Qt{Core,Gui,Widgets}.pyd "$Q"/Qt6{Core,Gui,Widgets}.dll "$Q"/pyside6.abi3.dll "$Q"/{msvcp140,msvcp140_1,msvcp140_2,vcruntime140,vcruntime140_1}.dll "$S/PySide6/"
+for p in platforms/qwindows.dll styles imageformats/qico.dll; do mkdir -p "$S/PySide6/plugins/$(dirname $p)"; cp -r "$Q/plugins/$p" "$S/PySide6/plugins/$p"; done
+
+# engines, examples, window
+for t in nextdenovo nextpolish wtdbg2 flye; do bash "$R/ports/$t/win/install_engine.sh" "$D/engines/$t"; done
+cp "$R/ports/nextdenovo/test_data/reads_test.fa.gz" "$D/examples/nextdenovo/"
+cp "$R/ports/nextpolish/test_data/"{lreads.fasta.gz,raw.genome.fasta,sreads.R1.fastq.gz,sreads.R2.fastq.gz} "$D/examples/nextpolish/"
+cp "$R/ports/flye/flye/tests/data/ecoli_500kb_reads_hifi.fastq.gz" "$D/examples/flye/"
+cp -r "$R/app/main.py" "$R/app/studio" "$D/app/"; find "$D/app" -name __pycache__ -prune -exec rm -rf {} +
+cp "$H/icon.ico" "$D/app/"; cp "$H/build/AssemblyStudio.exe" "$H/diagnose.cmd" "$D/"; cp "$R/LICENSE" "$D/LICENSE.txt"
+sed 's/$/\r/' "$H/README.txt" | sed '1s/^/\xef\xbb\xbf/' > "$D/README.txt"
+git -C "$R" archive --format=zip --prefix=assembly_studio/ -o "$D/source/assembly_studio-src.zip" HEAD
+echo "$D"

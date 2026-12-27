@@ -11,6 +11,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 
 - `tests/guiex.py`: 프로그램 하나의 예제
 - `tests/handoff.py`: NextDenovo 예제를 조립한 뒤 NextPolish로 이어서 다듬기
+- `tests/preprocess.py`: fastp 예제를 돌리고 버튼으로 FastQC, GenomeScope, NextPolish에 이어 주기
 - `tests/cfgrun.py`: 설정 파일 불러오기와 자주 쓰는 설정
 - `tests/language.py`: 한국어/영어 전환과 빠진 번역 검사. 엔진 없이 리눅스에서도 돌아갑니다: `QT_QPA_PLATFORM=offscreen python3 tests/language.py app`
 - `macos/intel-test/`: Claude 없이 맥에서 직접 돌리는 시험 도구. 스레드 수를 고정했을 때의 기준 MD5가 `evaluate.py`에 있습니다.
@@ -19,10 +20,20 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 
 | 프로그램 | 컨티그 | 길이 |
 |---|---|---|
+| fastp | - | 리드 112,428개 |
+| FastQC | - | 파일 2개, 실패 없음 |
+| GenomeScope | - | 게놈 크기 113,446~113,609 bp |
 | NextDenovo | 1 | 약 305 kb |
 | NextPolish | 2 | 약 111.5 kb |
 | wtdbg2 | 1 | 약 301 kb |
 | Flye | 4 | 약 417 kb |
+| Racon | 2 | 111,285 bp (MD5 `20f15920`, 스레드 수와 무관) |
+
+## 0.3에서 확인한 범위 (2026-12-27)
+
+- Windows용: 리눅스의 Wine 9에서 여덟 프로그램의 예제를 창으로 실행해 모두 통과. **실제 Windows PC에서는 아직 시험하지 않았습니다.**
+- macOS Apple silicon용: MacBook M1 (macOS 26.3.1)에서 여덟 프로그램의 예제와 언어 전환 통과.
+- macOS Intel용: 빌드만 하고 실행하지 않았습니다.
 
 ## 대장균 전체 데이터
 

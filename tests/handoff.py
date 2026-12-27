@@ -15,6 +15,8 @@ def go(p,o):
 a=next(p for p in w.pages if p.a.id=='nextdenovo'); a.load_example(); go(a,out+'/denovo')
 w.grab().save(shots+'/ho1.png')
 if not a.finished_ok: sys.exit(1)
-next(b for b in a.result_box.findChildren(QPushButton) if 'NextPolish' in b.text()).click()
-b=w.pages[w.list.currentRow()]; print(b.files.files(),b.values()); wait(lambda:False,.5); w.grab().save(shots+'/ho2.png')
+press=lambda n: next(b for b in a.result_box.findChildren(QPushButton) if n in b.text()).click()
+press('Racon'); r=w.stack.currentWidget(); print(r.a.id,r.files.files(),r.values()['genome'],r.values()['read_type']); assert r.a.id=='racon' and r.files.files() and r.values()['genome']
+press('NextPolish')
+b=w.stack.currentWidget(); print(b.files.files(),b.values()); wait(lambda:False,.5); w.grab().save(shots+'/ho2.png')
 go(b,out+'/polish'); w.grab().save(shots+'/ho3.png')

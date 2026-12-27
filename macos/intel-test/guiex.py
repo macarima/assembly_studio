@@ -5,7 +5,7 @@ from PySide6.QtWidgets import QApplication
 from studio import window as W
 msgs=[]; W.AssemblerPage.warn=lambda s,t: msgs.append(t)
 app=QApplication([]); w=W.Window(); w.show()
-p=next(p for p in w.pages if p.a.id==tool); w.list.setCurrentRow(W.ASSEMBLERS.index(p.a))
+p=next(p for p in w.pages if p.a.id==tool); w.select(p.a)
 def wait(c,t):
     e=time.time()+t
     while not c() and time.time()<e: app.processEvents(); time.sleep(.02)

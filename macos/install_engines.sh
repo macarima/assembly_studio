@@ -1,6 +1,6 @@
 #!/bin/bash
-# install_engines.sh BUILD DEST: copy what the engines need at run time to DEST/engines and DEST/examples
-#   BUILD: the output folder of build.sh
+# install_engines.sh BUILD DEST JMODS: copy what the engines need at run time to DEST/engines and DEST/examples
+#   BUILD: the output folder of build.sh; JMODS: jmods folder of a JDK 21 for the Mac, see ports/fastqc/build.sh
 set -e
 S=$(cd "$(dirname "$0")/../ports" && pwd); B=$(cd "$1" && pwd); E=$2/engines; X=$2/examples
 for t in nextdenovo nextpolish; do
@@ -20,4 +20,6 @@ mkdir -p "$X/flye"
 cp "$S/nextdenovo/test_data/reads_test.fa.gz" "$X/nextdenovo/"
 cp "$S/nextpolish/test_data/"{lreads.fasta.gz,raw.genome.fasta,sreads.R1.fastq.gz,sreads.R2.fastq.gz} "$X/nextpolish/"
 cp "$S/flye/flye/tests/data/ecoli_500kb_reads_hifi.fastq.gz" "$X/flye/"
+for t in fastp genomescope racon; do mkdir -p "$E/$t"; cp -r "$B/$t/bin" "$E/$t/"; done
+bash "$S/common/install_engines.sh" "$E" "$3"
 find "$E" \( -name __pycache__ -o -name '.*.sw?' \) -prune -exec rm -rf {} +

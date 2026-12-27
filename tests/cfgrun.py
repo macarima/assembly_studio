@@ -9,7 +9,7 @@ msgs=[]; W.AssemblerPage.warn=lambda s,t: msgs.append(t); W.AssemblerPage.tell=l
 W.AssemblerPage.ask_fit=lambda s,n,h: (print('맞추기 질문',n,h),True)[1]
 W.QInputDialog.getText=lambda *a,**k:('시험 설정 '+tool,True); W.QMessageBox.question=lambda *a,**k:W.QMessageBox.Yes
 app=QApplication([]); w=W.Window(); w.show()
-p=next(p for p in w.pages if p.a.id==tool); w.list.setCurrentRow(W.ASSEMBLERS.index(p.a))
+p=next(p for p in w.pages if p.a.id==tool); w.select(p.a)
 def wait(c,t):
     e=time.time()+t
     while not c() and time.time()<e: app.processEvents(); time.sleep(.02)

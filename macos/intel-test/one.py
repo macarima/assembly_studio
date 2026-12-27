@@ -5,7 +5,7 @@ from PySide6.QtWidgets import QApplication
 from studio import window as W
 msgs = []; W.AssemblerPage.warn = lambda s, t: msgs.append(t)
 app = QApplication([]); w = W.Window(); w.show()
-p = next(p for p in w.pages if p.a.id == tool); w.list.setCurrentRow(W.ASSEMBLERS.index(p.a))
+p = next(p for p in w.pages if p.a.id == tool); w.select(p.a)
 v = dict(a.split('=', 1) for a in sys.argv[5:]); files = v.pop('files').split(',')
 if 'short_reads' in v: v['short_reads'] = v['short_reads'].split(',')
 p.files.add(files); p.set_values(v); p.out_edit.setText(out); print(p.values(), flush=True)

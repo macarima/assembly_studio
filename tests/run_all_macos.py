@@ -25,12 +25,12 @@ def run(name, script, args):
             time.sleep(.05)
     t = threading.Thread(target=watch); t.start(); s = time.time(); o = p.stdout.read(); p.wait(); t.join()
     print(f'\n===== {name}: exit {p.returncode}, {time.time()-s:.0f} s, engine peak {peak[0]/2**30:.2f} GB', {k: round(v / 2**30, 2) for k, v in peak[1].items() if v > 2**28}); print(o, flush=True)
-for tool in sys.argv[2:] or ('nextpolish', 'wtdbg2', 'flye', 'nextdenovo'):
+for tool in sys.argv[2:] or ('fastp', 'fastqc', 'genomescope', 'racon', 'nextpolish', 'wtdbg2', 'flye', 'nextdenovo', 'preprocess'):
     tool, *extra = tool.split(',')  # wtdbg2,threads=1
     d = os.path.join(out, ' '.join([tool, *extra, '결과']))
-    if tool == 'handoff': os.makedirs(d); run(tool, 'handoff.py', [d, out])
+    if tool in ('handoff', 'preprocess'): os.makedirs(d); run(tool, tool + '.py', [d, out])
     else: os.makedirs(d); run(tool, 'guiex.py', [d, out, tool, *extra])
 print('===== files')
-for pat in ('nd.asm.fasta', 'genome.nextpolish.fasta', 'asm.cns.fa', 'assembly.fasta'):
+for pat in ('nd.asm.fasta', 'genome.nextpolish.fasta', 'asm.cns.fa', 'assembly.fasta', 'racon.fasta'):
     for f in glob.glob(os.path.join(out, '**', pat), recursive=True): print(hashlib.md5(open(f, 'rb').read()).hexdigest(), os.path.relpath(f, out))
 print('leftover engine processes:', [q.info['cmdline'] for q in psutil.process_iter(['cmdline']) if q.info['cmdline'] and '/engines/' in ' '.join(q.info['cmdline'])])

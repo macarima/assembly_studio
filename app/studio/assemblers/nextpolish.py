@@ -42,6 +42,7 @@ class NextPolish(Assembler):
     id = 'nextpolish'
     name = 'NextPolish'
     available = True
+    section = 'polish'
     reads_optional = True
     assembly_field = 'genome'
 
@@ -103,6 +104,15 @@ class NextPolish(Assembler):
                   tip=extra_tip('genome_size = 5m')),
             Field('deltmp', T('끝난 단계의 중간 파일 지우기', 'Delete intermediate files of finished steps'), 'bool', True, advanced=True),
         ]
+
+    def follows(self, other):
+        return super().follows(other) or other.id == 'fastp'
+
+    def from_run(self, other, files, values, result):
+        if other.id == 'fastp':
+            clean = other.cleaned(result)
+            return None, {'short_reads': clean, 'unpaired': not pair_up(clean)}
+        return super().from_run(other, files, values, result)
 
     def suggest(self, files, cpus, ram_gb):
         jobs = max(1, min(4 if estimate_bases(files) < 5e9 else 8, cpus // 6, int(ram_gb // 16)))

@@ -1,0 +1,16 @@
+#!/bin/bash
+# install_engines.sh ENGINES JMODS: puts what fastp, FastQC, GenomeScope and Racon need at run time, except the programs in bin/,
+# into ENGINES; called by windows/package.sh and macos/install_engines.sh. JMODS: see ports/fastqc/build.sh
+set -e
+S=$(cd "$(dirname "$0")/.." && pwd); E=$1
+mkdir -p "$E"/{common,fastp/licenses,fastqc,genomescope/licenses,racon/licenses}
+cp "$S/common/steps.py" "$E/common/"
+cp -r "$S/fastp/"{run_fastp.py,report,LICENSE} "$E/fastp/"
+T=$S/fastp/third_party; cp "$T/isa-l/LICENSE" "$E/fastp/licenses/isa-l.txt"; cp "$T/libdeflate/COPYING" "$E/fastp/licenses/libdeflate.txt"; cp "$T/highway/LICENSE" "$E/fastp/licenses/highway.txt"
+cp -r "$S/genomescope/"{run_genomescope.py,genomescope} "$E/genomescope/"
+cp "$S/genomescope/LICENSE" "$E/genomescope/licenses/GenomeScope.txt"; cp "$S/genomescope/kmc/LICENSE" "$E/genomescope/licenses/KMC.txt"
+cp "$S/racon/"{run_racon.py,LICENSE} "$E/racon/"
+for l in bioparser edlib spoa thread_pool; do cp "$S/racon/third_party/$l/LICENSE" "$E/racon/licenses/$l.txt"; done
+cp "$S/wtdbg2/third_party/minimap2/LICENSE.txt" "$E/racon/licenses/minimap2.txt"
+bash "$S/fastqc/build.sh" "$E/fastqc" "$2"
+find "$E" -name __pycache__ -prune -exec rm -rf {} +

@@ -41,8 +41,8 @@ check(json.load(open(W.profile('settings.json')))=={'language':'en'} and W.first
 for code,yes in (('en','Yes'),('ko','예')):
     pick(w,code); box=QMessageBox(QMessageBox.Question,'x','x',QMessageBox.Yes|QMessageBox.No,w)
     check(yes in box.button(QMessageBox.Yes).text(),f'Yes button in {code}: {box.button(QMessageBox.Yes).text()}'); box.setParent(None)
-    for i,p in enumerate(w.pages):
-        w.list.setCurrentRow(i); p.adv_btn.setChecked(False); shot(w,f'{p.a.id}-{code}'); p.adv_btn.setChecked(True); w.resize(1240,1500); shot(w,f'{p.a.id}-{code}-advanced'); w.resize(1240,800)
+    for p in w.pages:
+        w.select(p.a); p.adv_btn.setChecked(False); shot(w,f'{p.a.id}-{code}'); p.adv_btn.setChecked(True); w.resize(1240,1500); shot(w,f'{p.a.id}-{code}-advanced'); w.resize(1240,800)
         # wider than its place: cut off, because the form does not scroll sideways
         area=next(a for a in p.findChildren(W.QScrollArea)); print(p.a.id,code,'form',p.form.minimumSizeHint().width(),'of',area.viewport().width()); check(p.form.minimumSizeHint().width()<=area.viewport().width(),f'{p.a.id} {code}: form {p.form.minimumSizeHint().width()} > {area.viewport().width()}')
 diff=set(ko)^set(texts(w)); check(not diff,f'going back to Korean gives other texts: {diff}')

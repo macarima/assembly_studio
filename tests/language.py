@@ -26,7 +26,7 @@ def shot(w,name):
     if shots: app.processEvents(); w.grab().save(os.path.join(shots,name+'.png'))
 app=QApplication([])
 if os.path.exists(W.profile('settings.json')): os.unlink(W.profile('settings.json'))
-print('system language ->',W.first_language())
+print('system language',W.system_language(),'->',W.first_language())
 W.use_language('ko'); w=W.Window(); w.resize(1240,800); w.show()
 tmp=tempfile.mkdtemp(); reads=os.path.join(tmp,'reads.fa')
 with open(reads,'w') as f: f.write('>a\nACGT\n')

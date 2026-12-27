@@ -1,5 +1,7 @@
 import json
 import os
+import re
+import subprocess
 import sys
 import time
 
@@ -216,6 +218,16 @@ def preset_store():
     return Presets(profile('presets.json'))
 
 
+def system_language():
+    if MAC:  # Qt only looks at LANG there, which is not set for an app opened in the Finder
+        try:
+            r = subprocess.run(['/usr/bin/defaults', 'read', '-g', 'AppleLanguages'], capture_output=True, text=True, timeout=5)
+            return re.findall(r'[\w-]+', r.stdout)[0]
+        except (OSError, subprocess.SubprocessError, IndexError):
+            pass
+    return ''.join(QLocale.system().uiLanguages()[:1])
+
+
 def first_language():
     """what the user picked last time, else Korean on a Korean computer and English on any other"""
     try:
@@ -225,7 +237,7 @@ def first_language():
             return code
     except (OSError, ValueError, KeyError, TypeError):
         pass
-    return 'ko' if ''.join(QLocale.system().uiLanguages()[:1]).startswith('ko') else 'en'
+    return 'ko' if system_language().startswith('ko') else 'en'
 
 
 def use_language(code):

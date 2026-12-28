@@ -1,77 +1,75 @@
 # Assembly Studio
 
-한국어 | [English](README.en.md)
+English | [한국어](README.ko.md)
 
-리드 전처리부터 롱리드 게놈 조립, 다듬기(Polishing)까지 필요한 프로그램을 창 하나에서 골라 쓰는 Windows·macOS 데스크톱 앱입니다. WSL, 가상 머신, 별도 설치 없이 압축만 풀면 실행됩니다.
+A desktop app for Windows and macOS that runs everything from read preprocessing to long-read genome assembly and polishing from one window. Unpack it and start: no WSL, no virtual machine, no installation.
 
-| 단계 | 프로그램 | 하는 일 | 원본 버전 | 라이선스 |
+| Step | Program | What it does | Original version | License |
 |---|---|---|---|---|
-| 전처리 | [fastp](https://github.com/OpenGene/fastp) | 숏리드 어댑터·저품질 부분 제거 | 1.4.0 | MIT |
-| 전처리 | [FastQC](https://github.com/s-andrews/FastQC) | 리드 품질 검사 | 0.13.0 | GPLv3 |
-| 전처리 | [GenomeScope 2.0](https://github.com/tbenavi1/genomescope2.0) | k-mer로 게놈 크기, 이형접합도, 반복 비율 추정 (R 코드를 Python으로 옮김) | 2.1 | Apache-2.0 |
-| 전처리 | [KMC](https://github.com/refresh-bio/KMC) | GenomeScope에 넣을 k-mer 세기 | 3.2.4 | GPLv3 |
-| 조립 | [NextDenovo](https://github.com/Nextomics/NextDenovo) | 긴 리드 교정과 조립 | 2.5.2 | GPLv3 |
-| 조립 | [wtdbg2](https://github.com/ruanjue/wtdbg2) | 빠른 긴 리드 조립 | 2.5 (`b77c565`) | GPLv3 |
-| 조립 | [Flye](https://github.com/mikolmogorov/Flye) | 긴 리드 조립 | 2.9.7 | BSD-3-Clause |
-| 다듬기 | [NextPolish](https://github.com/Nextomics/NextPolish) | 조립 결과 다듬기 (짧은/긴 리드) | 1.4.1 | GPLv3 |
-| 다듬기 | [Racon](https://github.com/isovic/racon) | 롱리드로 빠르게 다듬기 | 1.5.0 | MIT |
+| Preprocessing | [fastp](https://github.com/OpenGene/fastp) | Trims adapters and poor quality from short reads | 1.4.0 | MIT |
+| Preprocessing | [FastQC](https://github.com/s-andrews/FastQC) | Checks read quality | 0.13.0 | GPLv3 |
+| Preprocessing | [GenomeScope 2.0](https://github.com/tbenavi1/genomescope2.0) | Genome size, heterozygosity and repeats from k-mers (R code rewritten in Python) | 2.1 | Apache-2.0 |
+| Preprocessing | [KMC](https://github.com/refresh-bio/KMC) | Counts the k-mers for GenomeScope | 3.2.4 | GPLv3 |
+| Assembly | [NextDenovo](https://github.com/Nextomics/NextDenovo) | Corrects and assembles long reads | 2.5.2 | GPLv3 |
+| Assembly | [wtdbg2](https://github.com/ruanjue/wtdbg2) | Fast long-read assembly | 2.5 (`b77c565`) | GPLv3 |
+| Assembly | [Flye](https://github.com/mikolmogorov/Flye) | Long-read assembly | 2.9.7 | BSD-3-Clause |
+| Polishing | [NextPolish](https://github.com/Nextomics/NextPolish) | Polishes an assembly (short and long reads) | 1.4.1 | GPLv3 |
+| Polishing | [Racon](https://github.com/isovic/racon) | Fast polishing with long reads | 1.5.0 | MIT |
 
-현재 버전은 **0.3**입니다. 바뀐 내용은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
+The current version is **0.3**. Changes are listed in [CHANGELOG.md](CHANGELOG.md) (in Korean).
 
-## 주요 기능
+## Features
 
-- 리드 파일을 끌어다 놓고 리드 종류와 게놈 크기만 정하면, 컴퓨터 사양에 맞는 작업 수와 스레드 수를 채워 줍니다.
-- 중지하거나 오류로 멈춘 작업은 같은 저장 폴더에서 이어서 실행합니다.
-- 한 단계가 끝나면 버튼 하나로 결과를 다음 프로그램에 넘깁니다. 예: fastp에서 FastQC로, 조립 결과를 NextPolish나 Racon으로.
-- 전처리 프로그램의 보고서는 인터넷 없이 브라우저에서 열립니다.
-- 자주 쓰는 설정을 이름 붙여 저장하고, 직접 쓴 `run.cfg`(NextDenovo, NextPolish)를 불러옵니다.
-- 화면을 한국어와 영어로 바꿀 수 있습니다.
-- 프로그램마다 예제 데이터가 들어 있어 바로 시험할 수 있습니다.
+- Drop your read files, set read type and genome size, and the app fills in jobs and threads that suit your computer.
+- A run that was stopped or failed resumes from the same output folder.
+- One button hands a finished result to the next program, for example from fastp to FastQC, or an assembly to NextPolish or Racon.
+- Reports of the preprocessing programs open in the browser without internet.
+- Save settings you use often under a name, and load your own `run.cfg` (NextDenovo, NextPolish).
+- The window is available in Korean and English.
+- Every program comes with example data for a quick try.
 
-## 지원 환경
+## Supported systems
 
-| 운영체제 | 확인한 범위 |
+| System | What was checked |
 |---|---|
-| Windows 10/11, 64비트 | 0.3은 Wine에서 여덟 프로그램의 예제를 실행. 실제 Windows PC에서는 아직 시험하지 않음 (0.2.x는 Windows 11에서 확인) |
-| macOS 12 이상, Apple silicon | M1, M4에서 대장균 전체 데이터 조립 (0.2.1). 0.3은 M1에서 여덟 프로그램의 예제 실행 |
-| macOS 12 이상, Intel | 0.3은 빌드만 하고 실행하지 않음. 이전 버전은 M1의 Rosetta에서만 확인 |
+| Windows 10/11, 64-bit | 0.3: examples of all eight programs under Wine, not yet on a real Windows PC (0.2.x was checked on Windows 11) |
+| macOS 12 or later, Apple silicon | Full E. coli data on M1 and M4 (0.2.1). 0.3: examples of all eight programs on M1 |
+| macOS 12 or later, Intel | 0.3 was built but not run. Earlier versions ran only through Rosetta on an M1 |
 
-수 Mb를 넘는 큰 게놈은 아직 끝까지 시험하지 않았습니다. 측정값은 [docs/testing.md](docs/testing.md)에 있습니다.
+Genomes larger than a few Mb have not been run to the end yet. Measurements are in [docs/testing.md](docs/testing.md) (in Korean).
 
-## 사용법
+## Use
 
-바로 실행할 수 있는 ZIP 파일은 [릴리스 페이지](https://github.com/macarima/assembly_studio/releases/latest)에서 내려받을 수 있습니다. 직접 만들려면 아래 [빌드](#빌드)를 보세요.
+Download the ready-to-run ZIP files from the [release page](https://github.com/macarima/assembly_studio/releases/latest). To build them yourself, see [Building](#building).
 
-실행 방법과 결과 파일 위치는 배포 파일에 들어 있는 설명서와 같습니다.
+The manuals in the archives explain how to start the app and where the results are:
 
-- [Windows](windows/README-ko.txt)
-- [macOS, Apple silicon](macos/README-ko.txt)
-- [macOS, Intel](macos/README-intel-ko.txt)
+- [Windows](windows/README-en.txt)
+- [macOS, Apple silicon](macos/README-en.txt)
+- [macOS, Intel](macos/README-intel-en.txt)
 
-## 폴더 구조
+## Folders
 
 ```
-app/        창 프로그램 (Python, PySide6). 모든 운영체제가 같은 소스를 씁니다
-  studio/assemblers/   프로그램별 입력 양식과 실행 방법
-ports/      Windows와 macOS에서 돌도록 고친 프로그램들의 소스
-  <프로그램>/win/       Windows용 호환 코드와 빌드 스크립트
-windows/    Windows 실행 파일, 빌드와 포장 스크립트, 설명서
-macos/      macOS 호환 코드, 빌드와 포장 스크립트, 설명서, Intel 맥 시험 도구
-tests/      창을 통해 예제를 돌리는 시험
-docs/       빌드 방법, 포팅 기록, 시험 결과, 원본에도 쓸 수 있는 패치
+app/        the window (Python, PySide6), the same source for all systems
+  studio/assemblers/   form and start of each program
+ports/      source of the programs, changed to run on Windows and macOS
+  <program>/win/       compatibility code and build scripts for Windows
+windows/    Windows launcher, build and packaging scripts, manuals
+macos/      macOS compatibility code, build and packaging scripts, manuals, test kit for Intel Macs
+tests/      tests that run the examples through the window
+docs/       building, porting notes, test results, patches that also apply to the originals
 ```
 
-## 빌드
+## Building
 
-Windows용과 macOS용 모두 리눅스에서 교차 컴파일합니다.
+Both the Windows and the macOS version are cross-compiled on Linux.
 
-- [Windows용 빌드](docs/building-windows.md)
-- [macOS용 빌드](docs/building-macos.md)
+- [Building for Windows](docs/building-windows.md) (in Korean)
+- [Building for macOS](docs/building-macos.md)
 
-새 프로그램을 추가하거나 포팅 코드를 고칠 때는 [docs/porting-notes.md](docs/porting-notes.md)를 먼저 보세요.
+## License
 
-## 라이선스
+Assembly Studio is under the [GPLv3](LICENSE). The programs in `ports/` are changed versions of other people's work and keep their own licenses, listed in [THIRD_PARTY.md](THIRD_PARTY.md) (in Korean).
 
-Assembly Studio는 [GPLv3](LICENSE)입니다. `ports/` 안의 프로그램은 다른 분들이 만든 것을 고친 것으로, 각각 원래 라이선스를 따릅니다. 목록은 [THIRD_PARTY.md](THIRD_PARTY.md)에 있습니다.
-
-논문에 결과를 쓸 때는 사용한 프로그램의 원래 논문을 인용해 주세요. 인용 정보는 각 프로그램의 원본 저장소에 있습니다.
+If you publish results, please cite the original papers of the programs you used. Their repositories say how.

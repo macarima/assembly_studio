@@ -17,4 +17,4 @@ PySide6는 6.9.3을 씁니다. 더 새 Qt는 Wine 9에 없는 `icuuc.dll`이 필
 
 ## 버전 번호
 
-`windows/launcher.rc`, 설명서(`windows/README-*.txt`, `macos/README-*.txt`), `macos/package.py`, `README.md`, `README.en.md`를 함께 바꿉니다.
+`windows/launcher.rc`, 설명서(`windows/README-*.txt`, `macos/README-*.txt`), `macos/package.py`, `README.md`, `README.ko.md`를 함께 바꿉니다.

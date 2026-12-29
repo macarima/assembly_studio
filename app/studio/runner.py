@@ -120,7 +120,7 @@ class Runner(QObject):
     def committed(self):
         """like memory(), with what Windows has moved to the disk"""
         if os.name == 'nt':
-            return self._sum(lambda p: p.memory_info().private)
+            return self._sum(lambda p: p.memory_info().pagefile)  # commit charge
         return self.memory()
 
     def _sum(self, size):

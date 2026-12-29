@@ -33,6 +33,7 @@ With several threads, wtdbg2 and Flye give a slightly different result in each r
 - Drop the read files (FASTA/FASTQ, .gz allowed) on the list, then set read type, expected genome size and output folder.
 - Use a new output folder for each run, on an SSD with plenty of free space. Intermediate files can be larger than the input.
 - If memory runs short, lower "Parallel jobs" or the threads.
+- A run that is about to use up the memory of the PC is stopped. [Stop when memory runs short] at the lower left turns this off.
 - After a stop or an error, start again with the same output folder: finished steps are skipped.
 - After an assembly, [Continue in NextPolish] below the result polishes it. A new output folder inside the first one is filled in.
 - GenomeScope needs accurate reads (Illumina, HiFi). For ploidy 4 and above the estimate is unstable when the peaks are not clear:

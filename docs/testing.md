@@ -16,6 +16,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 - `tests/preprocess.py`: runs the fastp example and uses the buttons to continue in FastQC, GenomeScope and NextPolish
 - `tests/cfgrun.py`: loading setting files, and saved settings
 - `tests/folders.py`: output folders when one tool follows another. Needs no engines, like `language.py`
+- `tests/resources.py`: the suggested jobs, threads and memory for several computers, and when a run is stopped for lack of memory. Needs no engines and also runs on Linux.
 - `tests/language.py`: switching between Korean and English, and missing translations. Needs no engines and also runs on Linux: `QT_QPA_PLATFORM=offscreen python3 tests/language.py app`
 - `macos/intel-test/`: a test kit to run by hand on a Mac without Claude. The reference MD5 values for a fixed number of threads are in `evaluate.py`.
 

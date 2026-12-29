@@ -111,14 +111,34 @@ class Runner(QObject):
 
     def memory(self):
         """bytes that the engine and its children use now; 0 where it is not measured"""
-        if sys.platform != 'darwin' or not self.proc:
+        if sys.platform == 'darwin':
+            return self._sum(lambda p: _footprint(p.pid))
+        if os.name == 'nt':
+            return self._sum(lambda p: p.memory_info().rss)
+        return 0
+
+    def committed(self):
+        """like memory(), with what Windows has moved to the disk"""
+        if os.name == 'nt':
+            return self._sum(lambda p: p.memory_info().private)
+        return self.memory()
+
+    def _sum(self, size):
+        if not self.proc:
             return 0
         import psutil
+        total = 0
         try:
             p = psutil.Process(self.proc.pid)
-            return sum(_footprint(q.pid) for q in [p, *p.children(recursive=True)])
+            tree = [p, *p.children(recursive=True)]
         except psutil.Error:
             return 0
+        for q in tree:
+            try:
+                total += size(q)
+            except psutil.Error:  # it has just ended
+                pass
+        return total
 
     def cleanup(self):
         """call from the finished handler"""

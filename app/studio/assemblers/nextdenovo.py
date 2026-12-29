@@ -82,7 +82,7 @@ class NextDenovo(Assembler):
         if bases < 5e9:
             jobs = max(1, min(4, cpus // 4, int(ram_gb // 8)))
         else:
-            jobs = max(1, min(cpus // 4, round(ram_gb / 32)))
+            jobs = max(1, min(cpus // 4, int(ram_gb // 32)))  # a job can need 32 to 64 GB
         cache = bases * 1.2 / 4 / 1e9  # GB per correction batch
         pa = max(1, min(jobs, int(ram_gb * 0.6 / max(cache, 0.1))))
         sort = max(2, min(ram_gb * 0.6 / jobs, max(4, cache)))

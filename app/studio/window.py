@@ -24,7 +24,9 @@ STATE_FILE = 'studio.json'
 SIZE_ROLE = Qt.UserRole + 1
 WAITING = '대기', 'waiting'
 MAC = sys.platform == 'darwin'
+WIN = os.name == 'nt'
 MEMORY_LIMIT = 0.85  # of the RAM; beyond it macOS starts to swap and becomes unusable
+MEMORY_LEFT = 0.08  # of the RAM; with less than this free, Windows is about to move memory to the disk
 
 
 def file_filter(endings=READ_EXT):
@@ -66,9 +68,20 @@ def dim(label):
 
 
 def resources():
-    """what the suggested settings may use; a Mac shares its memory with the screen and the other programs"""
+    """what the suggested settings may use; the system and the other programs need the rest"""
     cpus, ram = machine()
-    return cpus, max(4, ram - 4) if MAC else ram
+    if WIN:  # 90% of the threads, so that the PC never runs at its limit for hours
+        cpus = max(1, cpus * 9 // 10)
+    return cpus, max(4, ram - 4) if MAC or WIN else ram
+
+
+def out_of_memory(used):
+    """must a run that uses `used` bytes stop before the computer freezes?"""
+    import psutil
+    ram = psutil.virtual_memory()
+    if WIN:  # memory may be promised but never touched there, so what is really left decides
+        return ram.available < ram.total * MEMORY_LEFT and used > ram.total * 0.5
+    return used > ram.total * MEMORY_LIMIT
 
 
 def norm(p):
@@ -851,8 +864,7 @@ class AssemblerPage(QWidget):
             self.peak = max(self.peak, used)
             ko += f' · 메모리 {human(used)} (최대 {human(self.peak)})'
             en += f' · memory {human(used)} (peak {human(self.peak)})'
-            limit = machine()[1] * 2**30 * MEMORY_LIMIT
-            if used > limit and self.window().memory_guard.isChecked() and not self.runner.stopped:
+            if self.window().memory_guard.isChecked() and not self.runner.stopped and out_of_memory(self.runner.committed()):
                 self.over_limit = True
                 self.runner.stop()
         say(self.status, 'setText', ko, en)
@@ -983,10 +995,15 @@ class Window(QMainWindow):
         left.addWidget(info)
         self.memory_guard = QCheckBox(checked=True, visible=False)
         say(self.memory_guard, 'setText', '메모리 부족 시\n자동 중지', 'Stop when memory\nruns short')
-        say(self.memory_guard, 'setToolTip',
-            f'실행 중인 작업이 메모리의 {MEMORY_LIMIT:.0%}를 넘게 쓰면 중지합니다. 끝난 단계는 남아 있어 이어서 실행할 수 있습니다.',
-            f'Stops a run that uses more than {MEMORY_LIMIT:.0%} of the memory. Finished steps are kept, and you can resume it.')
-        if MAC:
+        if WIN:
+            say(self.memory_guard, 'setToolTip',
+                '컴퓨터의 메모리가 바닥나기 직전에 작업을 중지합니다. 끝난 단계는 남아 있어 이어서 실행할 수 있습니다.',
+                'Stops a run just before the computer runs out of memory. Finished steps are kept, and you can resume it.')
+        else:
+            say(self.memory_guard, 'setToolTip',
+                f'실행 중인 작업이 메모리의 {MEMORY_LIMIT:.0%}를 넘게 쓰면 중지합니다. 끝난 단계는 남아 있어 이어서 실행할 수 있습니다.',
+                f'Stops a run that uses more than {MEMORY_LIMIT:.0%} of the memory. Finished steps are kept, and you can resume it.')
+        if MAC or WIN:
             left.addWidget(self.memory_guard)
             self.memory_guard.show()
         left.addWidget(QLabel('언어 / Language'))

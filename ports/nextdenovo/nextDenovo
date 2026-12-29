@@ -422,7 +422,7 @@ def ctg_cns(cfg, ref):
 	blc = ref + '.blc'
 	for i in range(int(cfg['pa_correction'])):
 		cmd += pypath() + ' ' + quote(SCRIPT_PATH + '/lib/ctg_cns.py') + ' ' + cfg['ctg_cns_options'] + \
-			' -g ' + quote(ref) + ' -b ' + quote(blc) + ' -i ' + str(i) + ' -r ' + cfg['read_type'] +  ' -l ' + \
+			' -g ' + quote(ref) + ' -b ' + quote(blc) + ' -i ' + str(i) + ' -jobs ' + str(cfg['pa_correction']) + ' -r ' + cfg['read_type'] +  ' -l ' + \
 			quote(cfg['ctg_graphdir'] + '/03.ctg_cns.input.bams') + ' -o nd.asm.f.part%03d.fasta\n' % i
 	return cmd
 

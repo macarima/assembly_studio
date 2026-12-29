@@ -12,9 +12,12 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 ```
 
 - `tests/guiex.py`: 프로그램 하나의 예제
-- `tests/handoff.py`: NextDenovo 예제를 조립한 뒤 NextPolish로 이어서 다듬기
+- `tests/handoff.py`: NextDenovo 예제를 조립한 뒤 NextPolish로 이어서 다듬기 (창이 채워 준 폴더 사용)
 - `tests/preprocess.py`: fastp 예제를 돌리고 버튼으로 FastQC, GenomeScope, NextPolish에 이어 주기
 - `tests/cfgrun.py`: 설정 파일 불러오기와 자주 쓰는 설정
+- `tests/folders.py`: 다른 프로그램으로 이어갈 때의 저장 폴더 검사. `language.py`처럼 엔진이 필요 없습니다
+- `tests/resources.py`: 여러 사양의 컴퓨터에 제안하는 작업 수, 스레드, 메모리와, 메모리 부족으로 중지하는 조건을 확인합니다. 엔진이 필요 없고 리눅스에서도 됩니다.
+- `tests/memory_guard.py`: 메모리가 부족하면 실행이 중지되고 엔진이 남지 않는지 (Windows). 메모리가 부족한 것처럼 꾸미기만 하고 실제로 채우지는 않습니다.
 - `tests/language.py`: 한국어/영어 전환과 빠진 번역 검사. 엔진 없이 리눅스에서도 돌아갑니다: `QT_QPA_PLATFORM=offscreen python3 tests/language.py app`
 - `macos/intel-test/`: Claude 없이 맥에서 직접 돌리는 시험 도구. 스레드 수를 고정했을 때의 기준 MD5가 `evaluate.py`에 있습니다.
 
@@ -31,9 +34,16 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 | Flye | 4 | 약 417 kb |
 | Racon | 2 | 111,285 bp (MD5 `20f15920`, 스레드 수와 무관) |
 
+## 0.3.1에서 확인한 범위 (2026-12-30)
+
+- Windows 11, i9-14900K, 64 GB: 여덟 프로그램의 예제, NextDenovo에서 NextPolish로 이어하기, fastp에서 FastQC와 GenomeScope로 이어하기를 스레드 8개와 자동 설정(32개 중 28개)으로 실행해 모두 통과. 전부 합쳐 138초와 96초 걸렸습니다.
+- 같은 PC에서 NextDenovo로 대장균 RS II 리드(SRR1284073 전체)를 조립: 자동 설정(28스레드)으로 81초, 메모리 최대 6.3 GB에 4,652,863 bp 컨티그 1개. 8스레드로는 162초, 3.9 GB. 몇 시간씩 걸리는 실행은 시험하지 않았습니다.
+- 같은 PC에서 `folders.py`, `resources.py`, `language.py`, `memory_guard.py`도 통과.
+- macOS에서는 실행하지 않았습니다.
+
 ## 0.3에서 확인한 범위 (2026-12-27)
 
-- Windows용: 리눅스의 Wine 9에서 여덟 프로그램의 예제를 창으로 실행해 모두 통과. **실제 Windows PC에서는 아직 시험하지 않았습니다.**
+- Windows용: 리눅스의 Wine 9에서 여덟 프로그램의 예제를 창으로 실행해 모두 통과.
 - macOS Apple silicon용: MacBook M1 (macOS 26.3.1)에서 여덟 프로그램의 예제와 언어 전환 통과.
 - macOS Intel용: 빌드만 하고 실행하지 않았습니다.
 

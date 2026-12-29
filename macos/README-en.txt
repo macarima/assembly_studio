@@ -1,4 +1,4 @@
-Assembly Studio 0.3 (macOS 12 or later, Apple silicon M1/M2/M3/M4...)
+Assembly Studio 0.3.1 (macOS 12 or later, Apple silicon M1/M2/M3/M4...)
 Runs programs for read preprocessing, genome assembly and polishing from one window. No installation and no virtual machine needed.
 
 [Start]
@@ -45,7 +45,7 @@ With several threads, wtdbg2 and Flye give a slightly different result in each r
 - Use a new output folder for each run, on an SSD with plenty of free space. Intermediate files can be larger than the input.
 - Do not use a synchronized folder (iCloud, Dropbox) as output folder.
 - After a stop or an error, start again with the same output folder: finished steps are skipped.
-- After an assembly, [Continue in NextPolish] below the result polishes it.
+- After an assembly, [Continue in NextPolish] below the result polishes it. A new output folder inside the first one is filled in.
 - GenomeScope needs accurate reads (Illumina, HiFi). For ploidy 4 and above the estimate is unstable when the peaks are not clear:
   always look at the plots of the report.
 - Racon keeps all reads in memory: about 2 to 3 times the size of the unpacked reads.

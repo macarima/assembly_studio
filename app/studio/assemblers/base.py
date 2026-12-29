@@ -47,6 +47,7 @@ class Assembler:
     reads_optional = False
     read_ext = READ_EXT  # endings of the files that the list of reads takes
     report = False  # the result is a page to open in the browser
+    work = ()  # what a run writes into the output folder and moves aside when it starts over
     assembly_field = ''  # key of the 'file' field that takes an assembly made by another tool
 
     # texts are looked up each time, because the user can change the language
@@ -114,6 +115,13 @@ class Assembler:
     def prepare(self, files, values, outdir, restart):
         """write the input files of the engine; -> argv. Raises InputError with a message for the user."""
         raise NotImplementedError
+
+    def uses_own_work(self, files, outdir):
+        """is one of the input files among those that a run in `outdir` would move or overwrite?"""
+        def key(*parts):
+            return os.path.normcase(os.path.realpath(os.path.join(*parts)))
+        own = [key(outdir, name) for name in self.work]
+        return any(f == w or f.startswith(w + os.sep) for f in map(key, files) for w in own)
 
     def parse(self, line):
         """log line -> ('stage', id, done, total) | ('error_log', path) | None"""

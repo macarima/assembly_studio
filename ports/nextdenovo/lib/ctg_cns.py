@@ -68,7 +68,7 @@ def set_window_process(args):
 	import psutil
 	p = args.process
 	w = args.window
-	max_mem = psutil.virtual_memory().available/1536
+	max_mem = psutil.virtual_memory().available/1536/args.jobs
 	max_cpu = psutil.cpu_count()
 	if args.process > max_cpu:
 		args.process = max_cpu
@@ -223,6 +223,8 @@ exmples:
 		help='genome block file, each line includes [seq_id, index].')
 	parser.add_argument('-i', '--block_index', type=str, default = 'all',
 		help='index of seqs need to be corrected in genome block file.')
+	parser.add_argument('-jobs', metavar = 'INT', type=int, default=1,
+		help='number of such jobs that share the memory of this computer.')
 	parser.add_argument('-o', '--out', metavar = 'FILE', default='stdout',
 		help='output file, corrected seqs in output file will be skipped.')
 	parser.add_argument('-p', '--process', metavar = 'INT', type=int, default=10,

@@ -4,6 +4,15 @@ English | [한국어](CHANGELOG.ko.md)
 
 The three packages (Windows, macOS Apple silicon, macOS Intel) share the same version number and the same features from 0.2.3 on.
 
+## 0.3.1 (2026-12-30)
+- [Continue in ...] below a result fills in a new output folder for the next program, inside the folder of the earlier run.
+- If the chosen output folder holds results of another program, or results that the new run reads, the app offers a new folder inside it.
+  Before, it only offered to start over; from NextDenovo to NextPolish that moved the assembly away, and the run failed.
+- Windows: the suggested settings use 90% of the threads and leave 4 GB of memory to Windows. Before, they used all of both. You can still enter higher numbers.
+- Windows: the app shows the memory of a run and stops it when the computer is about to run out, as on the Mac. With a page file of a fixed size, it also watches how much memory Windows can still hand out. The check box at the lower left turns this off.
+- NextDenovo: with 5 Gb of reads or more, one parallel job is suggested for every 32 GB of memory. A PC with 64 GB got two jobs, which can each need 32 to 64 GB.
+- NextDenovo: in the last step (`ctg_cns`), jobs running at the same time now share the free memory. Before, each one planned with all of it.
+
 ## 0.3 (2026-12-27)
 - The program list is split into three sections: preprocessing, assembly and polishing.
 - Preprocessing: added fastp 1.4.0, FastQC 0.13.0 and GenomeScope 2.1 (k-mers are counted by KMC 3.2.4). Their reports open in the browser.

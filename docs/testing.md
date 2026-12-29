@@ -12,9 +12,12 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 ```
 
 - `tests/guiex.py`: the example of one program
-- `tests/handoff.py`: assembles the NextDenovo example, then polishes it in NextPolish
+- `tests/handoff.py`: assembles the NextDenovo example, then polishes it in NextPolish, in the folder that the window suggests
 - `tests/preprocess.py`: runs the fastp example and uses the buttons to continue in FastQC, GenomeScope and NextPolish
 - `tests/cfgrun.py`: loading setting files, and saved settings
+- `tests/folders.py`: output folders when one tool follows another. Needs no engines, like `language.py`
+- `tests/resources.py`: the suggested jobs, threads and memory for several computers, and when a run is stopped for lack of memory. Needs no engines and also runs on Linux.
+- `tests/memory_guard.py`: a run stops when memory runs short, and no engine is left running (Windows). The PC only pretends to be short of memory.
 - `tests/language.py`: switching between Korean and English, and missing translations. Needs no engines and also runs on Linux: `QT_QPA_PLATFORM=offscreen python3 tests/language.py app`
 - `macos/intel-test/`: a test kit to run by hand on a Mac without Claude. The reference MD5 values for a fixed number of threads are in `evaluate.py`.
 
@@ -31,9 +34,16 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 | Flye | 4 | about 417 kb |
 | Racon | 2 | 111,285 bp (MD5 `20f15920`, with any number of threads) |
 
+## What was checked in 0.3.1 (2026-12-30)
+
+- Windows 11, i9-14900K, 64 GB: the examples of all eight programs, NextDenovo to NextPolish and fastp to FastQC and GenomeScope passed, with 8 threads and with the suggested 28 of 32. Together they took 138 s and 96 s.
+- Same PC: NextDenovo assembled the E. coli RS II reads (all of SRR1284073) into one contig of 4,652,863 bp in 81 s with the suggested 28 threads, peak 6.3 GB; with 8 threads 162 s and 3.9 GB. Runs that last for hours were not tested.
+- Same PC: `folders.py`, `resources.py`, `language.py` and `memory_guard.py` passed.
+- macOS: not run.
+
 ## What was checked in 0.3 (2026-12-27)
 
-- Windows: the examples of all eight programs passed through the window under Wine 9 on Linux. **Not yet tested on a real Windows PC.**
+- Windows: the examples of all eight programs passed through the window under Wine 9 on Linux.
 - macOS, Apple silicon: the examples of all eight programs and the language switch passed on a MacBook M1 (macOS 26.3.1).
 - macOS, Intel: built, but not run.
 

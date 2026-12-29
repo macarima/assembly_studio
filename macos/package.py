@@ -13,7 +13,7 @@ import struct
 import subprocess
 import sys
 
-VERSION = '0.3'
+VERSION = '0.3.1'
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.dirname(HERE)
 build, py, wheels, jmods, rcodesign, out = map(os.path.abspath, sys.argv[1:7])

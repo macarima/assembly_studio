@@ -14,6 +14,7 @@ class Wtdbg2(Assembler):
     id = 'wtdbg2'
     name = 'wtdbg2'
     available = True
+    work = 'wtdbg2_out',
 
     @property
     def summary(self):

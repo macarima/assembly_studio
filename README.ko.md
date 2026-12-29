@@ -16,7 +16,7 @@
 | 다듬기 | [NextPolish](https://github.com/Nextomics/NextPolish) | 조립 결과 다듬기 (짧은/긴 리드) | 1.4.1 | GPLv3 |
 | 다듬기 | [Racon](https://github.com/isovic/racon) | 롱리드로 빠르게 다듬기 | 1.5.0 | MIT |
 
-현재 버전은 **0.3**입니다. 바뀐 내용은 [CHANGELOG.ko.md](CHANGELOG.ko.md)에 있습니다.
+현재 버전은 **0.3.1**입니다. 바뀐 내용은 [CHANGELOG.ko.md](CHANGELOG.ko.md)에 있습니다.
 
 ## 주요 기능
 
@@ -32,9 +32,9 @@
 
 | 운영체제 | 확인한 범위 |
 |---|---|
-| Windows 10/11, 64비트 | 0.3은 Wine에서 여덟 프로그램의 예제를 실행. 실제 Windows PC에서는 아직 시험하지 않음 (0.2.x는 Windows 11에서 확인) |
+| Windows 10/11, 64비트 | 0.3.1은 Windows 11(i9-14900K, 64 GB)에서 여덟 프로그램의 예제와 대장균 전체 데이터(NextDenovo) 실행 |
 | macOS 12 이상, Apple silicon | M1, M4에서 대장균 전체 데이터 조립 (0.2.1). 0.3은 M1에서 여덟 프로그램의 예제 실행 |
-| macOS 12 이상, Intel | 0.3은 빌드만 하고 실행하지 않음. 이전 버전은 M1의 Rosetta에서만 확인 |
+| macOS 12 이상, Intel | 0.3과 0.3.1은 빌드만 하고 실행하지 않음. 이전 버전은 M1의 Rosetta에서만 확인 |
 
 수 Mb를 넘는 큰 게놈은 아직 끝까지 시험하지 않았습니다. 측정값은 [docs/testing.ko.md](docs/testing.ko.md)에 있습니다.
 

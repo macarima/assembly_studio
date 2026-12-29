@@ -32,7 +32,7 @@ The current version is **0.3.1**. Changes are listed in [CHANGELOG.md](CHANGELOG
 
 | System | What was checked |
 |---|---|
-| Windows 10/11, 64-bit | 0.3: examples of all eight programs under Wine, not yet on a real Windows PC (0.2.x was checked on Windows 11) |
+| Windows 10/11, 64-bit | 0.3.1: examples of all eight programs on Windows 11 (i9-14900K, 64 GB) |
 | macOS 12 or later, Apple silicon | Full E. coli data on M1 and M4 (0.2.1). 0.3: examples of all eight programs on M1 |
 | macOS 12 or later, Intel | 0.3 was built but not run. Earlier versions ran only through Rosetta on an M1 |
 

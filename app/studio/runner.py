@@ -10,6 +10,18 @@ from PySide6.QtCore import QObject, Signal
 
 ANSI = re.compile(r'\x1b\[[0-9;]*m')
 
+
+def page_file_limit(entries):
+    """bytes that the page files of Windows can reach, from the registry value PagingFiles; None: Windows sets the size"""
+    total = 0
+    for e in entries:
+        m = re.fullmatch(r'(.+?)\s+(\d+)\s+(\d+)', e.strip())
+        if e.strip() and (not m or e.startswith('?') or m[3] == '0'):
+            return None
+        total += int(m[3]) << 20 if m else 0
+    return total
+
+
 if os.name == 'nt':
     import ctypes
     from ctypes import wintypes as w
@@ -42,6 +54,29 @@ if os.name == 'nt':
         k32.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info))
         return job
 
+    class _Memory(ctypes.Structure):
+        _fields_ = [('dwLength', w.DWORD), ('dwMemoryLoad', w.DWORD)] + [(n, ctypes.c_uint64) for n in (
+            'TotalPhys', 'AvailPhys', 'TotalPageFile', 'AvailPageFile', 'TotalVirtual', 'AvailVirtual', 'AvailExtended')]
+
+    k32.GlobalMemoryStatusEx.argtypes = [ctypes.POINTER(_Memory)]
+
+    def _page_files():
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                            r'SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management') as key:
+            return winreg.QueryValueEx(key, 'PagingFiles')[0]
+
+    def commit_left():
+        """bytes that programs can still get before Windows refuses; None if the page file grows by itself"""
+        m = _Memory(dwLength=ctypes.sizeof(_Memory))
+        try:
+            largest = page_file_limit(_page_files())
+        except OSError:
+            return None
+        if largest is None or not k32.GlobalMemoryStatusEx(ctypes.byref(m)):
+            return None
+        return max(m.TotalPageFile, m.TotalPhys + largest) - (m.TotalPageFile - m.AvailPageFile)
+
     def keep_awake(on):
         k32.SetThreadExecutionState(0x80000000 | (0x1 if on else 0))  # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
 elif sys.platform == 'darwin':
@@ -62,6 +97,10 @@ elif sys.platform == 'darwin':
 else:
     def keep_awake(on):
         pass
+
+if os.name != 'nt':
+    def commit_left():
+        return None
 
 if sys.platform == 'darwin':
     import ctypes

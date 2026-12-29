@@ -16,7 +16,7 @@ A desktop app for Windows and macOS that runs everything from read preprocessing
 | Polishing | [NextPolish](https://github.com/Nextomics/NextPolish) | Polishes an assembly (short and long reads) | 1.4.1 | GPLv3 |
 | Polishing | [Racon](https://github.com/isovic/racon) | Fast polishing with long reads | 1.5.0 | MIT |
 
-The current version is **0.3**. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+The current version is **0.3.1**. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 

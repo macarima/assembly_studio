@@ -1,4 +1,4 @@
-Assembly Studio 0.3 (macOS 12 or later, Apple silicon M1/M2/M3/M4...)
+Assembly Studio 0.3.1 (macOS 12 or later, Apple silicon M1/M2/M3/M4...)
 Runs programs for read preprocessing, genome assembly and polishing from one window. No installation and no virtual machine needed.
 
 [Start]

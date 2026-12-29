@@ -1,4 +1,4 @@
-Assembly Studio 0.3 (Windows 10/11, 64-bit)
+Assembly Studio 0.3.1 (Windows 10/11, 64-bit)
 Runs programs for read preprocessing, genome assembly and polishing from one window. No installation and no WSL needed.
 
 [Start]

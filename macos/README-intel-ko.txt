@@ -1,4 +1,4 @@
-Assembly Studio 0.3 (macOS 12 이상, 인텔 맥)
+Assembly Studio 0.3.1 (macOS 12 이상, 인텔 맥)
 리드 전처리, 게놈 조립, 다듬기(Polishing) 프로그램을 창 하나에서 골라 실행합니다. 설치나 가상 머신은 필요 없습니다.
 
 [실행]

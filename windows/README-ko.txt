@@ -1,4 +1,4 @@
-Assembly Studio 0.3 (Windows 10/11, 64비트)
+Assembly Studio 0.3.1 (Windows 10/11, 64비트)
 리드 전처리, 게놈 조립, 다듬기(Polishing) 프로그램을 창 하나에서 골라 실행합니다. 설치나 WSL은 필요 없습니다.
 
 [실행]

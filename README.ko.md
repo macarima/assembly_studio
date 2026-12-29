@@ -16,7 +16,7 @@
 | 다듬기 | [NextPolish](https://github.com/Nextomics/NextPolish) | 조립 결과 다듬기 (짧은/긴 리드) | 1.4.1 | GPLv3 |
 | 다듬기 | [Racon](https://github.com/isovic/racon) | 롱리드로 빠르게 다듬기 | 1.5.0 | MIT |
 
-현재 버전은 **0.3**입니다. 바뀐 내용은 [CHANGELOG.ko.md](CHANGELOG.ko.md)에 있습니다.
+현재 버전은 **0.3.1**입니다. 바뀐 내용은 [CHANGELOG.ko.md](CHANGELOG.ko.md)에 있습니다.
 
 ## 주요 기능
 

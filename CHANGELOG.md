@@ -1,38 +1,40 @@
-# 바뀐 내용
+# Changes
 
-세 배포판(Windows, macOS Apple silicon, macOS Intel)은 0.2.3부터 같은 번호와 같은 기능으로 나옵니다.
+English | [한국어](CHANGELOG.ko.md)
+
+The three packages (Windows, macOS Apple silicon, macOS Intel) share the same version number and the same features from 0.2.3 on.
 
 ## 0.3 (2026-12-27)
-- 프로그램 목록을 전처리, 조립, 다듬기(Polishing) 세 부분으로 나눴습니다.
-- 전처리: fastp 1.4.0, FastQC 0.13.0, GenomeScope 2.1(k-mer는 KMC 3.2.4로 셈)을 추가했습니다. 결과 보고서를 브라우저에서 봅니다.
-- 다듬기: Racon 1.5.0을 추가했습니다.
-- 결과 아래의 버튼으로 다음 프로그램에 결과를 넘깁니다. fastp로 정리한 리드는 FastQC, GenomeScope, NextPolish로, 조립 결과는 NextPolish와 Racon으로 갑니다.
-- NextDenovo, NextPolish, wtdbg2, Flye는 0.2.4와 같습니다.
+- The program list is split into three sections: preprocessing, assembly and polishing.
+- Preprocessing: added fastp 1.4.0, FastQC 0.13.0 and GenomeScope 2.1 (k-mers are counted by KMC 3.2.4). Their reports open in the browser.
+- Polishing: added Racon 1.5.0.
+- Buttons below a result hand it to the next program. Reads cleaned by fastp go to FastQC, GenomeScope and NextPolish, assemblies go to NextPolish and Racon.
+- NextDenovo, NextPolish, wtdbg2 and Flye are the same as in 0.2.4.
 
 ## 0.2.4 (2026-12-27)
-- 화면, 메시지, 설명서를 한국어와 영어로 제공합니다. 왼쪽 아래에서 고르며, 실행 중에도 바꿀 수 있습니다.
-- 처음에는 컴퓨터의 언어를 따릅니다. 한국어가 아니면 영어로 열립니다.
-- 네 프로그램(엔진)은 0.2.3과 같습니다.
+- The window, messages and manuals are available in Korean and English. Choose the language at the lower left, also during a run.
+- At first the app follows the language of the computer: Korean on a Korean computer, English on any other.
+- The four programs (engines) are the same as in 0.2.3.
 
 ## 0.2.3 (2026-12-26)
-- Flye의 메모리 사용량을 줄였습니다. 대장균 RS II 100x 기준 10.5 GB에서 3.4 GB로 줄었습니다.
-- 자주 쓰는 설정을 이름 붙여 저장하고 불러옵니다.
-- NextDenovo와 NextPolish의 `run.cfg`, 앱에서 내보낸 `.json`, 이전 실행의 `studio.json`을 불러옵니다.
+- Flye needs less memory: 3.4 GB instead of 10.5 GB for E. coli RS II 100x.
+- Settings you use often can be saved under a name and loaded again.
+- Loads `run.cfg` of NextDenovo and NextPolish, `.json` files exported from the app and the `studio.json` of an earlier run.
 
 ## 0.2.2 (2026-12-26, Windows)
-- NextDenovo와 NextPolish의 컨티그 교정(`ctg_cns`)이 메모리를 덜 씁니다. 결과는 같습니다.
+- The contig correction (`ctg_cns`) of NextDenovo and NextPolish needs less memory. The results are the same.
 
 ## 0.2.1 (2026-12-26)
-- Windows: 남은 메모리가 약 7.7 GB보다 적을 때 NextDenovo가 컨티그를 잃던 문제를 고쳤습니다.
-- macOS: Flye가 실제 데이터의 repeat 단계에서 멈추던 문제를 고치고, `ctg_cns` 메모리를 줄였습니다.
-- macOS Intel용이 처음 나왔습니다.
+- Windows: fixed NextDenovo losing contigs when less than about 7.7 GB of memory was free.
+- macOS: fixed Flye stopping in the repeat stage on real data, and reduced the memory of `ctg_cns`.
+- First version for Intel Macs.
 
 ## 0.2 (2026-12-26)
-- NextPolish, wtdbg2, Flye를 추가하고, 조립 결과를 NextPolish로 이어서 다듬는 버튼을 넣었습니다.
-- Windows: 파이프에서 데이터를 잃을 수 있던 htslib 문제를 고쳤습니다.
-- macOS Apple silicon용이 처음 나왔습니다.
+- Added NextPolish, wtdbg2 and Flye, and a button that polishes a finished assembly in NextPolish.
+- Windows: fixed an htslib problem that could lose data read from a pipe.
+- First version for macOS on Apple silicon.
 
 ## 0.1 (2026-12-26)
-- NextDenovo의 Windows 네이티브 포팅과 창 프로그램 첫 버전입니다.
+- Native Windows port of NextDenovo and the first version of the window.
 
-0.2와 그 이전 버전은 위의 문제가 있으니 쓰지 마세요.
+Do not use 0.2 or earlier, because of the problems listed above.

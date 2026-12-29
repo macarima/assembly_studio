@@ -16,7 +16,7 @@
 | 다듬기 | [NextPolish](https://github.com/Nextomics/NextPolish) | 조립 결과 다듬기 (짧은/긴 리드) | 1.4.1 | GPLv3 |
 | 다듬기 | [Racon](https://github.com/isovic/racon) | 롱리드로 빠르게 다듬기 | 1.5.0 | MIT |
 
-현재 버전은 **0.3**입니다. 바뀐 내용은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
+현재 버전은 **0.3**입니다. 바뀐 내용은 [CHANGELOG.ko.md](CHANGELOG.ko.md)에 있습니다.
 
 ## 주요 기능
 
@@ -36,7 +36,7 @@
 | macOS 12 이상, Apple silicon | M1, M4에서 대장균 전체 데이터 조립 (0.2.1). 0.3은 M1에서 여덟 프로그램의 예제 실행 |
 | macOS 12 이상, Intel | 0.3은 빌드만 하고 실행하지 않음. 이전 버전은 M1의 Rosetta에서만 확인 |
 
-수 Mb를 넘는 큰 게놈은 아직 끝까지 시험하지 않았습니다. 측정값은 [docs/testing.md](docs/testing.md)에 있습니다.
+수 Mb를 넘는 큰 게놈은 아직 끝까지 시험하지 않았습니다. 측정값은 [docs/testing.ko.md](docs/testing.ko.md)에 있습니다.
 
 ## 사용법
 
@@ -65,13 +65,13 @@ docs/       빌드 방법, 포팅 기록, 시험 결과, 원본에도 쓸 수 �
 
 Windows용과 macOS용 모두 리눅스에서 교차 컴파일합니다.
 
-- [Windows용 빌드](docs/building-windows.md)
-- [macOS용 빌드](docs/building-macos.md)
+- [Windows용 빌드](docs/building-windows.ko.md)
+- [macOS용 빌드](docs/building-macos.ko.md)
 
-새 프로그램을 추가하거나 포팅 코드를 고칠 때는 [docs/porting-notes.md](docs/porting-notes.md)를 먼저 보세요.
+새 프로그램을 추가하거나 포팅 코드를 고칠 때는 [docs/porting-notes.ko.md](docs/porting-notes.ko.md)를 먼저 보세요.
 
 ## 라이선스
 
-Assembly Studio는 [GPLv3](LICENSE)입니다. `ports/` 안의 프로그램은 다른 분들이 만든 것을 고친 것으로, 각각 원래 라이선스를 따릅니다. 목록은 [THIRD_PARTY.md](THIRD_PARTY.md)에 있습니다.
+Assembly Studio는 [GPLv3](LICENSE)입니다. `ports/` 안의 프로그램은 다른 분들이 만든 것을 고친 것으로, 각각 원래 라이선스를 따릅니다. 목록은 [THIRD_PARTY.ko.md](THIRD_PARTY.ko.md)에 있습니다.
 
 논문에 결과를 쓸 때는 사용한 프로그램의 원래 논문을 인용해 주세요. 인용 정보는 각 프로그램의 원본 저장소에 있습니다.

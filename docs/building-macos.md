@@ -1,4 +1,6 @@
-# macOS용 빌드 (Building for macOS)
+# Building for macOS
+
+English | [한국어](building-macos.ko.md)
 
 Everything is cross-compiled on Linux; no Mac or Xcode is needed.
 

@@ -4,7 +4,7 @@ English | [한국어](CHANGELOG.ko.md)
 
 The three packages (Windows, macOS Apple silicon, macOS Intel) share the same version number and the same features from 0.2.3 on.
 
-## 0.3.1
+## 0.3.1 (2026-12-30)
 - [Continue in ...] below a result fills in a new output folder for the next program, inside the folder of the earlier run.
 - If the chosen output folder holds results of another program, or results that the new run reads, the app offers a new folder inside it.
   Before, it only offered to start over; from NextDenovo to NextPolish that moved the assembly away, and the run failed.

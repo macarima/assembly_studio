@@ -32,9 +32,9 @@ The current version is **0.3.1**. Changes are listed in [CHANGELOG.md](CHANGELOG
 
 | System | What was checked |
 |---|---|
-| Windows 10/11, 64-bit | 0.3.1: examples of all eight programs on Windows 11 (i9-14900K, 64 GB) |
+| Windows 10/11, 64-bit | 0.3.1: examples of all eight programs and full E. coli data in NextDenovo on Windows 11 (i9-14900K, 64 GB) |
 | macOS 12 or later, Apple silicon | Full E. coli data on M1 and M4 (0.2.1). 0.3: examples of all eight programs on M1 |
-| macOS 12 or later, Intel | 0.3 was built but not run. Earlier versions ran only through Rosetta on an M1 |
+| macOS 12 or later, Intel | 0.3 and 0.3.1 were built but not run. Earlier versions ran only through Rosetta on an M1 |
 
 Genomes larger than a few Mb have not been run to the end yet. Measurements are in [docs/testing.md](docs/testing.md).
 

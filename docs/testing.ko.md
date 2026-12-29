@@ -37,6 +37,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 ## 0.3.1에서 확인한 범위 (2026-12-30)
 
 - Windows 11, i9-14900K, 64 GB: 여덟 프로그램의 예제, NextDenovo에서 NextPolish로 이어하기, fastp에서 FastQC와 GenomeScope로 이어하기를 스레드 8개와 자동 설정(32개 중 28개)으로 실행해 모두 통과. 전부 합쳐 138초와 96초 걸렸습니다.
+- 같은 PC에서 NextDenovo로 대장균 RS II 리드(SRR1284073 전체)를 조립: 자동 설정(28스레드)으로 81초, 메모리 최대 6.3 GB에 4,652,863 bp 컨티그 1개. 8스레드로는 162초, 3.9 GB. 몇 시간씩 걸리는 실행은 시험하지 않았습니다.
 - 같은 PC에서 `folders.py`, `resources.py`, `language.py`, `memory_guard.py`도 통과.
 - macOS에서는 실행하지 않았습니다.
 

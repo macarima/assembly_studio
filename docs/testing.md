@@ -37,6 +37,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 ## What was checked in 0.3.1 (2026-12-30)
 
 - Windows 11, i9-14900K, 64 GB: the examples of all eight programs, NextDenovo to NextPolish and fastp to FastQC and GenomeScope passed, with 8 threads and with the suggested 28 of 32. Together they took 138 s and 96 s.
+- Same PC: NextDenovo assembled the E. coli RS II reads (all of SRR1284073) into one contig of 4,652,863 bp in 81 s with the suggested 28 threads, peak 6.3 GB; with 8 threads 162 s and 3.9 GB. Runs that last for hours were not tested.
 - Same PC: `folders.py`, `resources.py`, `language.py` and `memory_guard.py` passed.
 - macOS: not run.
 

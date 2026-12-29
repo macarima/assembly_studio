@@ -23,6 +23,7 @@ class Flye(Assembler):
     id = 'flye'
     name = 'Flye'
     available = True
+    work = OUTPUTS
 
     def __init__(self):
         self.log_path = ''

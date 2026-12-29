@@ -13,6 +13,10 @@ DONE_FILE = 'result.json'
 class ScriptTool(Assembler):
     out = ''  # folder of the results
 
+    @property
+    def work(self):
+        return self.out,
+
     def write_run(self, cfg, outdir, restart):
         """-> argv"""
         script = os.path.join(self.engine_dir(), f'run_{self.id}.py')

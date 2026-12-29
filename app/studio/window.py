@@ -75,6 +75,15 @@ def norm(p):
     return os.path.normpath(p)
 
 
+def new_folder(parent, name):
+    """path in `parent` that no run has used yet: name, name-2, name-3, ..."""
+    path, n = os.path.join(parent, name), 1
+    while os.path.lexists(path):
+        n += 1
+        path = os.path.join(parent, f'{name}-{n}')
+    return path
+
+
 def human(n):
     for unit in ('B', 'KB', 'MB', 'GB'):
         if n < 1024:
@@ -278,7 +287,7 @@ class ResultLoader(QThread):
 class AssemblerPage(QWidget):
     """form, progress and log of one assembler"""
     state_changed = Signal()
-    hand_over = Signal(object, object, dict)  # next tool, reads or None, values
+    hand_over = Signal(object, object, dict, str)  # next tool, reads or None, values, output folder of this run
 
     def __init__(self, assembler):
         super().__init__()
@@ -498,7 +507,7 @@ class AssemblerPage(QWidget):
         for b in ASSEMBLERS:
             if b.available and b.follows(self.a):
                 btn = button('', '', lambda b=b: self.hand_over.emit(
-                    b, *b.from_run(self.a, self.run_files, self.run_values, self.result_path)))
+                    b, *b.from_run(self.a, self.run_files, self.run_values, self.result_path), self.outdir))
                 follow((btn, 'setText'), lambda b=b, btn=btn: btn.setText(
                     T(f'{b.name}에서 이어서 {b.job}', f'Continue in {b.name}')))
                 buttons.append(btn)
@@ -694,12 +703,13 @@ class AssemblerPage(QWidget):
         box.exec()
         return True if box.clickedButton() is yes else False if box.clickedButton() is no else None
 
-    def receive(self, files, values):
-        """take over what a finished run of another tool gives; files None: leave the reads as they are"""
+    def receive(self, files, values, outdir):
+        """take over what a finished run of another tool in `outdir` gives; files None: leave the reads as they are.
+        The new run gets a folder of its own: some tools use the same names for their files"""
         if files is not None:
             self.files.clear()
         self.touched.clear()
-        self.out_edit.clear()
+        self.out_edit.setText(new_folder(outdir, self.a.id))
         self.set_values(values)
         self.files.add(files or [])
 
@@ -749,12 +759,20 @@ class AssemblerPage(QWidget):
 
         restart = False
         old = self.read_state(out)
+        own = self.a.uses_own_work(files + extra, out)
+        same = False
         if old:
             resource = {f.key for f in self.a.fields() if f.resource}
 
             def key(s):
                 return s.get('assembler'), s['files'], {k: v for k, v in {**self.defaults(), **s['values']}.items() if k not in resource}
             same = key(old) == key({'assembler': self.a.id, 'files': files, 'values': values})
+        if not same and (own or old and old.get('assembler') != self.a.id):
+            out = self.ask_new_folder(out, old)
+            if not out:
+                return
+            self.out_edit.setText(out)
+        elif old:
             box = QMessageBox(QMessageBox.Question, APP, '', parent=self)
             if same:
                 box.setText(T('이 폴더에 같은 설정으로 실행한 작업이 있습니다.', 'This folder holds a run with the same settings.'))
@@ -766,7 +784,8 @@ class AssemblerPage(QWidget):
                 box.setInformativeText(T('처음부터 실행하면 이전 중간 결과는 이름을 바꿔 그대로 보관합니다.',
                                          'If you start over, the earlier intermediate results are renamed and kept.'))
                 go = None
-            again = box.addButton(T('처음부터 실행', 'Start over'), QMessageBox.DestructiveRole)
+            # starting over would move the input files away if they are results in this folder
+            again = None if own else box.addButton(T('처음부터 실행', 'Start over'), QMessageBox.DestructiveRole)
             box.addButton(T('취소', 'Cancel'), QMessageBox.RejectRole)
             box.exec()
             if box.clickedButton() not in (go, again) or box.clickedButton() is None:
@@ -787,6 +806,21 @@ class AssemblerPage(QWidget):
         self.t0, self.peak, self.over_limit = time.time(), 0, False
         self.log.appendPlainText(f'$ {" ".join(argv)}')
         self.set_running(True)
+
+    def ask_new_folder(self, out, old):
+        """`out` holds results that this run must not touch -> path of a new folder in it, or None: cancel"""
+        new = new_folder(out, self.a.id)
+        name = next((a.name for a in ASSEMBLERS if old and a.id == old.get('assembler')), '')
+        box = QMessageBox(QMessageBox.Question, APP, T(f'이 폴더에는 {name} 작업 결과가 있습니다.', f'This folder holds results of {name}.')
+                          if name else T('이 폴더에는 이번에 입력으로 쓸 이전 결과가 있습니다.',
+                                         'This folder holds earlier results that are the input of this run.'), parent=self)
+        box.setInformativeText(T(f'이전 결과는 그대로 두고, 그 안에 새 폴더를 만들어 {self.a.name} 결과를 저장합니다.\n\n{new}',
+                                 f'They stay as they are. {self.a.name} saves its results in a new folder inside it.\n\n{new}'))
+        yes = box.addButton(T('새 폴더에 저장하고 시작', 'Start in the new folder'), QMessageBox.AcceptRole)
+        box.addButton(T('취소', 'Cancel'), QMessageBox.RejectRole)
+        box.setDefaultButton(yes)
+        box.exec()
+        return new if box.clickedButton() is yes else None
 
     def reset_progress(self):
         self.error_logs = []
@@ -1000,13 +1034,13 @@ class Window(QMainWindow):
         use_language(code)
         remember_language(code)
 
-    def open_with(self, assembler, files, values):
+    def open_with(self, assembler, files, values, outdir):
         page = next(p for p in self.pages if p.a is assembler)
         if page.runner.running():
             QMessageBox.warning(self, APP, T(f'{assembler.name} 작업이 실행 중입니다. 끝난 뒤에 다시 눌러 주세요.',
                                                 f'{assembler.name} is running. Try again when it has ended.'))
             return
-        page.receive(files, values)
+        page.receive(files, values, outdir)
         self.select(assembler)
 
     def busy(self):

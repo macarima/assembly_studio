@@ -42,6 +42,7 @@ class NextPolish(Assembler):
     id = 'nextpolish'
     name = 'NextPolish'
     available = True
+    work = '01_rundir',
     section = 'polish'
     reads_optional = True
     assembly_field = 'genome'

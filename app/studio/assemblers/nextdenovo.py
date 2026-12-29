@@ -25,6 +25,7 @@ class NextDenovo(Assembler):
     id = 'nextdenovo'
     name = 'NextDenovo'
     available = True
+    work = '01_rundir',
 
     @property
     def summary(self):

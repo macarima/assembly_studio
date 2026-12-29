@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 from .assemblers import ASSEMBLERS, SECTIONS, InputError
 from .assemblers.base import READ_EXT, ROOT
 from .lang import LANGUAGES, T, follow, language, say, set_language
-from .runner import Runner, keep_awake
+from .runner import Runner, commit_left, keep_awake
 from .settings import FILE_KINDS, Presets, clean, load_file, save_file, without_files, write_json
 
 APP = 'Assembly Studio'
@@ -27,6 +27,7 @@ MAC = sys.platform == 'darwin'
 WIN = os.name == 'nt'
 MEMORY_LIMIT = 0.85  # of the RAM; beyond it macOS starts to swap and becomes unusable
 MEMORY_LEFT = 0.08  # of the RAM; with less than this free, Windows is about to move memory to the disk
+COMMIT_LEFT = 0.03  # of the RAM; with less than this left to promise, programs on Windows soon fail
 
 
 def file_filter(endings=READ_EXT):
@@ -80,7 +81,9 @@ def out_of_memory(used):
     import psutil
     ram = psutil.virtual_memory()
     if WIN:  # memory may be promised but never touched there, so what is really left decides
-        return ram.available < ram.total * MEMORY_LEFT and used > ram.total * 0.5
+        left = commit_left()  # with a page file of a fixed size, promised memory runs out too
+        short = ram.available < ram.total * MEMORY_LEFT or left is not None and left < ram.total * COMMIT_LEFT
+        return short and used > ram.total * 0.5
     return used > ram.total * MEMORY_LIMIT
 
 

@@ -1,20 +1,22 @@
-# Windows용 빌드
+# Building for Windows
 
-리눅스(Ubuntu 24.04에서 확인)에서 mingw-w64로 교차 컴파일합니다.
+English | [한국어](building-windows.ko.md)
+
+Everything is cross-compiled on Linux (checked on Ubuntu 24.04) with mingw-w64.
 
 ```
 sudo apt install mingw-w64 libz-mingw-w64-dev nasm openjdk-21-jdk-headless zip unzip
-windows/build.sh                      # 실행 파일과 모든 엔진. 하나만: windows/build.sh flye
+windows/build.sh                      # launcher and all engines; only one: windows/build.sh flye
 windows/package.sh PY_DIR WHEEL_DIR JMODS OUT
 ```
 
-- `PY_DIR`: [NuGet python 3.13](https://www.nuget.org/packages/python) 패키지를 푼 뒤 그 안의 `tools/`
-- `WHEEL_DIR`: win_amd64용 wheel. `pip download --only-binary=:all: --no-deps --platform win_amd64 --python-version 3.13 -d WHEEL_DIR PySide6-Essentials==6.9.3 shiboken6==6.9.3 psutil numpy==2.5.5`
-- `JMODS`: Windows용 JDK 21의 `jmods` 폴더. conda-forge의 `openjdk` 21 (win-64) 패키지를 풀면 `Library/lib/jvm/jmods`에 있습니다. FastQC에 필요한 작은 Java를 여기서 만듭니다. 리눅스에 설치한 JDK와 주 버전이 같아야 합니다.
-- 결과는 `OUT/AssemblyStudio/`이며, 압축하면 그대로 배포 파일이 됩니다. 마지막 커밋의 소스가 `source/`에 함께 들어가므로, 커밋한 뒤에 포장하세요.
+- `PY_DIR`: the folder `tools/` of the unpacked [NuGet package python 3.13](https://www.nuget.org/packages/python)
+- `WHEEL_DIR`: wheels for win_amd64. `pip download --only-binary=:all: --no-deps --platform win_amd64 --python-version 3.13 -d WHEEL_DIR PySide6-Essentials==6.9.3 shiboken6==6.9.3 psutil numpy==2.5.5`
+- `JMODS`: the `jmods` folder of a JDK 21 for Windows. In the unpacked conda-forge package `openjdk` 21 (win-64) it is `Library/lib/jvm/jmods`. The small Java that FastQC needs is made from it. The JDK installed on Linux must have the same major version.
+- The result is `OUT/AssemblyStudio/`; zip it and it is the release file. The source of the last commit goes into `source/`, so commit before packaging.
 
-PySide6는 6.9.3을 씁니다. 더 새 Qt는 Wine 9에 없는 `icuuc.dll`이 필요해서 리눅스에서 시험할 수 없습니다.
+PySide6 stays at 6.9.3: newer versions of Qt need `icuuc.dll`, which Wine 9 does not have, so they cannot be tested on Linux.
 
-## 버전 번호
+## Version number
 
-`windows/launcher.rc`, 설명서(`windows/README-*.txt`, `macos/README-*.txt`), `macos/package.py`, `README.md`, `README.ko.md`를 함께 바꿉니다.
+Change it together in `windows/launcher.rc`, the manuals (`windows/README-*.txt`, `macos/README-*.txt`), `macos/package.py`, `README.md` and `README.ko.md`.

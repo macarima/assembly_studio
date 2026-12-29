@@ -1,8 +1,10 @@
-# 포함된 다른 프로그램
+# Third-party programs
 
-`ports/`의 소스는 원본을 Windows와 macOS에서 돌도록 고친 것입니다 (2026년 12월). 각 폴더에 원래 라이선스 파일이 있습니다.
+English | [한국어](THIRD_PARTY.ko.md)
 
-| 위치 | 프로그램 | 라이선스 |
+The source in `ports/` was changed from the originals to run on Windows and macOS (December 2026). Each folder has the original license file.
+
+| Place | Program | License |
 |---|---|---|
 | `ports/nextdenovo` | [NextDenovo](https://github.com/Nextomics/NextDenovo) 2.5.2, Nextomics | GPLv3 |
 | `ports/nextpolish` | [NextPolish](https://github.com/Nextomics/NextPolish) 1.4.1, Nextomics | GPLv3 |
@@ -12,17 +14,17 @@
 | `ports/fastp/third_party` | [ISA-L](https://github.com/intel/isa-l), [libdeflate](https://github.com/ebiggers/libdeflate), [Highway](https://github.com/google/highway) | BSD-3-Clause, MIT, Apache-2.0/BSD-3-Clause |
 | `ports/fastp/report` | [plotly.js](https://github.com/plotly/plotly.js) 1.2.0 | MIT |
 | `ports/fastqc` | [FastQC](https://github.com/s-andrews/FastQC) 0.13.0, Babraham Bioinformatics | GPLv3 |
-| `ports/fastqc/lib` | [htsjdk](https://github.com/samtools/htsjdk), Apache Commons Compress와 IO | MIT, Apache-2.0 |
-| `ports/genomescope/genomescope` | [GenomeScope 2.0](https://github.com/tbenavi1/genomescope2.0) 2.1의 계산을 Python으로 옮긴 것 | Apache-2.0 |
+| `ports/fastqc/lib` | [htsjdk](https://github.com/samtools/htsjdk), Apache Commons Compress and IO | MIT, Apache-2.0 |
+| `ports/genomescope/genomescope` | [GenomeScope 2.0](https://github.com/tbenavi1/genomescope2.0) 2.1, its calculation rewritten in Python | Apache-2.0 |
 | `ports/genomescope/kmc` | [KMC](https://github.com/refresh-bio/KMC) 3.2.4 | GPLv3 |
-| `ports/racon` | [Racon](https://github.com/isovic/racon) 1.5.0, Robert Vaser와 Ivan Sović | MIT |
+| `ports/racon` | [Racon](https://github.com/isovic/racon) 1.5.0, Robert Vaser and Ivan Sović | MIT |
 | `ports/racon/third_party` | spoa, edlib, bioparser, thread_pool | MIT |
-| 각 프로그램 안의 `minimap2` | [minimap2](https://github.com/lh3/minimap2) 2.17(수정판), 2.22, 2.24, 2.28 | MIT |
-| 각 프로그램 안의 `samtools`, `htslib` | [samtools, htslib](https://www.htslib.org) 1.9, 1.21 | MIT/BSD |
+| `minimap2` inside the programs | [minimap2](https://github.com/lh3/minimap2) 2.17 (modified), 2.22, 2.24, 2.28 | MIT |
+| `samtools`, `htslib` inside the programs | [samtools, htslib](https://www.htslib.org) 1.9, 1.21 | MIT/BSD |
 | `ports/nextpolish/util/bwa` | [BWA](https://github.com/lh3/bwa) 0.7.17 | GPLv3 |
-| `ports/flye/lib` | LEMON, libcuckoo, intervaltree | 각 폴더의 LICENSE |
+| `ports/flye/lib` | LEMON, libcuckoo, intervaltree | LICENSE in each folder |
 | `macos/include` | [sse2neon](https://github.com/DLTcollab/sse2neon) | MIT |
 | `macos/zlib` | [zlib](https://zlib.net) | zlib |
 
-저장소에는 없고 배포 파일에만 들어가는 것: Python 3.13 (PSF License), PySide6/Qt (LGPLv3), psutil과 numpy (BSD), OpenJDK 21 (GPLv2 + Classpath Exception).
-원본과 달라진 점은 `ports/*/win/README.md`, `ports/wtdbg2/README-windows.md`, [docs/porting-notes.md](docs/porting-notes.md)에 있습니다.
+Only in the packages, not in the repository: Python 3.13 (PSF License), PySide6/Qt (LGPLv3), psutil and numpy (BSD), OpenJDK 21 (GPLv2 + Classpath Exception).
+Differences from the originals are described in `ports/*/win/README.md`, `ports/wtdbg2/README-windows.md` and [docs/porting-notes.md](docs/porting-notes.md).

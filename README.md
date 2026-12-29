@@ -16,7 +16,7 @@ A desktop app for Windows and macOS that runs everything from read preprocessing
 | Polishing | [NextPolish](https://github.com/Nextomics/NextPolish) | Polishes an assembly (short and long reads) | 1.4.1 | GPLv3 |
 | Polishing | [Racon](https://github.com/isovic/racon) | Fast polishing with long reads | 1.5.0 | MIT |
 
-The current version is **0.3**. Changes are listed in [CHANGELOG.md](CHANGELOG.md) (in Korean).
+The current version is **0.3**. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 
@@ -36,7 +36,7 @@ The current version is **0.3**. Changes are listed in [CHANGELOG.md](CHANGELOG.m
 | macOS 12 or later, Apple silicon | Full E. coli data on M1 and M4 (0.2.1). 0.3: examples of all eight programs on M1 |
 | macOS 12 or later, Intel | 0.3 was built but not run. Earlier versions ran only through Rosetta on an M1 |
 
-Genomes larger than a few Mb have not been run to the end yet. Measurements are in [docs/testing.md](docs/testing.md) (in Korean).
+Genomes larger than a few Mb have not been run to the end yet. Measurements are in [docs/testing.md](docs/testing.md).
 
 ## Use
 
@@ -65,11 +65,13 @@ docs/       building, porting notes, test results, patches that also apply to th
 
 Both the Windows and the macOS version are cross-compiled on Linux.
 
-- [Building for Windows](docs/building-windows.md) (in Korean)
+- [Building for Windows](docs/building-windows.md)
 - [Building for macOS](docs/building-macos.md)
+
+Read [docs/porting-notes.md](docs/porting-notes.md) before you add a program or change the ported code.
 
 ## License
 
-Assembly Studio is under the [GPLv3](LICENSE). The programs in `ports/` are changed versions of other people's work and keep their own licenses, listed in [THIRD_PARTY.md](THIRD_PARTY.md) (in Korean).
+Assembly Studio is under the [GPLv3](LICENSE). The programs in `ports/` are changed versions of other people's work and keep their own licenses, listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 If you publish results, please cite the original papers of the programs you used. Their repositories say how.

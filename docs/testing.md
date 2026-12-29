@@ -1,47 +1,49 @@
-# 시험
+# Testing
 
-## 예제 돌리기
+English | [한국어](testing.ko.md)
 
-창을 통해 예제를 실행하고 시간, 최대 메모리, MD5를 보여 줍니다. 배포 폴더에 든 Python으로 실행합니다.
+## Running the examples
+
+These scripts run the examples through the window and report time, peak memory and MD5. Run them with the Python inside the package.
 
 ```
 runtime\python.exe -X utf8 tests\run_all_windows.py APPFOLDER OUT
 AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py OUT
 ```
 
-- `tests/guiex.py`: 프로그램 하나의 예제
-- `tests/handoff.py`: NextDenovo 예제를 조립한 뒤 NextPolish로 이어서 다듬기
-- `tests/preprocess.py`: fastp 예제를 돌리고 버튼으로 FastQC, GenomeScope, NextPolish에 이어 주기
-- `tests/cfgrun.py`: 설정 파일 불러오기와 자주 쓰는 설정
-- `tests/language.py`: 한국어/영어 전환과 빠진 번역 검사. 엔진 없이 리눅스에서도 돌아갑니다: `QT_QPA_PLATFORM=offscreen python3 tests/language.py app`
-- `macos/intel-test/`: Claude 없이 맥에서 직접 돌리는 시험 도구. 스레드 수를 고정했을 때의 기준 MD5가 `evaluate.py`에 있습니다.
+- `tests/guiex.py`: the example of one program
+- `tests/handoff.py`: assembles the NextDenovo example, then polishes it in NextPolish
+- `tests/preprocess.py`: runs the fastp example and uses the buttons to continue in FastQC, GenomeScope and NextPolish
+- `tests/cfgrun.py`: loading setting files, and saved settings
+- `tests/language.py`: switching between Korean and English, and missing translations. Needs no engines and also runs on Linux: `QT_QPA_PLATFORM=offscreen python3 tests/language.py app`
+- `macos/intel-test/`: a test kit to run by hand on a Mac without Claude. The reference MD5 values for a fixed number of threads are in `evaluate.py`.
 
-## 예제의 정상 결과
+## Normal results of the examples
 
-| 프로그램 | 컨티그 | 길이 |
+| Program | Contigs | Length |
 |---|---|---|
-| fastp | - | 리드 112,428개 |
-| FastQC | - | 파일 2개, 실패 없음 |
-| GenomeScope | - | 게놈 크기 113,446~113,609 bp |
-| NextDenovo | 1 | 약 305 kb |
-| NextPolish | 2 | 약 111.5 kb |
-| wtdbg2 | 1 | 약 301 kb |
-| Flye | 4 | 약 417 kb |
-| Racon | 2 | 111,285 bp (MD5 `20f15920`, 스레드 수와 무관) |
+| fastp | - | 112,428 reads |
+| FastQC | - | 2 files, no failed check |
+| GenomeScope | - | genome size 113,446 to 113,609 bp |
+| NextDenovo | 1 | about 305 kb |
+| NextPolish | 2 | about 111.5 kb |
+| wtdbg2 | 1 | about 301 kb |
+| Flye | 4 | about 417 kb |
+| Racon | 2 | 111,285 bp (MD5 `20f15920`, with any number of threads) |
 
-## 0.3에서 확인한 범위 (2026-12-27)
+## What was checked in 0.3 (2026-12-27)
 
-- Windows용: 리눅스의 Wine 9에서 여덟 프로그램의 예제를 창으로 실행해 모두 통과. **실제 Windows PC에서는 아직 시험하지 않았습니다.**
-- macOS Apple silicon용: MacBook M1 (macOS 26.3.1)에서 여덟 프로그램의 예제와 언어 전환 통과.
-- macOS Intel용: 빌드만 하고 실행하지 않았습니다.
+- Windows: the examples of all eight programs passed through the window under Wine 9 on Linux. **Not yet tested on a real Windows PC.**
+- macOS, Apple silicon: the examples of all eight programs and the language switch passed on a MacBook M1 (macOS 26.3.1).
+- macOS, Intel: built, but not run.
 
-## 대장균 전체 데이터
+## Full E. coli data
 
-리드: HiFi SRR10971019 50x, RS II SRR1284073 100x, ONT R10 공개 데이터 100x, Illumina SRR13921555 60x.
+Reads: HiFi SRR10971019 50x, RS II SRR1284073 100x, public ONT R10 data 100x, Illumina SRR13921555 60x.
 
-정확도 (MUMmer dnadiff, 기준 서열 MG1655):
+Accuracy (MUMmer dnadiff against the reference MG1655):
 
-| 조립 | 컨티그 | 길이 | 일치율 |
+| Assembly | Contigs | Length | Identity |
 |---|---|---|---|
 | wtdbg2 HiFi | 1 | 4,642,816 | 99.992% |
 | NextDenovo HiFi | 1 | 4,656,221 | 99.989% |
@@ -50,9 +52,9 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 | NextDenovo RS II | 1 | 4,652,854 | 99.965% |
 | NextDenovo RS II + NextPolish (Illumina) | 1 | 4,652,920 | 99.989% |
 
-Mac mini M4 (24 GB, 0.2.1)에서 걸린 시간과 최대 메모리:
+Time and peak memory on a Mac mini M4 (24 GB, version 0.2.1):
 
-| 실행 | 초 | 최대 GB |
+| Run | Seconds | Peak GB |
 |---|---|---|
 | NextDenovo RS II | 136 | 5.85 |
 | NextPolish RS II | 272 | 5.57 |
@@ -60,19 +62,19 @@ Mac mini M4 (24 GB, 0.2.1)에서 걸린 시간과 최대 메모리:
 | Flye ONT | 241 | 3.68 |
 | Flye RS II | 263 | 10.58 |
 
-## Flye 메모리 절감 (0.2.3)
+## Memory savings in Flye (0.2.3)
 
-x86 리눅스, 4스레드, 최대 메모리:
+Peak memory on x86 Linux with 4 threads:
 
-| 데이터 | 이전 | 0.2.3 |
+| Data | Before | 0.2.3 |
 |---|---|---|
 | RS II 100x | 10.49 GB | 3.42 GB |
 | ONT R10 100x | 3.61 GB | 2.25 GB |
 | HiFi 50x | 2.42 GB | 1.40 GB |
 
-ONT와 HiFi는 최종 파일이 완전히 같습니다. RS II는 스레드가 여러 개면 repeat 단계 결과가 두 가지로 나오며, 원본도 같습니다.
+For ONT and HiFi the final files are identical. For RS II with several threads the repeat stage gives one of two results; the original does the same.
 
-## 아직 시험하지 않은 것
+## Not tested yet
 
-- 수 Mb를 넘는 게놈의 전체 조립
-- 실제 Intel 맥, macOS 12
+- Complete assembly of genomes larger than a few Mb
+- A real Intel Mac, macOS 12

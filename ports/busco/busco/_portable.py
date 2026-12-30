@@ -93,7 +93,7 @@ def augustus_config(main_out, species):
         return
     folder = os.path.join(main_out, "augustus_config")
     if not os.path.isdir(folder):
-        shutil.copytree(os.path.join(source, "config"), folder + ".part", dirs_exist_ok=True)
+        shutil.copytree(os.path.join(source, "config"), folder + ".part", dirs_exist_ok=True, copy_function=shutil.copyfile)
         os.makedirs(os.path.join(folder + ".part", "species"), exist_ok=True)
         os.rename(folder + ".part", folder)
     import zipfile

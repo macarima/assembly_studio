@@ -25,7 +25,7 @@ b.data.use_own(data); w.select(b.a)
 check({'bacteria_odb12.2','eukaryota_odb12.2'}<=set(b.data.local),'datasets found: '+' '.join(sorted(b.data.local)))
 # (name, lineage, mode, predictor, genome, score of upstream BUSCO 6.1.0 on Linux)
 PLAN=[('bacteria','bacteria_odb12.2','genome','default',genome('bacteria'),'C:20.7%[S:20.7%,D:0.0%],F:1.7%,M:77.6%,n:116'),
-      ('eukaryota','eukaryota_odb12.2','genome','default',genome('eukaryota'),'C:7.2%[S:7.2%,D:0.0%],F:0.8%,M:92.0%,n:125'),
+      ('eukaryota','eukaryota_odb12.2','genome','default',genome('eukaryota'),'C:7.2%[S:7.2%,D:0.0%],F:0.8%,M:92.0%,n:125,E:22.2%'),
       ('metaeuk','eukaryota_odb12.2','genome','metaeuk',genome('eukaryota'),''),
       ('automatic','auto-prok','genome','default',genome('bacteria'),'')]
 if not J.PLACEMENT and 'archaea_odb12.2' not in b.data.local: PLAN.pop()  # without SEPP it needs both

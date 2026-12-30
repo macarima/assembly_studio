@@ -35,6 +35,21 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 | Flye | 4 | 약 417 kb |
 | Racon | 2 | 111,285 bp (MD5 `20f15920`, 스레드 수와 무관) |
 
+## 0.4에서 확인한 것 (2026-12-30)
+
+리눅스에서 원본 BUSCO 6.1.0과 원래의 Perl 스크립트로 얻은 결과와 비교했습니다. 네 경우 모두 유전자 전체 표가 같았습니다.
+
+| 입력 | 데이터셋 | 유전자 찾기 | 결과 |
+|---|---|---|---|
+| 효모 전체 게놈 | eukaryota_odb12.2 | Augustus | C:96.0%, n:125 |
+| 효모 염색체 일곱 개 | eukaryota_odb12.2 | Augustus | C:28.8%, n:125 |
+| 예제의 `eukaryota.fna` | eukaryota_odb12.2 | miniprot | C:7.2%, F:0.8%, n:125, E:22.2% |
+| `bacteria.fna`를 3 kb씩 잘라 전사체로 | bacteria_odb12.2 | tblastn | C:17.2%, F:4.3%, n:116 |
+
+- Windows 배포판을 Wine 9에서 실행: 한글과 빈칸이 있는 폴더에서 창을 통해 Prodigal, miniprot, MetaEuk, Augustus 실행. Augustus는 표와 유전자 서열이 리눅스와 같았습니다.
+- 작은 예제 `eukaryota.fna`에서는 학습할 유전자가 모자라 Augustus가 안내문을 내고 멈춥니다. 원본도 여기서 멈춥니다.
+- 나머지 여덟 프로그램은 바뀌지 않아 다시 시험하지 않았습니다.
+
 ## 0.3.1에서 확인한 범위 (2026-12-30)
 
 - Windows 11, i9-14900K, 64 GB: 여덟 프로그램의 예제, NextDenovo에서 NextPolish로 이어하기, fastp에서 FastQC와 GenomeScope로 이어하기를 스레드 8개와 자동 설정(32개 중 28개)으로 실행해 모두 통과. 전부 합쳐 138초와 96초 걸렸습니다.

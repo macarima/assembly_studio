@@ -1,5 +1,5 @@
 #!/bin/bash
-# build.sh TARGET OUT [TOOL...]: builds the engines from ports/{nextdenovo,nextpolish,wtdbg2,flye,fastp,racon,genomescope} into OUT/<tool>/{bin,lib}
+# build.sh TARGET OUT [TOOL...]: builds the engines from ports/{nextdenovo,nextpolish,wtdbg2,flye,fastp,racon,genomescope,busco} into OUT/<tool>/{bin,lib}
 #   TARGET: macos-arm64, macos-x64 (cross-compiled, needs: pip install ziglang),
 #           linux-arm64 (same code and compiler for tests under qemu), linux-x64-zig (same code and compiler as macos-x64),
 #           linux-x64 (gcc, reference)
@@ -141,5 +141,22 @@ b_genomescope() {
 	echo "$X -Dmain=tool_main -c kmc_histogram.cpp -o $O/gh/kmc_histogram.o"; } | par
 	cp "$O"/gh/{mmer,kmc_file,kmer_api}.o "$O/gs/"
 	entry gs; entry gh; link_cxx genomescope/bin/kmc gs; link_cxx genomescope/bin/kmc_histogram gh
+}
+# only bbstats, augustus and etraining; ports/busco/mac/README.md says where the other programs of BUSCO come from
+b_busco() {
+	local B=$S/busco A=$S/busco/build/src/augustus f m X; mkdir -p "$O"/{ba,bt} "$OUT/busco/bin"
+	bash "$B/fetch.sh" "$B/build/src" augustus
+	rm -rf "$O/augustus"; mkdir "$O/augustus"; git -C "$A" archive HEAD src include | tar x -C "$O/augustus"
+	(cd "$O/augustus" && patch -s -p1 < "$B/augustus/augustus.patch")
+	# the random numbers and the stable sort of Linux: Augustus takes samples, and its results depend on them
+	X="$CXX -std=c++11 -O3 $W -UNDEBUG -ffp-contract=off -fsigned-char $([ "$T0" = linux-x64 ] || echo -fno-sanitize=undefined) -include $B/augustus/glibc_rand.h -I$O/augustus/include"
+	{ for f in genbank properties pp_profile pp_hitseq pp_scoring statemodel namgene types gene evaluation motif geneticcode hints extrinsicinfo projectio intronmodel exonmodel igenicmodel utrmodel merkmal vitmatrix lldouble mea graph meaPath exoncand randseqaccess fasta ncmodel; do echo "$X -c $O/augustus/src/$f.cc -o $O/ba/$f.o"; done
+	for f in dummy commontrain igenictrain introntrain exontrain utrtrain augustus etraining; do echo "$X -c $O/augustus/src/$f.cc -o $O/bt/$f.o"; done
+	echo "$CC -O2 $W -UNDEBUG -c $B/augustus/stable_qsort.c -o $O/ba/stable_qsort.o"; } | par
+	cd "$O/augustus/src"  # the order of the objects matters, see lldouble.hh
+	m=$(sed -n '/^OBJS/,/^DUMOBJS/p' Makefile | tr '\\' ' ' | grep -o '[A-Za-z_]*\.o' | grep -v dummy | sed "s|^|$O/ba/|")
+	$CXX "$O/bt/augustus.o" $m "$O/bt/dummy.o" "$O/ba/stable_qsort.o" $LD -o "$OUT/busco/bin/augustus"
+	$CXX "$O/bt/etraining.o" "$O"/bt/{commontrain,igenictrain,introntrain,exontrain,utrtrain}.o $m "$O/ba/stable_qsort.o" $LD -o "$OUT/busco/bin/etraining"
+	$CC -O2 $W -DHAVE_UNISTD_H -I"$M/zlib" "$B/win/bbstats.c" "$O/compat.o" "$O/libz.a" $LD -o "$OUT/busco/bin/bbstats"
 }
 for t in $TOOLS; do echo "== $t"; b_$t; done

@@ -43,7 +43,7 @@ class Assembler:
     id = ''
     name = ''
     available = False
-    section = 'assembly'  # preprocess | assembly | polish: the group in the list on the left
+    section = 'assembly'  # preprocess | assembly | polish | assess: the group in the list on the left
     reads_optional = False
     read_ext = READ_EXT  # endings of the files that the list of reads takes
     report = False  # the result is a page to open in the browser
@@ -64,6 +64,11 @@ class Assembler:
     def job(self):
         """what the tool does, as shown on buttons and in messages"""
         return T('조립', 'Assembly')
+
+    @property
+    def go_on_label(self):
+        """button below the result of another tool"""
+        return T(f'{self.name}에서 이어서 {self.job}', f'Continue in {self.name}')
 
     @property
     def reads_label(self):

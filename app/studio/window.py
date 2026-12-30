@@ -524,8 +524,7 @@ class AssemblerPage(QWidget):
             if b.available and b.follows(self.a):
                 btn = button('', '', lambda b=b: self.hand_over.emit(
                     b, *b.from_run(self.a, self.run_files, self.run_values, self.result_path), self.outdir))
-                follow((btn, 'setText'), lambda b=b, btn=btn: btn.setText(
-                    T(f'{b.name}에서 이어서 {b.job}', f'Continue in {b.name}')))
+                follow((btn, 'setText'), lambda b=b, btn=btn: btn.setText(b.go_on_label))
                 buttons.append(btn)
         for i in range(0, len(buttons), 2):
             row = QHBoxLayout()
@@ -851,7 +850,6 @@ class AssemblerPage(QWidget):
         self.start_btn.setEnabled(not on)
         self.stop_btn.setEnabled(on)
         self.form.setEnabled(not on)
-        keep_awake(on)
         if on:
             self.timer.start()
             self.tick()
@@ -973,13 +971,15 @@ class Window(QMainWindow):
         self.resize(1240, 800)
         self.list = QListWidget()
         self.list.setFixedWidth(190)
-        self.pages = []
+        self.pages = []  # with the form of an AssemblerPage
+        self.busco = None
         self.stack = QStackedWidget()
         for section, *name in SECTIONS:
-            self.add_heading(name)
-            for a in ASSEMBLERS:
-                if a.section == section:
-                    self.add_tool(a)
+            tools = [a for a in ASSEMBLERS if a.section == section]
+            if tools:
+                self.add_heading(name)
+            for a in tools:
+                self.add_tool(a)
         self.list.setSpacing(2)
         self.list.currentItemChanged.connect(lambda item: item and self.stack.setCurrentIndex(item.data(Qt.UserRole)))
         self.select(ASSEMBLERS[0])
@@ -1038,8 +1038,14 @@ class Window(QMainWindow):
         follow((self, a.id), lambda: (
             item.setText('   ' + a.name + ('' if a.available else T('\n   준비 중', '\n   not ready'))), item.setToolTip(a.summary)))
         self.list.addItem(item)
-        page = AssemblerPage(a) if a.available else PlannedPage(a)
-        if a.available:
+        if a.id == 'busco':
+            from .busco.page import BuscoPage
+            page = self.busco = BuscoPage(a)
+            page.state_changed.connect(self.update_title)
+        elif not a.available:
+            page = PlannedPage(a)
+        else:
+            page = AssemblerPage(a)
             page.state_changed.connect(self.update_title)
             page.hand_over.connect(self.open_with)
             self.pages.append(page)
@@ -1055,8 +1061,8 @@ class Window(QMainWindow):
         remember_language(code)
 
     def open_with(self, assembler, files, values, outdir):
-        page = next(p for p in self.pages if p.a is assembler)
-        if page.runner.running():
+        page = self.busco if assembler.id == 'busco' else next(p for p in self.pages if p.a is assembler)
+        if page is not self.busco and page.runner.running():  # BUSCO has a queue
             QMessageBox.warning(self, APP, T(f'{assembler.name} 작업이 실행 중입니다. 끝난 뒤에 다시 눌러 주세요.',
                                                 f'{assembler.name} is running. Try again when it has ended.'))
             return
@@ -1064,9 +1070,10 @@ class Window(QMainWindow):
         self.select(assembler)
 
     def busy(self):
-        return [p for p in self.pages if p.runner.running()]
+        return [p for p in (*self.pages, self.busco) if p and p.runner.running()]
 
     def update_title(self):
+        keep_awake(bool(self.busy()))
         say(self, 'setWindowTitle', *((f'{APP} (실행 중)', f'{APP} (running)') if self.busy() else (APP,)))
 
     def closeEvent(self, e):
@@ -1078,7 +1085,15 @@ class Window(QMainWindow):
                                                  'Finished steps are kept, and you can resume it later.')) != QMessageBox.Yes:
                 e.ignore()
                 return
-            for p in busy:
+        elif self.busco and self.busco.data.busy() and QMessageBox.question(self, APP, T(
+                '데이터셋을 받는 중입니다. 창을 닫으면 취소됩니다. 닫을까요?',
+                'A dataset is being downloaded. Closing the window cancels it. Close?')) != QMessageBox.Yes:
+            e.ignore()
+            return
+        if self.busco:
+            self.busco.leave()
+        for p in busy:
+            if p is not self.busco:
                 p.runner.stop()
         e.accept()
 
@@ -1099,4 +1114,7 @@ def main():
         page.out_edit.setText(norm(sys.argv[2]))
         if state:
             page.load(state)
-    return app.exec()
+    code = app.exec()
+    if w.busco and w.busco.data.loader:  # still waiting for a server that does not answer
+        os._exit(code)
+    return code

@@ -1,12 +1,12 @@
 #!/bin/bash
-# package.sh PY_DIR WHEEL_DIR JMODS OUT: puts the portable folder OUT/AssemblyStudio together, after build.sh
+# package.sh PY_DIR WHEEL_DIR JMODS BUSCO_WHEELS OUT: puts the portable folder OUT/AssemblyStudio together, after build.sh
 #   PY_DIR: tools/ of the "python" NuGet package (3.13); WHEEL_DIR: win_amd64 wheels of PySide6-Essentials, shiboken6, psutil, numpy
-#   JMODS: jmods folder of a JDK 21 for Windows, see ports/fastqc/build.sh
+#   JMODS: jmods folder of a JDK 21 for Windows, see ports/fastqc/build.sh; BUSCO_WHEELS: see ports/busco/pylib.sh
 # The source of the committed state (git HEAD) goes into source/, as the GPL asks for.
 set -e
-H=$(cd "$(dirname "$0")" && pwd); R=$(dirname "$H"); PY=$1; WH=$2; JMODS=$3; D=$4/AssemblyStudio
-[ $# = 4 ] || { sed -n '2,4p' "$0"; exit 1; }
-rm -rf "$D"; mkdir -p "$D"/{app,runtime,source,examples/{nextdenovo,nextpolish,flye}}
+H=$(cd "$(dirname "$0")" && pwd); R=$(dirname "$H"); PY=$1; WH=$2; JMODS=$3; D=$5/AssemblyStudio
+[ $# = 5 ] || { sed -n '2,4p' "$0"; exit 1; }
+rm -rf "$D"; mkdir -p "$D"/{app,runtime,source,examples/{nextdenovo,nextpolish,flye,busco}}
 D=$(cd "$D" && pwd); T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 
 # Python and Qt
@@ -28,6 +28,9 @@ for t in nextdenovo nextpolish wtdbg2 flye; do bash "$R/ports/$t/win/install_eng
 bash "$R/ports/common/install_engines.sh" "$D/engines" "$JMODS"
 for t in fastp genomescope racon; do mkdir -p "$D/engines/$t/bin"; cp "$R/ports/$t/build/win64/bin/"*.exe "$D/engines/$t/bin/"; done
 cp "$D/engines/wtdbg2/bin/minimap2.exe" "$D/engines/racon/bin/"
+bash "$R/ports/busco/win/programs.sh" "$Q" "$T/busco"; bash "$R/ports/busco/install_engine.sh" "$D/engines/busco" "$4" "$T/busco"
+cp "$R/ports/busco/build/busybox-w32-src.zip" "$D/source/"
+for k in bacteria eukaryota; do cp "$R/ports/busco/test_data/$k/genome.fna" "$D/examples/busco/$k.fna"; done
 cp "$R/ports/nextdenovo/test_data/reads_test.fa.gz" "$D/examples/nextdenovo/"
 cp "$R/ports/nextpolish/test_data/"{lreads.fasta.gz,raw.genome.fasta,sreads.R1.fastq.gz,sreads.R2.fastq.gz} "$D/examples/nextpolish/"
 cp "$R/ports/flye/flye/tests/data/ecoli_500kb_reads_hifi.fastq.gz" "$D/examples/flye/"

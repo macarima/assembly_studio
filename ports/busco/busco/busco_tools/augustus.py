@@ -687,6 +687,7 @@ class AugustusRunner(GenePredictor):
                 new_path = os.path.join(
                     self._output_folder, "retraining_parameters", self._target_species
                 )
+                os.makedirs(os.path.dirname(new_path), exist_ok=True)
                 shutil.move(augustus_species_path, new_path)
             elif self.config.getboolean("busco_run", "restart") and os.path.exists(
                 os.path.join(

@@ -19,6 +19,12 @@ The source in `ports/` was changed from the originals to run on Windows and macO
 | `ports/genomescope/kmc` | [KMC](https://github.com/refresh-bio/KMC) 3.2.4 | GPLv3 |
 | `ports/racon` | [Racon](https://github.com/isovic/racon) 1.5.0, Robert Vaser and Ivan Sović | MIT |
 | `ports/racon/third_party` | spoa, edlib, bioparser, thread_pool | MIT |
+| `ports/busco/busco` | [BUSCO](https://gitlab.com/ezlab/busco) 6.1.0, Zdobnov lab | MIT |
+| `ports/busco/miniprot` | [miniprot](https://github.com/lh3/miniprot) 0.18, Heng Li | MIT |
+| `ports/busco/metaeuk` | [MetaEuk](https://github.com/soedinglab/metaeuk) 7 | GPLv3 |
+| `ports/busco/hmmer` | [HMMER](http://hmmer.org) 3.4 | BSD-3-Clause |
+| `ports/busco/prodigal` | [Prodigal](https://github.com/hyattpd/Prodigal) 2.6.3 | GPLv3 |
+| `ports/busco/augustus` | Changes for [Augustus](https://github.com/Gaius-Augustus/Augustus) 3.6.0, whose source is downloaded for the build. The Windows port comes from [eukgene](https://github.com/macarima/eukgene) | Artistic License 1.0; port MIT |
 | `minimap2` inside the programs | [minimap2](https://github.com/lh3/minimap2) 2.17 (modified), 2.22, 2.24, 2.28 | MIT |
 | `samtools`, `htslib` inside the programs | [samtools, htslib](https://www.htslib.org) 1.9, 1.21 | MIT/BSD |
 | `ports/nextpolish/util/bwa` | [BWA](https://github.com/lh3/bwa) 0.7.17 | GPLv3 |
@@ -26,5 +32,5 @@ The source in `ports/` was changed from the originals to run on Windows and macO
 | `macos/include` | [sse2neon](https://github.com/DLTcollab/sse2neon) | MIT |
 | `macos/zlib` | [zlib](https://zlib.net) | zlib |
 
-Only in the packages, not in the repository: Python 3.13 (PSF License), PySide6/Qt (LGPLv3), psutil and numpy (BSD), OpenJDK 21 (GPLv2 + Classpath Exception).
+Only in the packages, not in the repository: Python 3.13 (PSF License), PySide6/Qt (LGPLv3), psutil and numpy (BSD), OpenJDK 21 (GPLv2 + Classpath Exception). With BUSCO: `makeblastdb` and `tblastn` of [NCBI BLAST+](https://blast.ncbi.nlm.nih.gov) 2.17.0 (public domain), pandas, Biopython, requests and their dependencies (BSD, MIT, Apache-2.0, MPL-2.0), on Windows `sh.exe` of [busybox-w32](https://github.com/rmyorston/busybox-w32) (GPLv2, source in `source/`), on the Mac SEPP and pplacer (GPLv3), DendroPy (BSD) and GSL (GPLv3) from bioconda and conda-forge.
 Differences from the originals are described in `ports/*/win/README.md`, `ports/wtdbg2/README-windows.md` and [docs/porting-notes.md](docs/porting-notes.md).

@@ -18,6 +18,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 - `tests/folders.py`: 다른 프로그램으로 이어갈 때의 저장 폴더 검사. `language.py`처럼 엔진이 필요 없습니다
 - `tests/resources.py`: 여러 사양의 컴퓨터에 제안하는 작업 수, 스레드, 메모리와, 메모리 부족으로 중지하는 조건을 확인합니다. 엔진이 필요 없고 리눅스에서도 됩니다.
 - `tests/memory_guard.py`: 메모리가 부족하면 실행이 중지되고 엔진이 남지 않는지 (Windows). 메모리가 부족한 것처럼 꾸미기만 하고 실제로 채우지는 않습니다.
+- `tests/busco.py`: BUSCO의 시험용 게놈과 조립 결과 넘기기. 데이터셋 `bacteria_odb12.2`와 `eukaryota_odb12.2`가 든 폴더가 필요합니다
 - `tests/language.py`: 한국어/영어 전환과 빠진 번역 검사. 엔진 없이 리눅스에서도 돌아갑니다: `QT_QPA_PLATFORM=offscreen python3 tests/language.py app`
 - `macos/intel-test/`: Claude 없이 맥에서 직접 돌리는 시험 도구. 스레드 수를 고정했을 때의 기준 MD5가 `evaluate.py`에 있습니다.
 

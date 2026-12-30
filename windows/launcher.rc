@@ -2,8 +2,8 @@
 1 ICON "icon.ico"
 1 24 "launcher.manifest"
 1 VERSIONINFO
-FILEVERSION 0,3,1,0
-PRODUCTVERSION 0,3,1,0
+FILEVERSION 0,4,0,0
+PRODUCTVERSION 0,4,0,0
 BEGIN
  BLOCK "StringFileInfo"
  BEGIN
@@ -11,8 +11,8 @@ BEGIN
   BEGIN
    VALUE "FileDescription", "Assembly Studio"
    VALUE "ProductName", "Assembly Studio"
-   VALUE "FileVersion", "0.3.1"
-   VALUE "ProductVersion", "0.3.1"
+   VALUE "FileVersion", "0.4"
+   VALUE "ProductVersion", "0.4"
    VALUE "LegalCopyright", "GPLv3"
   END
  END

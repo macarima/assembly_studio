@@ -19,6 +19,12 @@
 | `ports/genomescope/kmc` | [KMC](https://github.com/refresh-bio/KMC) 3.2.4 | GPLv3 |
 | `ports/racon` | [Racon](https://github.com/isovic/racon) 1.5.0, Robert Vaser와 Ivan Sović | MIT |
 | `ports/racon/third_party` | spoa, edlib, bioparser, thread_pool | MIT |
+| `ports/busco/busco` | [BUSCO](https://gitlab.com/ezlab/busco) 6.1.0, Zdobnov 연구실 | MIT |
+| `ports/busco/miniprot` | [miniprot](https://github.com/lh3/miniprot) 0.18, Heng Li | MIT |
+| `ports/busco/metaeuk` | [MetaEuk](https://github.com/soedinglab/metaeuk) 7 | GPLv3 |
+| `ports/busco/hmmer` | [HMMER](http://hmmer.org) 3.4 | BSD-3-Clause |
+| `ports/busco/prodigal` | [Prodigal](https://github.com/hyattpd/Prodigal) 2.6.3 | GPLv3 |
+| `ports/busco/augustus` | [Augustus](https://github.com/Gaius-Augustus/Augustus) 3.6.0에서 고친 부분. 원본 소스는 빌드할 때 내려받습니다. Windows 포팅은 [eukgene](https://github.com/macarima/eukgene)에서 가져왔습니다 | Artistic License 1.0, 포팅 부분은 MIT |
 | 각 프로그램 안의 `minimap2` | [minimap2](https://github.com/lh3/minimap2) 2.17(수정판), 2.22, 2.24, 2.28 | MIT |
 | 각 프로그램 안의 `samtools`, `htslib` | [samtools, htslib](https://www.htslib.org) 1.9, 1.21 | MIT/BSD |
 | `ports/nextpolish/util/bwa` | [BWA](https://github.com/lh3/bwa) 0.7.17 | GPLv3 |
@@ -26,5 +32,5 @@
 | `macos/include` | [sse2neon](https://github.com/DLTcollab/sse2neon) | MIT |
 | `macos/zlib` | [zlib](https://zlib.net) | zlib |
 
-저장소에는 없고 배포 파일에만 들어가는 것: Python 3.13 (PSF License), PySide6/Qt (LGPLv3), psutil과 numpy (BSD), OpenJDK 21 (GPLv2 + Classpath Exception).
+저장소에는 없고 배포 파일에만 들어가는 것: Python 3.13 (PSF License), PySide6/Qt (LGPLv3), psutil과 numpy (BSD), OpenJDK 21 (GPLv2 + Classpath Exception). BUSCO와 함께: [NCBI BLAST+](https://blast.ncbi.nlm.nih.gov) 2.17.0의 `makeblastdb`와 `tblastn` (public domain), pandas, Biopython, requests와 거기에 딸린 것 (BSD, MIT, Apache-2.0, MPL-2.0), Windows에는 [busybox-w32](https://github.com/rmyorston/busybox-w32)의 `sh.exe` (GPLv2, 소스는 `source/`에 있음), Mac에는 bioconda와 conda-forge의 SEPP와 pplacer (GPLv3), DendroPy (BSD), GSL (GPLv3).
 원본과 달라진 점은 `ports/*/win/README.md`, `ports/wtdbg2/README-windows.md`, [docs/porting-notes.ko.md](docs/porting-notes.ko.md)에 있습니다.

@@ -14,7 +14,8 @@ cp -r "$A"/config/{cgp,extrinsic,model,parameters,profile} "$D/augustus/config/"
 [ -f "$Z" ] || python3 - "$A/config/species" "$Z" <<'P'
 import os, sys, zipfile
 src, out = sys.argv[1:]
-with zipfile.ZipFile(out + '.tmp', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+tmp = f'{out}.{os.getpid()}'
+with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for d, dirs, files in os.walk(src):
         dirs.sort()
         for n in sorted(files):
@@ -23,7 +24,7 @@ with zipfile.ZipFile(out + '.tmp', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) a
             info.compress_type, info.external_attr = zipfile.ZIP_DEFLATED, 0o644 << 16
             with open(p, 'rb') as f:
                 z.writestr(info, f.read())
-os.rename(out + '.tmp', out)
+os.replace(tmp, out)
 P
 cp "$Z" "$D/augustus/species.zip"
 cp "$S/LICENSE" "$D/licenses/BUSCO.txt"; cp "$S/hmmer/LICENSE" "$D/licenses/HMMER.txt"; cp "$S/miniprot/LICENSE.txt" "$D/licenses/miniprot.txt"

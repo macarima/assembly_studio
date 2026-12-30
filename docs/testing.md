@@ -18,6 +18,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 - `tests/folders.py`: output folders when one tool follows another. Needs no engines, like `language.py`
 - `tests/resources.py`: the suggested jobs, threads and memory for several computers, and when a run is stopped for lack of memory. Needs no engines and also runs on Linux.
 - `tests/memory_guard.py`: a run stops when memory runs short, and no engine is left running (Windows). The PC only pretends to be short of memory.
+- `tests/busco.py`: BUSCO's own test genomes and the hand-over of an assembly. It needs a folder with the datasets `bacteria_odb12.2` and `eukaryota_odb12.2`
 - `tests/language.py`: switching between Korean and English, and missing translations. Needs no engines and also runs on Linux: `QT_QPA_PLATFORM=offscreen python3 tests/language.py app`
 - `macos/intel-test/`: a test kit to run by hand on a Mac without Claude. The reference MD5 values for a fixed number of threads are in `evaluate.py`.
 

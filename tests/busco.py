@@ -12,6 +12,8 @@ HERE=os.path.dirname(os.path.abspath(__file__)); HANGUL=re.compile('[가-힣]');
 def check(ok,what):
     print('ok    ' if ok else 'FAILED',what); sys.stdout.flush()
     if not ok: bad.append(what)
+def error(*e): sys.__excepthook__(*e); check(False,f'error in the window: {e[1]}')
+sys.excepthook=error
 def genome(kind):
     return next(p for p in (os.path.join(W.ROOT,'examples','busco',kind+'.fna'),os.path.join(HERE,'..','ports','busco','test_data',kind,'genome.fna')) if os.path.exists(p))
 for n in ('settings','jobs'):
@@ -31,7 +33,7 @@ PLAN=[('bacteria','bacteria_odb12.2','genome','default',genome('bacteria'),'C:20
       ('automatic','auto-prok','genome','default',genome('bacteria'),'')]
 if not J.PLACEMENT and 'archaea_odb12.2' not in b.data.local: PLAN.pop()  # without SEPP it needs both
 for n in names:
-    if n.startswith('augustus=') and J.AUGUSTUS: PLAN.append(('augustus','eukaryota_odb12.2','genome','augustus',n.split('=',1)[1],''))
+    if n.startswith('augustus=') and J.AUGUSTUS: PLAN.append(('augustus','eukaryota_odb12.2','genome','augustus',os.path.abspath(n.split('=',1)[1]),''))
 wanted=[n.split('=')[0] for n in names]
 # the result of an assembly arrives in the form
 flye=next(p for p in w.pages if p.a.section=='assembly'); btn=[x for x in flye.findChildren(W.QPushButton) if x.text()=='Assess with BUSCO']

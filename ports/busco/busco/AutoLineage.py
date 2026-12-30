@@ -271,7 +271,7 @@ class AutoSelectLineage:
                         # I don't expect this error message will ever be used.
                         max_ind = max_ind[0]
 
-        return int(max_ind)
+        return int(np.atleast_1d(max_ind)[0])  # numpy 2.5 refuses int() of an array
 
     def collate_results(self, runners):
         self.s_buscos = [runner.analysis.hmmer_runner.single_copy for runner in runners]

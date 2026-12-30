@@ -47,6 +47,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 | `bacteria.fna`를 3 kb씩 잘라 전사체로 | bacteria_odb12.2 | tblastn | C:17.2%, F:4.3%, n:116 |
 
 - Windows 배포판을 Wine 9에서 실행: 한글과 빈칸이 있는 폴더에서 창을 통해 Prodigal, miniprot, MetaEuk, Augustus 실행. Augustus는 표와 유전자 서열이 리눅스와 같았습니다.
+- MacBook M1 (macOS 26.3.1): 창을 통해 Prodigal, miniprot, MetaEuk, Augustus(염색체 일곱 개에 165초)와 SEPP를 쓰는 데이터셋 자동 선택을 실행했습니다. miniprot과 Augustus의 표는 리눅스와 같았습니다. 자동 선택은 bacteria_odb12.2에 머물러서, 더 가까운 데이터셋을 내려받는 단계는 시험하지 못했습니다. 마지막으로 고친 두 곳은 최종 ZIP이 아니라 같은 내용으로 고친 앱에서 시험했습니다.
 - 작은 예제 `eukaryota.fna`에서는 학습할 유전자가 모자라 Augustus가 안내문을 내고 멈춥니다. 원본도 여기서 멈춥니다.
 - 나머지 여덟 프로그램은 바뀌지 않아 다시 시험하지 않았습니다.
 

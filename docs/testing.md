@@ -47,6 +47,7 @@ BUSCO was compared with the original BUSCO 6.1.0 and its original Perl scripts o
 | `bacteria.fna` in pieces of 3 kb, as a transcriptome | bacteria_odb12.2 | tblastn | C:17.2%, F:4.3%, n:116 |
 
 - Windows package under Wine 9: Prodigal, miniprot, MetaEuk and Augustus through the window, in a folder with Korean letters and spaces. With Augustus the table and the gene sequences were the same as on Linux.
+- MacBook M1 (macOS 26.3.1): Prodigal, miniprot, MetaEuk and Augustus (165 s for the seven chromosomes) and the automatic choice of a dataset, with SEPP, through the window. The tables of miniprot and Augustus were the same as on Linux. The automatic choice stayed at bacteria_odb12.2, so the download of a closer dataset was not tested. The last two fixes were tested in a patched copy of the app, not in the final ZIP.
 - Augustus stops on the small `eukaryota.fna` with a message, because it finds too few genes to learn from. The original stops there too.
 - The other eight programs were not changed and not tested again.
 

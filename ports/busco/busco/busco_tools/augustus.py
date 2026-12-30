@@ -791,7 +791,10 @@ class NewSpeciesRunner(BaseRunner):
     def __init__(self):
         super().__init__()
         self._output_folder = os.path.join(self.run_folder, "augustus_output")
-        self.new_species_name = "BUSCO_{}".format(os.path.basename(self.main_out))
+        # Augustus reads the name from its configuration files up to the first space
+        self.new_species_name = "BUSCO_{}".format(
+            "_".join(os.path.basename(self.main_out).split())
+        )
         self.run_number += 1
 
     def run(self):

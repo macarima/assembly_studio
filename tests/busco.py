@@ -2,6 +2,7 @@
 # DATASETS holds bacteria_odb12.2 and eukaryota_odb12.2 (BUSCO's download folder, or any folder with them); the genomes are BUSCO's own test data.
 # NAME: only these jobs; "augustus=GENOME.fa" adds a genome for Augustus, which BUSCO's small test genome is too small for
 import json,os,re,sys,time
+sys.stdout.reconfigure(encoding='utf-8')
 sys.path.insert(0,sys.argv[1]); data,out=map(os.path.abspath,sys.argv[2:4]); shots=sys.argv[4] if len(sys.argv)>4 else ''; names=sys.argv[5:]
 from PySide6.QtCore import QStandardPaths; QStandardPaths.setTestModeEnabled(True)
 from PySide6.QtWidgets import QApplication,QMessageBox

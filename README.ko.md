@@ -2,7 +2,7 @@
 
 [English](README.md) | 한국어
 
-리드 전처리부터 롱리드 게놈 조립, 다듬기(Polishing), 완성도 평가까지 필요한 프로그램을 창 하나에서 골라 쓰는 Windows·macOS 데스크톱 앱입니다. WSL, 가상 머신, 별도 설치 없이 압축만 풀면 실행됩니다.
+리드 전처리부터 롱리드 게놈 조립, 다듬기(Polishing), 후처리, 완성도 평가까지 필요한 프로그램을 창 하나에서 골라 쓰는 Windows·macOS 데스크톱 앱입니다. WSL, 가상 머신, 별도 설치 없이 압축만 풀면 실행됩니다.
 
 | 단계 | 프로그램 | 하는 일 | 원본 버전 | 라이선스 |
 |---|---|---|---|---|
@@ -15,18 +15,20 @@
 | 조립 | [Flye](https://github.com/mikolmogorov/Flye) | 긴 리드 조립 | 2.9.7 | BSD-3-Clause |
 | 다듬기 | [NextPolish](https://github.com/Nextomics/NextPolish) | 조립 결과 다듬기 (짧은/긴 리드) | 1.4.1 | GPLv3 |
 | 다듬기 | [Racon](https://github.com/isovic/racon) | 롱리드로 빠르게 다듬기 | 1.5.0 | MIT |
+| 후처리/스캐폴딩 | [purge_dups](https://github.com/dfguan/purge_dups) | 이배체 조립 결과에서 haplotig와 겹침을 리드 깊이로 찾아 빼기 | 1.2.6 | MIT |
 | 게놈 평가 | [BUSCO](https://gitlab.com/ezlab/busco) | 게놈, 단백질, 전사체의 완성도 평가 (Windows와 Apple silicon) | 6.1.0 | MIT |
 | 게놈 평가 | [miniprot](https://github.com/lh3/miniprot), [MetaEuk](https://github.com/soedinglab/metaeuk), [Prodigal](https://github.com/hyattpd/Prodigal), [Augustus](https://github.com/Gaius-Augustus/Augustus) | BUSCO에 필요한 유전자 찾기 | 0.18, 7, 2.6.3, 3.6.0 | MIT, GPLv3, GPLv3, Artistic |
 
-현재 버전은 **0.4**입니다. 바뀐 내용은 [CHANGELOG.ko.md](CHANGELOG.ko.md)에 있습니다.
+현재 버전은 **0.5**입니다. 바뀐 내용은 [CHANGELOG.ko.md](CHANGELOG.ko.md)에 있습니다.
 
 ## 주요 기능
 
 - 리드 파일을 끌어다 놓고 리드 종류와 게놈 크기만 정하면, 컴퓨터 사양에 맞는 작업 수와 스레드 수를 채워 줍니다.
 - 중지하거나 오류로 멈춘 작업은 같은 저장 폴더에서 이어서 실행합니다.
-- 한 단계가 끝나면 버튼 하나로 결과를 다음 프로그램에 넘깁니다. 예: fastp에서 FastQC로, 조립 결과를 NextPolish나 Racon으로.
+- 한 단계가 끝나면 버튼 하나로 결과를 다음 프로그램에 넘깁니다. 예: fastp에서 FastQC로, 조립 결과를 NextPolish, Racon, purge_dups로.
 - BUSCO: ODB 데이터셋을 메뉴에서 받고, 여러 작업을 차례로 실행하고, 결과를 HTML 리포트로 저장합니다. 조립 결과는 버튼 하나로 BUSCO에 넘깁니다.
 - 전처리 프로그램의 보고서는 인터넷 없이 브라우저에서 열립니다.
+- purge_dups: 리드 깊이 그래프에서 기준값을 확인하고, 정렬을 다시 하지 않고 다른 기준값을 시험할 수 있습니다.
 - 자주 쓰는 설정을 이름 붙여 저장하고, 직접 쓴 `run.cfg`(NextDenovo, NextPolish)를 불러옵니다.
 - 화면을 한국어와 영어로 바꿀 수 있습니다.
 - 프로그램마다 예제 데이터가 들어 있어 바로 시험할 수 있습니다.
@@ -37,7 +39,7 @@
 |---|---|
 | Windows 10/11, 64비트 | 0.3.1은 Windows 11(i9-14900K, 64 GB)에서 여덟 프로그램의 예제와 대장균 전체 데이터(NextDenovo) 실행. 0.4는 같은 PC에서 BUSCO를 네 가지 유전자 찾기로 실행 |
 | macOS 12 이상, Apple silicon | M1, M4에서 대장균 전체 데이터 조립 (0.2.1). 0.3.1은 M1에서 여덟 프로그램의 예제 실행. 0.4는 M1에서 BUSCO를 네 가지 유전자 찾기로 실행 |
-| macOS 12 이상, Intel | 0.3, 0.3.1, 0.4는 빌드만 하고 실행하지 않음. 이전 버전은 M1의 Rosetta에서만 확인 |
+| macOS 12 이상, Intel | 0.3부터는 빌드만 하고 실행하지 않음. 이전 버전은 M1의 Rosetta에서만 확인 |
 
 수 Mb를 넘는 큰 게놈은 아직 끝까지 시험하지 않았습니다. 측정값은 [docs/testing.ko.md](docs/testing.ko.md)에 있습니다.
 

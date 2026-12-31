@@ -4,7 +4,7 @@ English | [한국어](porting-notes.ko.md)
 
 ## Adding a program
 
-1. Create a subclass of `Assembler` in `app/studio/assemblers/` and add it to the list in `__init__.py`. `section` sets its place in the list on the left (preprocessing, assembly, polishing), and the window builds the form from `fields()`.
+1. Create a subclass of `Assembler` in `app/studio/assemblers/` and add it to the list in `__init__.py`. `section` sets its place in the list on the left (preprocessing, assembly, polishing, post-processing / scaffolding, assessment), `group` an optional smaller heading inside the section (`GROUPS`), and the window builds the form from `fields()`.
    For a program that runs several commands in turn, use `ScriptTool` in `steps.py` and `ports/common/steps.py`. Fill in `follows()` and `from_run()` to get a button below the result of the previous step.
 2. Put the source in `ports/<id>/` and write `win/build.sh` and `win/install_engine.sh`. The app looks for programs in `engines/<id>/`.
 3. Add it to `windows/build.sh`, `windows/package.sh`, `macos/build.sh` and `macos/install_engines.sh`.
@@ -37,6 +37,15 @@ To work on the window alone from the source folder, set `STUDIO_ROOT` to an unpa
 - `std::sort` does not define the order of equal values, so Racon's results differ between libc++ and libstdc++. `ports/racon/src/gnu_sort.hpp` uses the order of libstdc++.
 - Objects compiled for AVX2 are linked last. The linker keeps the first copy of a shared inline function, so if they came first the program would crash on computers without AVX2.
 - `stat()` on Windows does not find paths with Korean letters. Use `ports/common/utf8_stat.h`.
+
+## purge_dups
+
+- The five C programs of 1.2.6 are used with the minimap2 of wtdbg2. `run_purge_dups.py` runs the steps of the manual of purge_dups; the original script needs the job manager `runner`.
+- Changes: 64-bit counts in `PB.stat` (`long` has 32 bits on Windows), an array in `calcuts` that was one element too short, a check for incomplete files when the disk is full, an empty `dups.bed` in `get_seqs`, and contig names with `:` or `-` in `purge_dups`. For other names the output is the same as the original's.
+- `purge_dups` sorts records with equal keys, so it needs the stable `qsort` of `win_compat` and `mac_compat`.
+- Everything after the alignments takes little time and always runs. Its settings are `resource` fields, so the window offers to resume after a change of the cutoffs.
+- `ngscstat` (short reads) is left out: its author calls it untested.
+- The example is simulated (`test_data/simulate.py`), because it must be small and its answer known.
 
 ## BUSCO
 

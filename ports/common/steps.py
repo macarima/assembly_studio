@@ -1,4 +1,4 @@
-"""What the scripts that run fastp, FastQC, GenomeScope and Racon have in common.
+"""What the scripts that run fastp, FastQC, GenomeScope, Racon and purge_dups have in common.
 
 Each is started as `python run_X.py run.json` in the output folder and prints lines the window reads:
 "progress STAGE DONE/TOTAL", "error log: PATH", "ERROR: ..." and "result: PATH".

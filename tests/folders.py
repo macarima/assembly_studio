@@ -39,10 +39,10 @@ def follow(p,name):
     next(b for b in p.result_box.findChildren(QPushButton) if b.text()==f'Continue in {name}').click(); return w.stack.currentWidget()
 top=tempfile.mkdtemp(); reads=write(J(top,'reads','r_1.fastq'),FQ); draft=write(J(top,'draft.fa'))
 RESULT={'nextdenovo':J('01_rundir','03.ctg_graph','nd.asm.fasta'),'flye':'assembly.fasta','wtdbg2':J('wtdbg2_out','asm.cns.fa'),
-        'racon':J('racon_out','racon.fasta'),'nextpolish':J('01_rundir','genome.nextpolish.fasta')}
+        'racon':J('racon_out','racon.fasta'),'purge_dups':J('purge_dups_out','purged.fasta'),'nextpolish':J('01_rundir','genome.nextpolish.fasta')}
 names={p.a.id:p.a.name for p in w.pages}
 for a in RESULT:
-    for b in ('nextpolish','racon'):
+    for b in ('nextpolish','racon','purge_dups'):
         if a==b: continue
         out=J(top,f'{a}-{b}'); p=finish(a,out,write(J(out,RESULT[a])))
         q=follow(p,names[b]); check(q.a.id==b and q.out_edit.text()==J(out,b),f'{a} -> {b}: folder of its own is filled in')
@@ -53,7 +53,7 @@ for a in RESULT:
         check(json.load(open(J(out,'studio.json')))['assembler']==a and q.out_edit.text()==out,f'{a} -> {b}, same folder: Cancel changes nothing')
         check(start(q,'Start in the new folder')==(b,J(out,b+'-2'),False) and q.out_edit.text()==J(out,b+'-2'),f'{a} -> {b}, same folder: new folder')
 # a result polished again in its own folder, with and without studio.json
-for id in ('nextpolish','racon'):
+for id in ('nextpolish','racon','purge_dups'):
     out=J(top,'again-'+id); res=write(J(out,RESULT[id])); q=finish(id,out,res); q.set_values({'genome':res}); r=start(q,'Cancel')
     check(r is None and not any('Start over' in x for x in asked[0][1]),f'{id} on its own result: no "Start over" {asked}')
     os.unlink(J(out,'studio.json')); check(start(q,'Start in the new folder')==(id,J(out,id),False),f'{id} on its own result without studio.json: new folder')

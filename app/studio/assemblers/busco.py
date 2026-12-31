@@ -28,7 +28,7 @@ class Busco(Assembler):
         return T('BUSCO로 완성도 평가', 'Assess with BUSCO')
 
     def follows(self, other):
-        return other.section in ('assembly', 'polish')
+        return other.section in ('assembly', 'polish', 'postprocess')
 
     def from_run(self, other, files, values, result):
         return [result], {'name': other.id}

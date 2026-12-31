@@ -1,5 +1,5 @@
-Assembly Studio 0.4 (macOS 12 이상, 인텔 맥)
-리드 전처리, 게놈 조립, 다듬기(Polishing) 프로그램을 창 하나에서 골라 실행합니다. 설치나 가상 머신은 필요 없습니다.
+Assembly Studio 0.5 (macOS 12 이상, 인텔 맥)
+리드 전처리, 게놈 조립, 다듬기(Polishing), 후처리 프로그램을 창 하나에서 골라 실행합니다. 설치나 가상 머신은 필요 없습니다.
 
 [실행]
 1. AssemblyStudio.app 을 "응용 프로그램" 폴더로 옮기고 더블클릭합니다.
@@ -12,10 +12,11 @@ Assembly Studio 0.4 (macOS 12 이상, 인텔 맥)
 3. 문서, 다운로드, 외장 디스크 폴더의 파일을 쓰면 접근을 허용할지 묻는 창이 뜹니다. 허용을 누르세요.
 
 [프로그램]
-왼쪽 목록이 작업 순서대로 세 부분으로 나뉘어 있습니다.
+왼쪽 목록이 작업 순서대로 네 부분으로 나뉘어 있습니다.
 - 전처리: fastp (숏리드 정리), FastQC (리드 품질 검사), GenomeScope (k-mer로 게놈 크기와 이형접합도 추정)
 - 조립: NextDenovo, wtdbg2, Flye (롱리드)
 - 다듬기: NextPolish (숏리드, 롱리드), Racon (롱리드)
+- 후처리/스캐폴딩: purge_dups (이배체 조립 결과에 두 번 들어간 서열 빼기, 롱리드 사용)
 한 단계가 끝나면 결과 아래의 버튼으로 다음 프로그램에 결과를 넘길 수 있습니다.
 
 [언어]
@@ -32,6 +33,7 @@ Assembly Studio 0.4 (macOS 12 이상, 인텔 맥)
 - wtdbg2: 컨티그 1개, 약 301 kb
 - Flye: 컨티그 4개, 약 417 kb
 - Racon: 컨티그 2개, 약 111.3 kb
+- purge_dups: 컨티그 3개 중 2개가 남고 250,010 bp (모의 데이터)
 wtdbg2와 Flye는 스레드를 여러 개 쓰면 실행할 때마다 결과가 조금씩 다릅니다. 리눅스에서도 같습니다.
 
 [메모리]
@@ -51,6 +53,18 @@ wtdbg2와 Flye는 스레드를 여러 개 쓰면 실행할 때마다 결과가 �
 - Racon은 리드 전체를 메모리에 올립니다. 압축을 푼 리드 크기의 2~3배 정도 메모리가 필요합니다.
 - 큰 게놈은 아직 시험하지 않았습니다.
 
+[purge_dups]
+- 두 벌의 서열 차이가 큰 이배체 게놈의 조립 결과에 씁니다. 두 번 조립된 부분(haplotig)과 컨티그 끝의 겹침을 빼서, 조립 결과가
+  실제 게놈보다 길어지지 않게 합니다. 세균 같은 반수체나 순계에는 쓰지 마세요.
+- 다듬기가 끝난 뒤 조립에 쓴 롱리드로 실행합니다. 결과 아래의 [purge_dups에서 이어서 중복 제거]를 누르면 칸이 채워집니다.
+  숏리드는 쓸 수 없습니다.
+- [보고서 열기]의 그래프를 꼭 확인하세요. "중간" 점선이 반수체 봉우리(왼쪽)와 이배체 봉우리(오른쪽) 사이의 골에 있어야 합니다.
+  봉우리가 하나뿐이면 자동으로 정한 기준값이 틀려서 너무 많이 빼거나 덜 뺄 수 있습니다.
+- 기준값을 고치려면 고급 설정에 낮음, 중간, 높음을 넣고 같은 저장 폴더로 시작해 [이어서 실행]을 누르세요. 정렬은 다시 하지 않습니다.
+- 깊이가 대부분 "높음"을 넘는 컨티그도 빠집니다. 엽록체나 미토콘드리아일 수 있습니다. 빠진 서열은 haplotigs.fasta에 있고,
+  [깊이가 아주 높은 컨티그도 남기기]를 켜면 남습니다.
+- [컨티그 끝의 중복만 빼기]를 켜면 원본 프로그램처럼 컨티그 이름 뒤에 "_1"이 붙습니다.
+
 [자주 쓰는 설정과 설정 파일]
 - [자주 쓰는 설정]의 [저장…]을 누르면 지금 설정에 이름을 붙여 저장하고, 목록에서 고르면 바로 적용합니다.
   리드 파일과 저장 폴더는 저장하지 않습니다. 작업 수, 스레드 수처럼 자동으로 채워진 값은 직접 고친 것만 저장합니다.
@@ -69,6 +83,7 @@ wtdbg2와 Flye는 스레드를 여러 개 쓰면 실행할 때마다 결과가 �
 - wtdbg2: wtdbg2_out/asm.cns.fa
 - Flye: assembly.fasta
 - Racon: racon_out/racon.fasta
+- purge_dups: purge_dups_out/purged.fasta, 빼낸 서열 haplotigs.fasta, 보고서 coverage.html
 
 [실행이 안 될 때]
 터미널에서 다음을 실행하면 오류 내용이 보입니다.
@@ -84,6 +99,7 @@ wtdbg2와 Flye는 스레드를 여러 개 쓰면 실행할 때마다 결과가 �
 - GenomeScope 2.0: Apache 2.0. https://github.com/tbenavi1/genomescope2.0 (R 코드를 Python으로 옮긴 것)
 - KMC: GPLv3. https://github.com/refresh-bio/KMC
 - Racon: MIT. https://github.com/isovic/racon
+- purge_dups: MIT. https://github.com/dfguan/purge_dups
 - 함께 쓰는 minimap2, samtools, zlib 등의 라이선스는 앱 안의 Contents/Resources/engines 와 licenses 에 있습니다.
 - Python: PSF License, PySide6/Qt: LGPLv3, psutil, numpy: BSD.
 - Assembly Studio: GPLv3.

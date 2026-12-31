@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
     QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QScrollArea,
     QSplitter, QStackedWidget, QTabWidget, QToolButton, QVBoxLayout, QWidget)
 
-from .assemblers import ASSEMBLERS, SECTIONS, InputError
+from .assemblers import ASSEMBLERS, GROUPS, SECTIONS, InputError
 from .assemblers.base import READ_EXT, ROOT
 from .lang import LANGUAGES, T, follow, language, say, set_language
 from .runner import Runner, commit_left, keep_awake
@@ -518,7 +518,7 @@ class AssemblerPage(QWidget):
         buttons = [self.open_btn]
         if self.a.report:
             self.report_btn = button('보고서 열기', 'Open report',
-                                     lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(self.result_path)))
+                                     lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(self.a.report_page(self.result_path))))
             buttons.insert(0, self.report_btn)
         for b in ASSEMBLERS:
             if b.available and b.follows(self.a):
@@ -970,7 +970,7 @@ class Window(QMainWindow):
         self.setWindowTitle(APP)
         self.resize(1240, 800)
         self.list = QListWidget()
-        self.list.setFixedWidth(190)
+        self.list.setFixedWidth(215)
         self.pages = []  # with the form of an AssemblerPage
         self.busco = None
         self.stack = QStackedWidget()
@@ -978,7 +978,11 @@ class Window(QMainWindow):
             tools = [a for a in ASSEMBLERS if a.section == section]
             if tools:
                 self.add_heading(name)
+            last = ''
             for a in tools:
+                if a.group and a.group != last:
+                    self.add_heading(GROUPS[a.group], small=True)
+                last = a.group
                 self.add_tool(a)
         self.list.setSpacing(2)
         self.list.currentItemChanged.connect(lambda item: item and self.stack.setCurrentIndex(item.data(Qt.UserRole)))
@@ -1020,14 +1024,14 @@ class Window(QMainWindow):
         lay.addWidget(self.stack, 1)
         self.setCentralWidget(c)
 
-    def add_heading(self, name):
-        """name of a section in the list: cannot be selected"""
+    def add_heading(self, name, small=False):
+        """name of a section, or of a group inside it (small), in the list: cannot be selected"""
         item = QListWidgetItem()
         item.setFlags(Qt.NoItemFlags)
-        f = item.font(); f.setBold(True); item.setFont(f)
-        item.setForeground(self.palette().color(QPalette.WindowText))
-        follow((self, name[1]), lambda: item.setText(T(*name)))
-        if self.list.count():
+        f = item.font(); f.setBold(not small); item.setFont(f)
+        item.setForeground(self.palette().color(QPalette.PlaceholderText if small else QPalette.WindowText))
+        follow((self, name[1]), lambda: item.setText(('  ' if small else '') + T(*name)))
+        if self.list.count() and not small:
             item.setSizeHint(QSize(0, 40))
             item.setTextAlignment(Qt.AlignLeft | Qt.AlignBottom)
         self.list.addItem(item)

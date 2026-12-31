@@ -1,4 +1,4 @@
-"""What the tools run by a script of ours with a JSON setting file have in common (fastp, FastQC, GenomeScope, Racon)."""
+"""What the tools run by a script of ours with a JSON setting file have in common (fastp, FastQC, GenomeScope, Racon, purge_dups)."""
 import json
 import os
 import re

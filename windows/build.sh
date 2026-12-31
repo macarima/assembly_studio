@@ -7,4 +7,4 @@ H=$(cd "$(dirname "$0")" && pwd); P=x86_64-w64-mingw32
 mkdir -p "$H/build"; cd "$H"
 $P-windres launcher.rc -O coff -o build/launcher.o
 $P-gcc -O2 -municode -mwindows -static -s launcher.c build/launcher.o -o build/AssemblyStudio.exe
-for t in ${*:-nextdenovo nextpolish wtdbg2 flye fastp genomescope racon busco}; do echo "== $t"; bash "$H/../ports/$t/win/build.sh"; done
+for t in ${*:-nextdenovo nextpolish wtdbg2 flye fastp genomescope racon purge_dups busco}; do echo "== $t"; bash "$H/../ports/$t/win/build.sh"; done

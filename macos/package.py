@@ -2,7 +2,7 @@
 """package.py BUILD PYTHON WHEELS JMODS RCODESIGN OUT x64 | arm64 BUSCO_WHEELS BUSCO_PROGRAMS: puts AssemblyStudio.app together on Linux.
 
 BUILD: macos-arm64 or macos-x64 output of build.sh; PYTHON: unpacked conda-forge python 3.13 for osx-arm64 or osx-64 with its libraries;
-WHEELS: folder with the unpacked wheels of PySide6-Essentials, shiboken6, psutil and numpy;
+WHEELS: folder with the unpacked wheels of PySide6-Essentials, shiboken6, psutil, numpy, igraph and texttable;
 JMODS: jmods folder of a JDK 21 for the Mac, see ports/fastqc/build.sh; RCODESIGN: from "cargo install apple-codesign"
 BUSCO_WHEELS: see ports/busco/pylib.sh; BUSCO_PROGRAMS: made by ports/busco/mac/programs.py. The version for Intel has no BUSCO.
 """
@@ -86,6 +86,7 @@ copy(os.path.join(Q, 'Qt', 'translations', 'qtbase_ko.qm'), os.path.join(q, 'Qt'
 
 # engines, examples, window
 subprocess.check_call([os.path.join(HERE, 'install_engines.sh'), build, res, jmods])
+subprocess.check_call(['bash', os.path.join(SRC, 'ports', 'ntjoin', 'pylib.sh'), wheels, os.path.join(res, 'engines', 'ntjoin', 'pylib')])
 if ARCH == 'arm64':
     subprocess.check_call([os.path.join(SRC, 'ports', 'busco', 'install_engine.sh'), os.path.join(res, 'engines', 'busco'), *sys.argv[8:10]])
     for n in ('bacteria', 'eukaryota'):

@@ -47,6 +47,17 @@ To work on the window alone from the source folder, set `STUDIO_ROOT` to an unpa
 - `ngscstat` (short reads) is left out: its author calls it untested.
 - The example is simulated (`test_data/simulate.py`), because it must be small and its answer known.
 
+## RagTag and ntJoin
+
+- `ports/common/scaffold.py` holds what both share. To suggest a closeness it aligns 200 pieces of 20 kb of the assembly to the reference with `minimap2 -cx asm20` and takes the median of `de`.
+- RagTag needs pysam only to read FASTA files and to call samtools. `ports/ragtag/ragtag/pysam.py` does both, with the samtools 1.9 of NextPolish. `patch` and `merge` were left out; without them networkx is not needed.
+- RagTag's presets asm5 and asm10 give the same placement, because it aligns without base-level alignment (`-c`). The difference between them is in the scores of the alignment.
+- ntJoin: `src/indexlr.cpp` replaces `indexlr` of btllib with the same hash functions and the same output, `_portable.py` replaces bedtools and the FASTA reader of btllib, and `run_ntjoin.py` replaces the makefile. python-igraph and texttable come as wheels (`pylib.sh`). The Mann-Kendall test (`mkt`) was left out.
+- ntJoin numbers its scaffolds in the order of Python's sets. `PYTHONHASHSEED=0` makes that the same in every run.
+- Changed in ntJoin: `get_adjusted_sequence` stores the gap that it writes, so that AGP and path file match the FASTA file after an overlap was trimmed.
+- Contigs are not cut by default (`--no_cut`), other than in the original.
+- The example is made from real yeast genomes, see `ports/ragtag/test_data/make_example.py`.
+
 ## BUSCO
 
 - BUSCO has its own page (`app/studio/busco/`), because it works through a list of jobs. `ports/busco/busco` is the original Python code; `_portable.py` holds what differs on Windows and the Mac: threads instead of a process pool, hard links, LF line ends, names of temporary files. With `BUSCO_THREADS=1` Linux takes the same way, so most of it can be tested there.

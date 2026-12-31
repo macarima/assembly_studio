@@ -47,6 +47,17 @@
 - `ngscstat`(숏리드용)은 원저자가 시험하지 않았다고 해서 뺐습니다.
 - 예제는 모의 데이터입니다(`test_data/simulate.py`). 크기가 작고 정답을 알아야 하기 때문입니다.
 
+## RagTag와 ntJoin
+
+- 둘이 함께 쓰는 코드는 `ports/common/scaffold.py`에 있습니다. 가까운 정도를 제안하려고 조립 결과의 20 kb 조각 200개를 `minimap2 -cx asm20`으로 레퍼런스에 정렬하고 `de`의 중앙값을 씁니다.
+- RagTag는 FASTA를 읽고 samtools를 부르는 데만 pysam을 씁니다. `ports/ragtag/ragtag/pysam.py`가 NextPolish의 samtools 1.9로 그 일을 합니다. `patch`와 `merge`는 뺐고, 그래서 networkx도 필요 없습니다.
+- RagTag의 asm5와 asm10은 배치 결과가 같습니다. 염기 단위 정렬(`-c`) 없이 정렬하는데, 두 설정의 차이는 정렬 점수에 있기 때문입니다.
+- ntJoin: `src/indexlr.cpp`가 btllib의 `indexlr`을 대신하며 해시 함수와 출력이 같습니다. `_portable.py`는 bedtools와 btllib의 FASTA 읽기를, `run_ntjoin.py`는 makefile을 대신합니다. python-igraph와 texttable은 wheel로 넣습니다(`pylib.sh`). Mann-Kendall 검정(`mkt`)은 뺐습니다.
+- ntJoin은 Python 집합의 순서대로 스캐폴드 번호를 붙입니다. `PYTHONHASHSEED=0`으로 실행할 때마다 같게 했습니다.
+- ntJoin에서 고친 곳: `get_adjusted_sequence`가 실제로 쓴 빈칸 길이를 저장해서, 겹침을 잘라 낸 뒤에도 AGP와 path 파일이 FASTA와 맞습니다.
+- 원본과 달리 기본으로는 컨티그를 자르지 않습니다(`--no_cut`).
+- 예제는 실제 효모 게놈으로 만들었습니다. `ports/ragtag/test_data/make_example.py`를 보세요.
+
 ## BUSCO
 
 - BUSCO는 여러 작업을 차례로 돌리므로 화면을 따로 만들었습니다 (`app/studio/busco/`). `ports/busco/busco`는 원본 Python 코드이고, Windows와 Mac에서 달라지는 부분은 `_portable.py`에 모았습니다: 프로세스 대신 스레드, 하드 링크, LF 줄 끝, 임시 파일 이름. 리눅스에서 `BUSCO_THREADS=1`로 실행하면 같은 길을 타므로 대부분을 리눅스에서 시험할 수 있습니다.

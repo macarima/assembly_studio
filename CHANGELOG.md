@@ -9,6 +9,10 @@ The three packages (Windows, macOS Apple silicon, macOS Intel) share the same ve
 - [Continue in purge_dups] below the result of an assembly or polishing run fills in the form. The purged assembly goes on to BUSCO, or back to NextPolish and Racon.
 - The report of purge_dups shows the read depth with the cutoffs. Cutoffs can be changed and tried again without repeating the alignments.
 - Fixed in purge_dups: names of contigs with ":" or "-" gave wrong results, and it crashed when there was nothing to remove.
+- New in the same section: RagTag 2.1.1 and ntJoin 1.1.7, on all three systems. They order and orient contigs along a related genome of chromosome level and join them into scaffolds. RagTag takes one reference, ntJoin several.
+- The app measures how much the assembly differs from the reference and chooses the settings for it. If only a small part can be placed, it says so.
+- [Continue in RagTag] and [Continue in ntJoin] below a result fill in the assembly; the scaffolds go on to BUSCO.
+- Not included: RagTag's patch and merge. ntJoin cuts contigs only if this is turned on. Its AGP file now has the gap lengths of the FASTA file where overlaps were trimmed.
 - Manuals: how to get the HTML report of BUSCO in Korean or English.
 - The other nine programs are the same as in 0.4.
 

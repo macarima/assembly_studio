@@ -20,6 +20,9 @@
 | `ports/racon` | [Racon](https://github.com/isovic/racon) 1.5.0, Robert Vaser와 Ivan Sović | MIT |
 | `ports/racon/third_party` | spoa, edlib, bioparser, thread_pool | MIT |
 | `ports/purge_dups` | [purge_dups](https://github.com/dfguan/purge_dups) 1.2.6, Dengfeng Guan | MIT |
+| `ports/ragtag` | [RagTag](https://github.com/malonge/RagTag) 2.1.1, Michael Alonge | MIT |
+| `ports/ntjoin` | [ntJoin](https://github.com/BirolLab/ntJoin) 1.1.7, BC Cancer Genome Sciences Centre | GPLv3 |
+| `ports/ntjoin/src/btllib` | [btllib](https://github.com/bcgsc/btllib) 1.8.0의 일부 | GPLv3 |
 | `ports/busco/busco` | [BUSCO](https://gitlab.com/ezlab/busco) 6.1.0, Zdobnov 연구실 | MIT |
 | `ports/busco/miniprot` | [miniprot](https://github.com/lh3/miniprot) 0.18, Heng Li | MIT |
 | `ports/busco/metaeuk` | [MetaEuk](https://github.com/soedinglab/metaeuk) 7 | GPLv3 |
@@ -33,5 +36,5 @@
 | `macos/include` | [sse2neon](https://github.com/DLTcollab/sse2neon) | MIT |
 | `macos/zlib` | [zlib](https://zlib.net) | zlib |
 
-저장소에는 없고 배포 파일에만 들어가는 것: Python 3.13 (PSF License), PySide6/Qt (LGPLv3), psutil과 numpy (BSD), OpenJDK 21 (GPLv2 + Classpath Exception). BUSCO와 함께: [NCBI BLAST+](https://blast.ncbi.nlm.nih.gov) 2.17.0의 `makeblastdb`와 `tblastn` (public domain), pandas, Biopython, requests와 거기에 딸린 것 (BSD, MIT, Apache-2.0, MPL-2.0), Windows에는 [busybox-w32](https://github.com/rmyorston/busybox-w32)의 `sh.exe` (GPLv2, 소스는 `source/`에 있음), Mac에는 bioconda와 conda-forge의 SEPP와 pplacer (GPLv3), DendroPy (BSD), GSL (GPLv3).
+저장소에는 없고 배포 파일에만 들어가는 것: Python 3.13 (PSF License), PySide6/Qt (LGPLv3), psutil과 numpy (BSD), ntJoin용 [python-igraph](https://github.com/igraph/python-igraph) 1.0.0 (GPLv2 이상)과 texttable (MIT), OpenJDK 21 (GPLv2 + Classpath Exception). BUSCO와 함께: [NCBI BLAST+](https://blast.ncbi.nlm.nih.gov) 2.17.0의 `makeblastdb`와 `tblastn` (public domain), pandas, Biopython, requests와 거기에 딸린 것 (BSD, MIT, Apache-2.0, MPL-2.0), Windows에는 [busybox-w32](https://github.com/rmyorston/busybox-w32)의 `sh.exe` (GPLv2, 소스는 `source/`에 있음), Mac에는 bioconda와 conda-forge의 SEPP와 pplacer (GPLv3), DendroPy (BSD), GSL (GPLv3).
 원본과 달라진 점은 `ports/*/win/README.md`, `ports/wtdbg2/README-windows.md`, [docs/porting-notes.ko.md](docs/porting-notes.ko.md)에 있습니다.

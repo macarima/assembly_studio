@@ -16,7 +16,8 @@ The list on the left has four sections, in the order of the work.
 - Preprocessing: fastp (cleans short reads), FastQC (checks read quality), GenomeScope (genome size and heterozygosity from k-mers)
 - Assembly: NextDenovo, wtdbg2, Flye (long reads)
 - Polishing: NextPolish (short and long reads), Racon (long reads)
-- Post-processing / Scaffolding: purge_dups (removes duplicated sequence from a diploid assembly, with long reads)
+- Post-processing / Scaffolding: purge_dups (removes duplicated sequence from a diploid assembly, with long reads),
+  RagTag and ntJoin (order contigs into scaffolds along a related genome)
 When a step is done, buttons below the result hand it to the next program.
 
 [Language]
@@ -34,6 +35,8 @@ Click [Try the example], choose an output folder and click the start button. The
 - Flye: 4 contigs, about 417 kb
 - Racon: 2 contigs, about 111.3 kb
 - purge_dups: 2 contigs left of 3, 250,010 bp (simulated data)
+- RagTag: 22 of 24 contigs on 3 scaffolds, 862,668 bp (yeast SK1 along S288C)
+- ntJoin: 24 of 24 contigs on 3 scaffolds, 892,175 bp
 With several threads, wtdbg2 and Flye give a slightly different result in each run. It is the same on Linux.
 
 [Memory]
@@ -67,6 +70,24 @@ With several threads, wtdbg2 and Flye give a slightly different result in each r
   turn on [Keep contigs of very high depth].
 - With [Only cut at the ends of contigs], "_1" is added to the names of the contigs, as the original does.
 
+[RagTag, ntJoin]
+- Both put the contigs in order along the chromosomes of a related genome and join them into scaffolds. Add that genome, best a
+  chromosome-level assembly, to the list at the top and your own assembly under [Assembly to scaffold]. Run them last, after polishing and purging:
+  [Continue in RagTag] or [Continue in ntJoin] below a result fills in the assembly.
+- The order and orientation are inferred from the reference, not measured in your own genome. Where the two species really differ, for
+  example by an inversion or a translocation, the result can be wrong. Check it with Hi-C data or a genetic map before you draw
+  conclusions about the structure of chromosomes, and say in a publication which reference was used.
+- How close the reference has to be is your choice. The app measures how much the sequences differ and picks a level: up to about 0.5%
+  very close, up to about 3% close, above that more distant. You can also set the level yourself.
+- If less than half of the assembly is placed, the result shows a caution: choose a closer reference or a more distant level.
+- RagTag aligns the contigs with minimap2 and takes one reference. It places more when the reference is distant. Scaffolds are called
+  NAME_RagTag after the chromosome of the reference. Gaps are 100 N each; their length can also be estimated from the reference.
+- ntJoin compares short markers (minimizers) and can use several references together. Its scaffolds are called ntJoin0, ntJoin1 and
+  so on. For a genome of 1 Gb expect about 4 GB of memory at "very close" and 10 GB at "more distant" (estimated from 200 Mb).
+- Contigs are not broken. Both programs can do that where the reference differs, but it also breaks true differences between the
+  species, so it is off. RagTag can check each break with the reads of the assembly (advanced settings).
+- scaffolds.agp lists which contig went where. Contigs that were not placed stay in scaffolds.fasta under their own names.
+
 [Saved settings and setting files]
 - [Save…] under [Saved settings] saves the current settings under a name; choose the name in the list to apply them.
   Read files and output folder are not saved. Of the numbers filled in automatically, such as jobs and threads,
@@ -88,6 +109,8 @@ With several threads, wtdbg2 and Flye give a slightly different result in each r
 - Flye: assembly.fasta
 - Racon: racon_out/racon.fasta
 - purge_dups: purge_dups_out/purged.fasta, removed sequence haplotigs.fasta, report coverage.html
+- RagTag: ragtag_out/scaffolds.fasta, scaffolds.agp, confidence.txt
+- ntJoin: ntjoin_out/scaffolds.fasta, scaffolds.agp
 
 [If it does not start]
 Run this in Terminal to see the error message:
@@ -104,6 +127,8 @@ The programs were changed to run on the Mac. Their complete changed source is in
 - KMC: GPLv3. https://github.com/refresh-bio/KMC
 - Racon: MIT. https://github.com/isovic/racon
 - purge_dups: MIT. https://github.com/dfguan/purge_dups
+- RagTag: MIT. https://github.com/malonge/RagTag
+- ntJoin: GPLv3. https://github.com/BirolLab/ntJoin (with parts of btllib, GPLv3, and python-igraph, GPLv2 or later; texttable: MIT)
 - The licenses of minimap2, samtools, zlib and others are in Contents/Resources/engines and licenses inside the app.
 - Python: PSF License, PySide6/Qt: LGPLv3, psutil, numpy: BSD.
 - Assembly Studio: GPLv3.

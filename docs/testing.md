@@ -15,6 +15,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 - `tests/handoff.py`: assembles the NextDenovo example, then polishes it in NextPolish, in the folder that the window suggests
 - `tests/preprocess.py`: runs the fastp example and uses the buttons to continue in FastQC, GenomeScope and NextPolish
 - `tests/purge.py`: polishes the Racon example, continues in purge_dups with the button, and runs it again with other cutoffs
+- `tests/scaffold.py`: polishes the Racon example, continues in RagTag with the button, runs the example of RagTag, resumes it with estimated gaps, and continues in ntJoin
 - `tests/cfgrun.py`: loading setting files, and saved settings
 - `tests/folders.py`: output folders when one tool follows another. Needs no engines, like `language.py`
 - `tests/resources.py`: the suggested jobs, threads and memory for several computers, and when a run is stopped for lack of memory. Needs no engines and also runs on Linux.
@@ -36,6 +37,8 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 | Flye | 4 | about 417 kb |
 | Racon | 2 | 111,285 bp (MD5 `20f15920`, with any number of threads) |
 | purge_dups | 2 | 250,010 bp (MD5 `0049c617`, with any number of threads) |
+| RagTag | 3 scaffolds, 2 contigs | 862,668 bp (MD5 `b82903b1`) |
+| ntJoin | 3 scaffolds | 892,175 bp (MD5 `b8cf0ea2`) |
 
 ## What was checked in 0.5 (in development)
 
@@ -46,6 +49,26 @@ purge_dups was compared with the original 1.2.6 (commit f14dae1) on Linux, with 
 - Windows package under Wine 9, in a folder with Korean letters and spaces: the example through the window, and `tests/purge.py`.
 - macOS, both processors: the programs compile, but have not been run.
 - Not checked: a real Windows PC, a real Mac, real reads of a diploid, larger genomes.
+
+RagTag 2.1.1 and ntJoin 1.1.7 were compared with the originals from bioconda on Linux. The assemblies were real yeast genomes cut into contigs, *S. cerevisiae* SK1 and *S. paradoxus*; the reference was *S. cerevisiae* S288C.
+
+- RagTag `correct` and `scaffold`, with asm5, asm10 and asm20: the AGP, FASTA, confidence and statistics files were identical. The breaks were also identical when Nanopore-like reads check them.
+- ntJoin with and without cutting, with one and two references and several values of k and w: scaffolds, path file and AGP were identical. After that one bug was fixed: with trimmed overlaps the gap in the AGP file did not match the FASTA file. The scaffolds are still the same.
+- The Windows programs under Wine 9 gave the same scaffolds as Linux for the examples, for *S. cerevisiae* SK1 with two references, and for `correct` with reads. The Linux build with the compiler of the macOS version gave the same results for the examples.
+- How much was placed, and how many of the joins are right (contigs next to each other and in the right direction):
+
+| Assembly | Difference from S288C | Program | Placed | Right / wrong joins |
+|---|---|---|---|---|
+| SK1 | 0.7% | RagTag | 99.0% | 199 / 3 |
+| SK1 | 0.7% | ntJoin, "close" | 98.5% | |
+| *S. paradoxus* | 11% | RagTag | 99.0 to 99.2% | 196 / 6 to 7 |
+| *S. paradoxus* | 11% | ntJoin, "more distant" | 96.7% | 177 / 2 |
+| *S. paradoxus* | 11% | ntJoin, "very close" | 75.7% | |
+
+- Memory with a simulated genome of 200 Mb: ntJoin 0.9 GB ("very close") and 2.1 GB ("more distant"), the alignment with minimap2 1.8 GB.
+- Windows package under Wine 9, in a folder with Korean letters and spaces: both examples through the window, `tests/scaffold.py` and `tests/language.py`.
+- macOS, both processors: `indexlr` of ntJoin compiles, but nothing has been run.
+- Not checked: a real Windows PC, a real Mac, genomes larger than 200 Mb.
 
 ## What was checked in 0.4 (2026-12-30)
 
@@ -120,4 +143,5 @@ For ONT and HiFi the final files are identical. For RS II with several threads t
 
 - Complete assembly of genomes larger than a few Mb
 - purge_dups on a real Windows PC, on a Mac, and with real reads of a diploid
+- RagTag and ntJoin on a real Windows PC and on a Mac
 - A real Intel Mac, macOS 12

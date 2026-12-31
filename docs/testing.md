@@ -14,6 +14,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 - `tests/guiex.py`: the example of one program
 - `tests/handoff.py`: assembles the NextDenovo example, then polishes it in NextPolish, in the folder that the window suggests
 - `tests/preprocess.py`: runs the fastp example and uses the buttons to continue in FastQC, GenomeScope and NextPolish
+- `tests/purge.py`: polishes the Racon example, continues in purge_dups with the button, and runs it again with other cutoffs
 - `tests/cfgrun.py`: loading setting files, and saved settings
 - `tests/folders.py`: output folders when one tool follows another. Needs no engines, like `language.py`
 - `tests/resources.py`: the suggested jobs, threads and memory for several computers, and when a run is stopped for lack of memory. Needs no engines and also runs on Linux.
@@ -34,6 +35,17 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 | wtdbg2 | 1 | about 301 kb |
 | Flye | 4 | about 417 kb |
 | Racon | 2 | 111,285 bp (MD5 `20f15920`, with any number of threads) |
+| purge_dups | 2 | 250,010 bp (MD5 `0049c617`, with any number of threads) |
+
+## What was checked in 0.5 (in development)
+
+purge_dups was compared with the original 1.2.6 (commit f14dae1) on Linux, with two simulated diploid assemblies: the example (320 kb, HiFi-like reads) and a yeast genome of 3.84 Mb with 24 planted duplicates (Nanopore-like reads).
+
+- All files were identical to the original's: depth, cutoffs, list of duplicates and both FASTA files, with and without `-e`. Same for the Windows programs under Wine 9 and for a Linux build with the compiler of the macOS version. The programs found all planted duplicates.
+- Names of contigs with ":" and "-", and an assembly without duplicates: the original gives wrong coordinates or crashes, this version does not.
+- Windows package under Wine 9, in a folder with Korean letters and spaces: the example through the window, and `tests/purge.py`.
+- macOS, both processors: the programs compile, but have not been run.
+- Not checked: a real Windows PC, a real Mac, real reads of a diploid, larger genomes.
 
 ## What was checked in 0.4 (2026-12-30)
 
@@ -107,4 +119,5 @@ For ONT and HiFi the final files are identical. For RS II with several threads t
 ## Not tested yet
 
 - Complete assembly of genomes larger than a few Mb
+- purge_dups on a real Windows PC, on a Mac, and with real reads of a diploid
 - A real Intel Mac, macOS 12

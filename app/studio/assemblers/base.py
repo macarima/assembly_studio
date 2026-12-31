@@ -43,10 +43,11 @@ class Assembler:
     id = ''
     name = ''
     available = False
-    section = 'assembly'  # preprocess | assembly | polish | assess: the group in the list on the left
+    section = 'assembly'  # preprocess | assembly | polish | postprocess | assess: its place in the list on the left
+    group = ''  # a key of GROUPS: smaller heading inside the section; keep tools of a group together
     reads_optional = False
     read_ext = READ_EXT  # endings of the files that the list of reads takes
-    report = False  # the result is a page to open in the browser
+    report = False  # there is a page to open in the browser, see report_page()
     work = ()  # what a run writes into the output folder and moves aside when it starts over
     assembly_field = ''  # key of the 'file' field that takes an assembly made by another tool
 
@@ -131,6 +132,10 @@ class Assembler:
     def parse(self, line):
         """log line -> ('stage', id, done, total) | ('error_log', path) | None"""
         return None
+
+    def report_page(self, result):
+        """path of the page, from the path of the result"""
+        return result
 
     def result(self, outdir):
         """-> (path of the assembly or report, [((Korean label, English label), value), ...]) or None"""

@@ -14,6 +14,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 - `tests/guiex.py`: 프로그램 하나의 예제
 - `tests/handoff.py`: NextDenovo 예제를 조립한 뒤 NextPolish로 이어서 다듬기 (창이 채워 준 폴더 사용)
 - `tests/preprocess.py`: fastp 예제를 돌리고 버튼으로 FastQC, GenomeScope, NextPolish에 이어 주기
+- `tests/purge.py`: Racon 예제를 다듬고 버튼으로 purge_dups에 이어 준 뒤, 기준값을 바꿔 다시 실행하기
 - `tests/cfgrun.py`: 설정 파일 불러오기와 자주 쓰는 설정
 - `tests/folders.py`: 다른 프로그램으로 이어갈 때의 저장 폴더 검사. `language.py`처럼 엔진이 필요 없습니다
 - `tests/resources.py`: 여러 사양의 컴퓨터에 제안하는 작업 수, 스레드, 메모리와, 메모리 부족으로 중지하는 조건을 확인합니다. 엔진이 필요 없고 리눅스에서도 됩니다.
@@ -34,6 +35,17 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 | wtdbg2 | 1 | 약 301 kb |
 | Flye | 4 | 약 417 kb |
 | Racon | 2 | 111,285 bp (MD5 `20f15920`, 스레드 수와 무관) |
+| purge_dups | 2 | 250,010 bp (MD5 `0049c617`, 스레드 수와 무관) |
+
+## 0.5에서 확인한 것 (개발 중)
+
+purge_dups를 Linux의 원본 1.2.6(커밋 f14dae1)과 비교했습니다. 데이터는 모의로 만든 이배체 조립 결과 두 가지로, 예제(320 kb, HiFi와 비슷한 리드)와 중복 24개를 심은 효모 게놈 3.84 Mb(Nanopore와 비슷한 리드)입니다.
+
+- 깊이, 기준값, 중복 목록, FASTA 두 개까지 모든 파일이 원본과 같았습니다 (`-e`를 쓸 때와 안 쓸 때 모두). Wine 9에서 돌린 Windows용 프로그램과, macOS 버전과 같은 컴파일러로 만든 Linux용 프로그램도 같았습니다. 심어 둔 중복은 모두 찾았습니다.
+- 컨티그 이름에 ":"나 "-"가 있을 때와 중복이 없는 조립 결과: 원본은 좌표가 틀리거나 멈추지만 이 버전은 그렇지 않습니다.
+- Wine 9에서 Windows 패키지를 한글과 공백이 있는 폴더에 두고, 창으로 예제와 `tests/purge.py`를 실행했습니다.
+- macOS(두 프로세서 모두): 컴파일은 되지만 실행해 보지 않았습니다.
+- 확인하지 않은 것: 실제 Windows PC, 실제 맥, 실제 이배체 리드, 더 큰 게놈.
 
 ## 0.4에서 확인한 것 (2026-12-30)
 
@@ -107,4 +119,5 @@ ONT와 HiFi는 최종 파일이 완전히 같습니다. RS II는 스레드가 �
 ## 아직 시험하지 않은 것
 
 - 수 Mb를 넘는 게놈의 전체 조립
+- 실제 Windows PC와 맥에서의 purge_dups, 실제 이배체 리드
 - 실제 Intel 맥, macOS 12

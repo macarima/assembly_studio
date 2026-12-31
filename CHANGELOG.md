@@ -4,6 +4,14 @@ English | [한국어](CHANGELOG.ko.md)
 
 The three packages (Windows, macOS Apple silicon, macOS Intel) share the same version number and the same features from 0.2.3 on.
 
+## 0.5 (in development)
+- New section "Post-processing / Scaffolding" with purge_dups 1.2.6, on all three systems: removes sequence that a diploid assembly holds twice, by the depth of its long reads.
+- [Continue in purge_dups] below the result of an assembly or polishing run fills in the form. The purged assembly goes on to BUSCO, or back to NextPolish and Racon.
+- The report of purge_dups shows the read depth with the cutoffs. Cutoffs can be changed and tried again without repeating the alignments.
+- Fixed in purge_dups: names of contigs with ":" or "-" gave wrong results, and it crashed when there was nothing to remove.
+- Manuals: how to get the HTML report of BUSCO in Korean or English.
+- The other nine programs are the same as in 0.4.
+
 ## 0.4 (2026-12-30)
 - New section "Genome assessment" with BUSCO 6.1.0 (Windows and Apple silicon; the Intel version does not have it yet). It takes over BUSCO Studio, which ends with 0.2.1: menu for ODB datasets, job queue, HTML report, now in Korean and English.
 - [Assess with BUSCO] below the result of an assembly or polishing run hands it to BUSCO.

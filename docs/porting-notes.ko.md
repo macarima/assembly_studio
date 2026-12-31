@@ -4,7 +4,7 @@
 
 ## 새 프로그램 추가하기
 
-1. `app/studio/assemblers/`에 `Assembler`의 하위 클래스를 만들고 `__init__.py`의 목록에 넣습니다. `section`이 왼쪽 목록의 자리(전처리, 조립, 다듬기)를 정하고, 창은 `fields()`를 보고 양식을 만듭니다.
+1. `app/studio/assemblers/`에 `Assembler`의 하위 클래스를 만들고 `__init__.py`의 목록에 넣습니다. `section`이 왼쪽 목록의 자리(전처리, 조립, 다듬기, 후처리/스캐폴딩, 평가)를, `group`이 그 안의 작은 제목(`GROUPS`, 없어도 됨)을 정하고, 창은 `fields()`를 보고 양식을 만듭니다.
    여러 명령을 차례로 돌리는 프로그램은 `steps.py`의 `ScriptTool`과 `ports/common/steps.py`를 쓰면 됩니다. `follows()`와 `from_run()`을 채우면 앞 단계의 결과 아래에 이어서 실행하는 버튼이 생깁니다.
 2. 소스를 `ports/<id>/`에 두고 `win/build.sh`와 `win/install_engine.sh`를 만듭니다. 앱은 `engines/<id>/`에서 프로그램을 찾습니다.
 3. `windows/build.sh`, `windows/package.sh`, `macos/build.sh`, `macos/install_engines.sh`에 추가합니다.
@@ -37,6 +37,15 @@
 - `std::sort`는 같은 값의 순서를 정하지 않아 libc++와 libstdc++에서 Racon 결과가 달라집니다. `ports/racon/src/gnu_sort.hpp`가 libstdc++의 순서를 씁니다.
 - AVX2로 컴파일한 오브젝트는 맨 뒤에 링크합니다. 링커가 겹치는 인라인 함수의 첫 번째 것을 남기므로, 앞에 두면 AVX2가 없는 컴퓨터에서 멈춥니다.
 - Windows에서 `stat()`은 한글 경로를 찾지 못합니다. `ports/common/utf8_stat.h`를 씁니다.
+
+## purge_dups
+
+- 1.2.6의 C 프로그램 다섯 개를 wtdbg2의 minimap2와 함께 씁니다. `run_purge_dups.py`가 purge_dups 설명서의 순서대로 실행합니다. 원본 스크립트는 작업 관리자 `runner`가 필요합니다.
+- 바꾼 곳: `PB.stat`의 64비트 개수(Windows의 `long`은 32비트), `calcuts`에서 한 칸 모자라던 배열, 디스크가 가득 찼을 때 덜 써진 파일 확인, `get_seqs`의 빈 `dups.bed` 처리, `purge_dups`에서 `:`나 `-`가 든 컨티그 이름. 다른 이름에서는 출력이 원본과 같습니다.
+- `purge_dups`는 키가 같은 항목을 정렬하므로 `win_compat`와 `mac_compat`의 안정 정렬 `qsort`가 필요합니다.
+- 정렬(alignment) 뒤의 단계는 금방 끝나므로 항상 다시 실행합니다. 그 설정들은 `resource` 항목이라, 기준값을 바꿔도 창이 이어서 실행할지 묻습니다.
+- `ngscstat`(숏리드용)은 원저자가 시험하지 않았다고 해서 뺐습니다.
+- 예제는 모의 데이터입니다(`test_data/simulate.py`). 크기가 작고 정답을 알아야 하기 때문입니다.
 
 ## BUSCO
 

@@ -1,5 +1,5 @@
-Assembly Studio 0.4 (Windows 10/11, 64-bit)
-Runs programs for read preprocessing, genome assembly, polishing and assessment from one window. No installation and no WSL needed.
+Assembly Studio 0.5 (Windows 10/11, 64-bit)
+Runs programs for read preprocessing, genome assembly, polishing, post-processing and assessment from one window. No installation and no WSL needed.
 
 [Start]
 1. Unpack the whole ZIP file, for example to D:\AssemblyStudio.
@@ -7,10 +7,11 @@ Runs programs for read preprocessing, genome assembly, polishing and assessment 
    If "Windows protected your PC" appears, click [More info] > [Run anyway]. It appears because the program has no code signature.
 
 [Programs]
-The list on the left has four sections, in the order of the work.
+The list on the left has five sections, in the order of the work.
 - Preprocessing: fastp (cleans short reads), FastQC (checks read quality), GenomeScope (genome size and heterozygosity from k-mers)
 - Assembly: NextDenovo, wtdbg2, Flye (long reads)
 - Polishing: NextPolish (short and long reads), Racon (long reads)
+- Post-processing / Scaffolding: purge_dups (removes duplicated sequence from a diploid assembly, with long reads)
 - Genome assessment: BUSCO (completeness of a genome, protein set or transcriptome)
 When a step is done, buttons below the result hand it to the next program.
 
@@ -28,6 +29,7 @@ Click [Try the example], choose an output folder and click the start button. The
 - wtdbg2: 1 contig, about 301 kb
 - Flye: 4 contigs, about 417 kb
 - Racon: 2 contigs, about 111.3 kb
+- purge_dups: 2 contigs left of 3, 250,010 bp (simulated data)
 With several threads, wtdbg2 and Flye give a slightly different result in each run. It is the same on Linux.
 
 [Your data]
@@ -48,11 +50,28 @@ With several threads, wtdbg2 and Flye give a slightly different result in each r
 - First download a dataset in the [ODB datasets] tab. Choose the lineage closest to your organism. If you have datasets already,
   click [Use datasets in a folder…]. Datasets and jobs of BUSCO Studio are taken over; BUSCO Studio is no longer needed.
 - Add jobs on the left and press [Start]: they run from top to bottom. Results of several jobs can be saved as one HTML report.
+- The HTML report is written in the language of the window. For a report in Korean or English, choose it under [언어 / Language] at the
+  lower left, select the finished job and click [Open report]; BUSCO does not run again. Files made with [Save HTML report…] keep
+  their language, so you can save one in each.
 - [Assess with BUSCO] below the result of an assembly or polishing run fills in the job.
 - [Automatic] compares the datasets of bacteria, archaea and eukaryotes. For a result you can publish, choose the closest lineage yourself.
 - Genes of eukaryotes are found with miniprot. MetaEuk and Augustus are in the advanced settings. Augustus takes much longer.
 - To test: examples\busco\bacteria.fna with bacteria_odb12.2 gives C:20.7%, eukaryota.fna with eukaryota_odb12.2 gives C:7.2%.
   These are small pieces of genomes, so the low values are right.
+
+[purge_dups]
+- For assemblies of diploid genomes whose two copies differ: parts assembled twice (haplotigs) and overlapping contig ends are
+  removed, so that the assembly is not longer than the genome. Do not use it for bacteria, other haploids or inbred lines.
+- Run it after polishing, with the long reads of the assembly: [Continue in purge_dups] below the result fills in the form.
+  Short reads cannot be used.
+- Always look at the plot under [Open report]. The dashed "mid" line belongs in the valley between the haploid peak (left) and the
+  diploid peak (right). If there is only one peak, the automatic cutoffs can be wrong and too much or too little is removed.
+- To correct them, enter low, mid and high in the advanced settings and start again with the same output folder > [Resume]. The
+  alignments are not repeated.
+- Contigs that are mostly deeper than "high" are removed too. This can be chloroplasts and mitochondria: they are in haplotigs.fasta, or
+  turn on [Keep contigs of very high depth].
+- With [Only cut at the ends of contigs], "_1" is added to the names of the contigs, as the original does.
+- To check the result, compare the duplicated genes (D) in BUSCO before and after: D should go down and C stay about the same.
 
 [Saved settings and setting files]
 - [Save…] under [Saved settings] saves the current settings under a name; choose the name in the list to apply them.
@@ -74,6 +93,7 @@ With several threads, wtdbg2 and Flye give a slightly different result in each r
 - wtdbg2: wtdbg2_out\asm.cns.fa
 - Flye: assembly.fasta
 - Racon: racon_out\racon.fasta
+- purge_dups: purge_dups_out\purged.fasta, removed sequence haplotigs.fasta, report coverage.html
 
 [If it does not start]
 Run diagnose.cmd to see the error message.
@@ -88,6 +108,7 @@ The programs were changed to run on Windows. Their complete changed source is in
 - GenomeScope 2.0: Apache 2.0. https://github.com/tbenavi1/genomescope2.0 (R code rewritten in Python)
 - KMC: GPLv3. https://github.com/refresh-bio/KMC
 - Racon: MIT. https://github.com/isovic/racon
+- purge_dups: MIT. https://github.com/dfguan/purge_dups
 - The licenses of minimap2, samtools and others that come with them are in the folders under engines\.
 - BUSCO: MIT. https://gitlab.com/ezlab/busco   miniprot: MIT, MetaEuk, Prodigal: GPLv3, HMMER: BSD
 - Augustus: Artistic License. https://github.com/Gaius-Augustus/Augustus   NCBI BLAST+: public domain

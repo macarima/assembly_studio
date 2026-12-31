@@ -19,6 +19,7 @@ The source in `ports/` was changed from the originals to run on Windows and macO
 | `ports/genomescope/kmc` | [KMC](https://github.com/refresh-bio/KMC) 3.2.4 | GPLv3 |
 | `ports/racon` | [Racon](https://github.com/isovic/racon) 1.5.0, Robert Vaser and Ivan Sović | MIT |
 | `ports/racon/third_party` | spoa, edlib, bioparser, thread_pool | MIT |
+| `ports/purge_dups` | [purge_dups](https://github.com/dfguan/purge_dups) 1.2.6, Dengfeng Guan | MIT |
 | `ports/busco/busco` | [BUSCO](https://gitlab.com/ezlab/busco) 6.1.0, Zdobnov lab | MIT |
 | `ports/busco/miniprot` | [miniprot](https://github.com/lh3/miniprot) 0.18, Heng Li | MIT |
 | `ports/busco/metaeuk` | [MetaEuk](https://github.com/soedinglab/metaeuk) 7 | GPLv3 |

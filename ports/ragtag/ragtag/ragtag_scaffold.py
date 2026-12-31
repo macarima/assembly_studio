@@ -31,7 +31,7 @@ from collections import defaultdict
 
 import pysam
 
-from ragtag_utilities.utilities import log, run_oae, get_ragtag_version
+from ragtag_utilities.utilities import log, run_oae, get_ragtag_version, exec_name
 from ragtag_utilities.AlignmentReader import PAFReader
 from ragtag_utilities.ContigAlignment import ContigAlignment
 from ragtag_utilities.AGPFile import AGPFile
@@ -214,7 +214,7 @@ def write_orderings(out_agp_file, out_confidence_file, query_file, ordering_dict
     fai.close()
 
     # Write the confidence scores
-    with open(out_confidence_file, "w") as f:
+    with open(out_confidence_file, "w", newline="\n") as f:
         f.write("query\tgrouping_confidence\tlocation_confidence\torientation_confidence\n")
         f.write("\n".join(all_out_cs_lines) + "\n")
 
@@ -383,8 +383,8 @@ def main():
 
     # Get aligner arguments
     aligner_path = args.aligner
-    aligner = aligner_path.split("/")[-1]
-    if aligner.split("/")[-1] not in {'minimap2', 'unimap', 'nucmer'}:
+    aligner = exec_name(aligner_path)
+    if aligner not in {'minimap2', 'unimap', 'nucmer'}:
         raise ValueError("Must specify either 'minimap2', 'unimap', or 'nucmer' (PATHs allowed) with '--aligner'.")
 
     mm2_params = args.mm2_params

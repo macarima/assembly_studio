@@ -46,6 +46,7 @@ class Assembler:
     section = 'assembly'  # preprocess | assembly | polish | postprocess | assess: its place in the list on the left
     group = ''  # a key of GROUPS: smaller heading inside the section; keep tools of a group together
     reads_optional = False
+    takes_reads = True  # False: the list of files holds something else, such as a reference genome
     read_ext = READ_EXT  # endings of the files that the list of reads takes
     report = False  # there is a page to open in the browser, see report_page()
     work = ()  # what a run writes into the output folder and moves aside when it starts over
@@ -74,6 +75,11 @@ class Assembler:
     @property
     def reads_label(self):
         return T('입력 리드 (FASTA/FASTQ, .gz 가능)', 'Input reads (FASTA/FASTQ, .gz allowed)')
+
+    @property
+    def no_files(self):
+        """message when the list of files is empty"""
+        return T('입력 리드 파일을 추가해 주세요.', 'Add the input read files.')
 
     def engine_dir(self):
         return os.path.join(ROOT, 'engines', self.id)
@@ -116,7 +122,7 @@ class Assembler:
             if t in offered:
                 out['read_type'] = t
         out[self.assembly_field] = result
-        return list(files), out
+        return list(files) if other.takes_reads == self.takes_reads else None, out
 
     def prepare(self, files, values, outdir, restart):
         """write the input files of the engine; -> argv. Raises InputError with a message for the user."""

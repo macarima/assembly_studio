@@ -7,15 +7,10 @@ Written by Lauren Coombe (@lcoombe)
 import datetime
 import re
 from collections import Counter, defaultdict
-import shlex
-import subprocess
+import os
 import sys
 import warnings
-import pybedtools
-import pymannkendall as mk
-import btllib
-from packaging import version
-from read_fasta import read_fasta
+import _portable
 import ntjoin_utils
 import ntjoin_overlap
 import ntjoin
@@ -35,6 +30,7 @@ class NtjoinScaffolder(ntjoin.Ntjoin):
             if all(x > y for x, y in zip(positions, positions[1:])):
                 return "-"
             if self.args.mkt:
+                import pymannkendall as mk  # not part of Assembly Studio
                 mkt_result = mk.original_test(positions)
                 if mkt_result.h and mkt_result.p <= 0.05:
                     return "+" if mkt_result.trend == "increasing" else "-"
@@ -310,10 +306,8 @@ class NtjoinScaffolder(ntjoin.Ntjoin):
         print(datetime.datetime.today(), ": Reading fasta file", filename, file=sys.stdout)
         scaffolds = {}
         try:
-            with btllib.SeqReader(filename, btllib.SeqReaderFlag.LONG_MODE,
-                                  self.args.btllib_t) as fin:
-                for rec in fin:
-                    scaffolds[rec.id] = ntjoin_utils.Scaffold(id=rec.id, length=len(rec.seq), sequence=rec.seq)
+            for name, seq in _portable.read_fasta(filename):
+                scaffolds[name] = ntjoin_utils.Scaffold(id=name, length=len(seq), sequence=seq)
         except FileNotFoundError:
             print("ERROR: File", filename, "not found.")
             print("Minimizer TSV file must follow the naming convention:")
@@ -330,17 +324,6 @@ class NtjoinScaffolder(ntjoin.Ntjoin):
             return ntjoin_utils.reverse_complement(sequence[path_node.start:path_node.end]) + \
                    "N"*path_node.gap_size
         return sequence[path_node.start:path_node.end] + "N"*path_node.gap_size
-
-    @staticmethod
-    def format_bedtools_genome(scaffolds):
-        "Format a BED file and genome dictionary for bedtools"
-        bed_str = "\n".join([f"{scaffold}\t{0}\t{scaffolds[scaffold].length}"
-                             for scaffold in scaffolds])
-        bed = pybedtools.BedTool(bed_str, from_string=True)
-
-        genome_dict = {scaffold: (0, scaffolds[scaffold].length) for scaffold in scaffolds}
-
-        return bed, genome_dict
 
     @staticmethod
     def write_agp(agp_file, scaffold_id, path_str):
@@ -475,26 +458,25 @@ class NtjoinScaffolder(ntjoin.Ntjoin):
             return # If list of paths is empty
         cur_valid_segments = {f"{node.contig}_{node.start}_{node.end}"
                                   for node in paths[cur_path_index]}
-        with btllib.Indexlr(fasta_filename, self.args.overlap_k, self.args.overlap_w,
-                            btllib.IndexlrFlag.LONG_MODE, self.args.btllib_t) as minimizers:
-            for mx_entry in minimizers:
+        for mx_entry in _portable.minimizers(self.args.indexlr, fasta_filename, self.args.overlap_k,
+                                             self.args.overlap_w, self.args.btllib_t):
+            if mx_entry.id in cur_valid_segments:
+                self.tally_minimizers_overlap(ct, cur_path_index, mx_entry, mx_info, mxs, paths)
+                ct += 1
+            else:
+                assert len(mx_info) == len(paths[cur_path_index])
+                ntjoin_overlap.merge_overlapping_path(paths[cur_path_index], mxs, mx_info)
+
+                ct = 0
+                mx_info = defaultdict(dict)  # path_index -> mx -> pos
+                mxs = {}  # path_index -> [mx]
+                cur_path_index += 1
+                cur_valid_segments = {f"{node.contig}_{node.start}_{node.end}"
+                                          for node in paths[cur_path_index]}
+
                 if mx_entry.id in cur_valid_segments:
                     self.tally_minimizers_overlap(ct, cur_path_index, mx_entry, mx_info, mxs, paths)
                     ct += 1
-                else:
-                    assert len(mx_info) == len(paths[cur_path_index])
-                    ntjoin_overlap.merge_overlapping_path(paths[cur_path_index], mxs, mx_info)
-
-                    ct = 0
-                    mx_info = defaultdict(dict)  # path_index -> mx -> pos
-                    mxs = {}  # path_index -> [mx]
-                    cur_path_index += 1
-                    cur_valid_segments = {f"{node.contig}_{node.start}_{node.end}"
-                                              for node in paths[cur_path_index]}
-
-                    if mx_entry.id in cur_valid_segments:
-                        self.tally_minimizers_overlap(ct, cur_path_index, mx_entry, mx_info, mxs, paths)
-                        ct += 1
         # Don't miss last path
         ntjoin_overlap.merge_overlapping_path(paths[cur_path_index], mxs, mx_info)
 
@@ -523,6 +505,7 @@ class NtjoinScaffolder(ntjoin.Ntjoin):
             if node.get_end_adjusted_coordinate() == node.get_aligned_length():
                 # no trimming was done on the end, keep calculated gap size
                 return return_sequence + "N"*node.gap_size
+            node.gap_size = self.args.overlap_gap  # the path and AGP files must tell the gap that is written
             return return_sequence + self.args.overlap_gap*"N"
         return return_sequence
 
@@ -536,10 +519,10 @@ class NtjoinScaffolder(ntjoin.Ntjoin):
         assembly_fa, params = min_match.group(1), min_match.group(2)
 
         outfile = open(assembly_fa + params + ".n" + # pylint: disable=consider-using-with
-                       str(self.args.n) + ".assigned.scaffolds.fa", 'w', encoding="utf-8")
-        pathfile = open(self.args.p + ".path", 'w', encoding="utf-8") # pylint: disable=consider-using-with
+                       str(self.args.n) + ".assigned.scaffolds.fa", 'w', encoding="utf-8", newline="\n")
+        pathfile = open(self.args.p + ".path", 'w', encoding="utf-8", newline="\n") # pylint: disable=consider-using-with
         if self.args.agp:
-            agpfile = open(self.args.p + ".agp", "w", encoding="utf-8") # pylint: disable=consider-using-with
+            agpfile = open(self.args.p + ".agp", "w", encoding="utf-8", newline="\n") # pylint: disable=consider-using-with
         incorporated_segments = []  # List of Bed entries
 
         ct = 0
@@ -554,7 +537,7 @@ class NtjoinScaffolder(ntjoin.Ntjoin):
 
         # Trim overlaps if option turned on
         if self.args.overlap:
-            path_segments_file = open(self.args.p + ".segments.fa", 'w', encoding="utf-8") # pylint: disable=consider-using-with
+            path_segments_file = open(self.args.p + ".segments.fa", 'w', encoding="utf-8", newline="\n") # pylint: disable=consider-using-with
             filtered_paths = []
             for path in paths:
                 sequences = []
@@ -622,40 +605,24 @@ class NtjoinScaffolder(ntjoin.Ntjoin):
         if self.args.agp:
             agpfile.close()
         if self.args.overlap:
-            cmd_shlex = shlex.split(f"rm {self.args.p}.segments.fa")
-            subprocess.call(cmd_shlex)
+            os.unlink(self.args.p + ".segments.fa")
 
     def print_unassigned(self, assembly, assembly_fa, incorporated_segments, params, agpfile=None):
         "Also print out the sequences that were NOT scaffolded"
-        incorporated_segments_str = "\n".join([f"{chrom}\t{s}\t{e}"
-                                               for chrom, s, e in incorporated_segments])
-        genome_bed, genome_dict = self.format_bedtools_genome(self.scaffolds)
-        # Needed to deal with failure in complement step seen with pybedtools 0.9.1+
-        if version.parse(pybedtools.__version__) < version.parse("0.9.1"):
-            incorporated_segments_bed = pybedtools.BedTool(incorporated_segments_str,
-                                                           from_string=True).sort()
-        else:
-            incorporated_segments_bed = pybedtools.BedTool(incorporated_segments_str,
-                                                           from_string=True).sort(genome=genome_dict)
-        missing_bed = genome_bed.complement(i=incorporated_segments_bed, g=genome_dict)
-        missing_bed.saveas(self.args.p + "." + assembly + ".unassigned.bed")
+        lengths = {name: scaffold.length for name, scaffold in self.scaffolds.items()}
+        missing = list(_portable.complement(lengths, incorporated_segments))
+        with open(f"{self.args.p}.{assembly}.unassigned.bed", 'w', encoding="utf-8", newline="\n") as bedfile:
+            bedfile.writelines(f"{chrom}\t{s}\t{e}\n" for chrom, s, e in missing)
 
         with open(f"{assembly_fa}{params}.n{str(self.args.n)}.unassigned.scaffolds.fa",
-                 'w', encoding="utf-8") as outfile:
-            cmd = f"bedtools getfasta -fi {assembly_fa} -bed {self.args.p}.{assembly}.unassigned.bed -fo -"
-            cmd_shlex = shlex.split(cmd)
-            out_fasta = subprocess.Popen(cmd_shlex, stdout=subprocess.PIPE, universal_newlines=True)
-            for header, seq, _, _ in read_fasta(iter(out_fasta.stdout.readline, '')):
+                 'w', encoding="utf-8", newline="\n") as outfile:
+            for chrom, s, e in missing:
+                header, seq = f"{chrom}:{s}-{e}", self.scaffolds[chrom].sequence[s:e]
                 if self.args.agp:
                     self.write_agp_unassigned(agpfile, header, seq)
                 seq = seq.strip().strip("Nn")
                 if seq:
                     outfile.write(f">{header}\n{seq}\n")
-            out_fasta.wait()
-            if out_fasta.returncode != 0:
-                print("bedtools getfasta failed -- is bedtools on your PATH?")
-                print(out_fasta.stderr)
-                raise subprocess.CalledProcessError(out_fasta.returncode, cmd_shlex)
 
     @staticmethod
     def tally_intersecting_segments(incorporated_segments):
@@ -664,20 +631,12 @@ class NtjoinScaffolder(ntjoin.Ntjoin):
         for _, bed_entry_list in incorporated_segments.items():
             for bed_entry in bed_entry_list:
                 incorporated_bed_list.append(bed_entry)
-        incorporated_bed_str = "\n".join([f"{chrom}\t{s}\t{e}"
-                                          for chrom, s, e in incorporated_bed_list])
-        incorporated_segments_bed = pybedtools.BedTool(incorporated_bed_str,
-                                                       from_string=True).sort()
-        bed_intersect = incorporated_segments_bed.intersect(b=incorporated_segments_bed,
-                                                            c=True, wa=True)
-
         overlap_regions = {}
 
-        for bed in bed_intersect:
-            if bed.count > 1:
-                if bed.chrom not in overlap_regions:
-                    overlap_regions[bed.chrom] = OverlapRegion()
-                overlap_regions[bed.chrom].add_region(ntjoin_utils.Bed(contig=bed.chrom, start=bed.start, end=bed.end))
+        for contig, start, end in _portable.overlapping(incorporated_bed_list):
+            if contig not in overlap_regions:
+                overlap_regions[contig] = OverlapRegion()
+            overlap_regions[contig].add_region(ntjoin_utils.Bed(contig=contig, start=start, end=end))
 
         overlap_regions_fix = {}
         for overlap_contig, bed_region in overlap_regions.items():

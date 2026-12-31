@@ -567,7 +567,7 @@ class AssemblerPage(QWidget):
         self.set_values({k: v for k, v in s.items() if k not in self.touched})
 
     def pick_files(self):
-        paths, _ = QFileDialog.getOpenFileNames(self, T('리드 파일 선택', 'Choose read files'), '', file_filter(self.a.read_ext))
+        paths, _ = QFileDialog.getOpenFileNames(self, T('파일 선택', 'Choose files'), '', file_filter(self.a.read_ext))
         self.files.add(paths)
 
     def pick_out(self):
@@ -757,7 +757,7 @@ class AssemblerPage(QWidget):
         files, values = self.files.files(), self.values()
         out = self.out_edit.text().strip()
         if not files and not self.a.reads_optional:
-            return self.warn(T('입력 리드 파일을 추가해 주세요.', 'Add the input read files.'))
+            return self.warn(self.a.no_files)
         extra = []
         for fd in self.a.fields():
             if fd.kind in ('file', 'files'):
@@ -946,7 +946,7 @@ class AssemblerPage(QWidget):
         self.result_path, self.result_dir = path, os.path.dirname(path)
 
         def write():
-            rows = ''.join(f'<tr><td>{T(*k)}&nbsp;&nbsp;</td><td align="right"><b>{v}</b></td></tr>' for k, v in stats)
+            rows = ''.join(f'<tr><td>{T(*k)}&nbsp;&nbsp;</td><td align="right"><b>{v if isinstance(v, str) else T(*v)}</b></td></tr>' for k, v in stats)
             self.result_label.setText(f'<table cellspacing="3">{rows}</table><p>{norm(path)}</p>')
         follow(self.result_label, write)
         self.result_label.setWordWrap(True)

@@ -15,6 +15,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 - `tests/handoff.py`: NextDenovo 예제를 조립한 뒤 NextPolish로 이어서 다듬기 (창이 채워 준 폴더 사용)
 - `tests/preprocess.py`: fastp 예제를 돌리고 버튼으로 FastQC, GenomeScope, NextPolish에 이어 주기
 - `tests/purge.py`: Racon 예제를 다듬고 버튼으로 purge_dups에 이어 준 뒤, 기준값을 바꿔 다시 실행하기
+- `tests/scaffold.py`: Racon 예제를 다듬고 버튼으로 RagTag에 이어 준 뒤, RagTag 예제를 돌리고, 빈칸 추정을 켜서 이어서 실행하고, ntJoin으로 이어 주기
 - `tests/cfgrun.py`: 설정 파일 불러오기와 자주 쓰는 설정
 - `tests/folders.py`: 다른 프로그램으로 이어갈 때의 저장 폴더 검사. `language.py`처럼 엔진이 필요 없습니다
 - `tests/resources.py`: 여러 사양의 컴퓨터에 제안하는 작업 수, 스레드, 메모리와, 메모리 부족으로 중지하는 조건을 확인합니다. 엔진이 필요 없고 리눅스에서도 됩니다.
@@ -36,6 +37,8 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 | Flye | 4 | 약 417 kb |
 | Racon | 2 | 111,285 bp (MD5 `20f15920`, 스레드 수와 무관) |
 | purge_dups | 2 | 250,010 bp (MD5 `0049c617`, 스레드 수와 무관) |
+| RagTag | 스캐폴드 3, 컨티그 2 | 862,668 bp (MD5 `b82903b1`) |
+| ntJoin | 스캐폴드 3 | 892,175 bp (MD5 `b8cf0ea2`) |
 
 ## 0.5에서 확인한 것 (개발 중)
 
@@ -46,6 +49,26 @@ purge_dups를 Linux의 원본 1.2.6(커밋 f14dae1)과 비교했습니다. 데�
 - Wine 9에서 Windows 패키지를 한글과 공백이 있는 폴더에 두고, 창으로 예제와 `tests/purge.py`를 실행했습니다.
 - macOS(두 프로세서 모두): 컴파일은 되지만 실행해 보지 않았습니다.
 - 확인하지 않은 것: 실제 Windows PC, 실제 맥, 실제 이배체 리드, 더 큰 게놈.
+
+RagTag 2.1.1과 ntJoin 1.1.7을 Linux에서 bioconda의 원본과 비교했습니다. 조립 결과로는 실제 효모 게놈인 *S. cerevisiae* SK1과 *S. paradoxus*를 컨티그로 잘라 썼고, 레퍼런스는 *S. cerevisiae* S288C입니다.
+
+- RagTag의 `correct`와 `scaffold`를 asm5, asm10, asm20으로 실행: AGP, FASTA, 신뢰도, 통계 파일이 원본과 같았습니다. Nanopore와 비슷한 리드로 끊을 곳을 확인하게 했을 때도 끊은 곳이 같았습니다.
+- ntJoin을 자르기를 켜고 끄고, 레퍼런스 하나와 두 개, 여러 k와 w로 실행: 스캐폴드, path 파일, AGP가 원본과 같았습니다. 그 뒤 버그 하나를 고쳤습니다. 겹침을 잘라 낸 곳에서 AGP의 빈칸 길이가 FASTA와 맞지 않던 것입니다. 스캐폴드는 여전히 원본과 같습니다.
+- Wine 9에서 돌린 Windows용 프로그램은 예제, 레퍼런스 두 개를 쓴 SK1, 리드를 넣은 `correct`에서 Linux와 같은 스캐폴드를 냈습니다. macOS 버전과 같은 컴파일러로 만든 Linux용 프로그램도 예제 결과가 같았습니다.
+- 놓인 비율과, 이어진 곳이 맞는지 (실제로 이웃한 컨티그가 맞는 방향으로 이어졌는지):
+
+| 조립 결과 | S288C와의 차이 | 프로그램 | 놓인 비율 | 맞게 / 틀리게 이은 곳 |
+|---|---|---|---|---|
+| SK1 | 0.7% | RagTag | 99.0% | 199 / 3 |
+| SK1 | 0.7% | ntJoin, "가까움" | 98.5% | |
+| *S. paradoxus* | 11% | RagTag | 99.0~99.2% | 196 / 6~7 |
+| *S. paradoxus* | 11% | ntJoin, "조금 멂" | 96.7% | 177 / 2 |
+| *S. paradoxus* | 11% | ntJoin, "아주 가까움" | 75.7% | |
+
+- 모의로 만든 200 Mb 게놈에서 메모리: ntJoin 0.9 GB("아주 가까움")와 2.1 GB("조금 멂"), minimap2 정렬 1.8 GB.
+- Wine 9에서 Windows 패키지를 한글과 공백이 있는 폴더에 두고, 창으로 두 예제와 `tests/scaffold.py`, `tests/language.py`를 실행했습니다.
+- macOS(두 프로세서 모두): ntJoin의 `indexlr`이 컴파일은 되지만 아무것도 실행해 보지 않았습니다.
+- 확인하지 않은 것: 실제 Windows PC, 실제 맥, 200 Mb보다 큰 게놈.
 
 ## 0.4에서 확인한 것 (2026-12-30)
 
@@ -120,4 +143,5 @@ ONT와 HiFi는 최종 파일이 완전히 같습니다. RS II는 스레드가 �
 
 - 수 Mb를 넘는 게놈의 전체 조립
 - 실제 Windows PC와 맥에서의 purge_dups, 실제 이배체 리드
+- 실제 Windows PC와 맥에서의 RagTag와 ntJoin
 - 실제 Intel 맥, macOS 12

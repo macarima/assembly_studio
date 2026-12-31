@@ -28,7 +28,7 @@ import abc
 import os
 import shutil
 
-from ragtag_utilities.utilities import run_oe, run_e, log
+from ragtag_utilities.utilities import run_oe, run_e, log, exec_name
 
 
 class Aligner:
@@ -108,7 +108,7 @@ class Aligner:
         Check if the aligner executable is valid.
         :return: True if the executable is valid. Raise appropriate error otherwise.
         """
-        ex = self.aligner.split("/")[-1]
+        ex = exec_name(self.aligner)
         if ex != self.aligner_exec:
             raise ValueError("The aligner executable must be `" + self.aligner_exec + "`. Got `" + ex + "'")
 

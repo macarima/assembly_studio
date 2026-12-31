@@ -28,6 +28,7 @@ import subprocess
 import operator
 import math
 import time
+import os
 import sys
 
 """ A collection of various helper functions"""
@@ -48,13 +49,27 @@ def reverse_complement(seq):
     return seq.translate(complements)[::-1]
 
 
+def call(cmd, **files):
+    """ Run a program, or one of RagTag's own scripts: they lie next to this package and need not be on the PATH. """
+    if cmd[0].endswith(".py"):
+        cmd = [sys.executable, "-X", "utf8", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), cmd[0]), *cmd[1:]]
+    flags = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+    return subprocess.call(cmd, **files, **flags)
+
+
+def exec_name(path):
+    """ Name of a program without its folder and, on Windows, without .exe """
+    name = os.path.basename(path)
+    return name[:-4] if os.name == "nt" and name.lower().endswith(".exe") else name
+
+
 def run(cmd):
     """ Run a command and report the status. """
     if not isinstance(cmd, list):
         raise TypeError("'run' expects a list")
 
     log("INFO", "Running: %s" % " ".join(cmd))
-    if subprocess.call(cmd) != 0:
+    if call(cmd) != 0:
         raise RuntimeError("Failed : %s" % " ".join(cmd))
     log("INFO", "Finished running : %s" % " ".join(cmd))
 
@@ -69,7 +84,7 @@ def run_oe(cmd, out, err):
     f_err = open(err, "w")
 
     log("INFO", "Running: %s > %s 2> %s" % (" ".join(cmd), out, err))
-    if subprocess.call(cmd, stdout=f_out, stderr=f_err) != 0:
+    if call(cmd, stdout=f_out, stderr=f_err) != 0:
         raise RuntimeError("Failed : %s > %s 2> %s" % (" ".join(cmd), out, err))
 
     log("INFO", "Finished running : %s > %s 2> %s" % (" ".join(cmd), out, err))
@@ -87,7 +102,7 @@ def run_o(cmd, out):
     f_out = open(out, "w")
 
     log("INFO", "Running: %s > %s" % (" ".join(cmd), out))
-    if subprocess.call(cmd, stdout=f_out) != 0:
+    if call(cmd, stdout=f_out) != 0:
         raise RuntimeError("Failed : %s > %s" % (" ".join(cmd), out))
 
     log("INFO", "Finished running : %s > %s" % (" ".join(cmd), out))
@@ -104,7 +119,7 @@ def run_e(cmd, err):
     f_err = open(err, "w")
 
     log("INFO", "Running: %s 2> %s" % (" ".join(cmd), err))
-    if subprocess.call(cmd, stderr=f_err) != 0:
+    if call(cmd, stderr=f_err) != 0:
         raise RuntimeError('Failed : %s 2> %s' % (" ".join(cmd), err))
 
     log("INFO", "Finished running : %s > %s" % (" ".join(cmd), err))
@@ -122,7 +137,7 @@ def run_oae(cmd, out, err):
     f_err = open(err, "a")
 
     log("INFO", "Running: %s > %s 2> %s" % (" ".join(cmd), out, err))
-    if subprocess.call(cmd, stdout=f_out, stderr=f_err) != 0:
+    if call(cmd, stdout=f_out, stderr=f_err) != 0:
         raise RuntimeError('Failed : %s > %s 2> %s. Check stderr file for details.' % (" ".join(cmd), out, err))
 
     log("INFO", "Finished running : %s > %s 2> %s" % (" ".join(cmd), out, err))

@@ -51,7 +51,8 @@ def parse_arguments():
     parser.add_argument("--btllib_t", help="Number of threads for btllib wrapper functions "
                                             "(computing minimizers, reading fasta file) [4]",
                         type=int, default=4)
-
+    parser.add_argument("--indexlr", help="Path of the program indexlr of Assembly Studio", default="indexlr")
+    parser.add_argument("--dot", help="Write the minimizer graph in dot format", action="store_true")
 
     if len(sys.argv) == 1:
         parser.print_help()

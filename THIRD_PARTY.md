@@ -20,6 +20,9 @@ The source in `ports/` was changed from the originals to run on Windows and macO
 | `ports/racon` | [Racon](https://github.com/isovic/racon) 1.5.0, Robert Vaser and Ivan Sović | MIT |
 | `ports/racon/third_party` | spoa, edlib, bioparser, thread_pool | MIT |
 | `ports/purge_dups` | [purge_dups](https://github.com/dfguan/purge_dups) 1.2.6, Dengfeng Guan | MIT |
+| `ports/ragtag` | [RagTag](https://github.com/malonge/RagTag) 2.1.1, Michael Alonge | MIT |
+| `ports/ntjoin` | [ntJoin](https://github.com/BirolLab/ntJoin) 1.1.7, BC Cancer Genome Sciences Centre | GPLv3 |
+| `ports/ntjoin/src/btllib` | parts of [btllib](https://github.com/bcgsc/btllib) 1.8.0 | GPLv3 |
 | `ports/busco/busco` | [BUSCO](https://gitlab.com/ezlab/busco) 6.1.0, Zdobnov lab | MIT |
 | `ports/busco/miniprot` | [miniprot](https://github.com/lh3/miniprot) 0.18, Heng Li | MIT |
 | `ports/busco/metaeuk` | [MetaEuk](https://github.com/soedinglab/metaeuk) 7 | GPLv3 |
@@ -33,5 +36,5 @@ The source in `ports/` was changed from the originals to run on Windows and macO
 | `macos/include` | [sse2neon](https://github.com/DLTcollab/sse2neon) | MIT |
 | `macos/zlib` | [zlib](https://zlib.net) | zlib |
 
-Only in the packages, not in the repository: Python 3.13 (PSF License), PySide6/Qt (LGPLv3), psutil and numpy (BSD), OpenJDK 21 (GPLv2 + Classpath Exception). With BUSCO: `makeblastdb` and `tblastn` of [NCBI BLAST+](https://blast.ncbi.nlm.nih.gov) 2.17.0 (public domain), pandas, Biopython, requests and their dependencies (BSD, MIT, Apache-2.0, MPL-2.0), on Windows `sh.exe` of [busybox-w32](https://github.com/rmyorston/busybox-w32) (GPLv2, source in `source/`), on the Mac SEPP and pplacer (GPLv3), DendroPy (BSD) and GSL (GPLv3) from bioconda and conda-forge.
+Only in the packages, not in the repository: Python 3.13 (PSF License), PySide6/Qt (LGPLv3), psutil and numpy (BSD), [python-igraph](https://github.com/igraph/python-igraph) 1.0.0 (GPLv2 or later) and texttable (MIT) for ntJoin, OpenJDK 21 (GPLv2 + Classpath Exception). With BUSCO: `makeblastdb` and `tblastn` of [NCBI BLAST+](https://blast.ncbi.nlm.nih.gov) 2.17.0 (public domain), pandas, Biopython, requests and their dependencies (BSD, MIT, Apache-2.0, MPL-2.0), on Windows `sh.exe` of [busybox-w32](https://github.com/rmyorston/busybox-w32) (GPLv2, source in `source/`), on the Mac SEPP and pplacer (GPLv3), DendroPy (BSD) and GSL (GPLv3) from bioconda and conda-forge.
 Differences from the originals are described in `ports/*/win/README.md`, `ports/wtdbg2/README-windows.md` and [docs/porting-notes.md](docs/porting-notes.md).

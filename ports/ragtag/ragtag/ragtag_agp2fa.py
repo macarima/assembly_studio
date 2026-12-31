@@ -46,6 +46,7 @@ def main():
     agp_file = args.agp
     components_file = args.components
 
+    sys.stdout.reconfigure(newline="\n")
     fai = pysam.FastaFile(components_file)
     agp = AGPFile(agp_file, mode="r")
 

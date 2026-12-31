@@ -6,8 +6,6 @@ Written by Lauren Coombe (@lcoombe)
 
 import datetime
 from collections import namedtuple, defaultdict
-import shlex
-import subprocess
 import sys
 import os
 import igraph as ig
@@ -164,7 +162,7 @@ def filter_minimizers(list_mxs):
 
     return return_mxs
 
-def read_minimizers(tsv_filename, repeat_bf=False):
+def read_minimizers(tsv_filename):
     "Read the minimizers from a file, removing duplicate minimizers"
     print(datetime.datetime.today(), ": Reading minimizers", tsv_filename, file=sys.stdout)
     mx_info = {}  # mx -> (contig, position)
@@ -178,8 +176,8 @@ def read_minimizers(tsv_filename, repeat_bf=False):
                 mx_pos_split = line[1].split(" ")
                 mxs.append([mx_pos.split(":")[0] for mx_pos in mx_pos_split])
                 for mx_pos in mx_pos_split:
-                    mx, pos, seq = mx_pos.split(":")
-                    if mx in mx_info or (repeat_bf and repeat_bf.contains(seq)):  # Duplicate, add to dup set
+                    mx, pos = mx_pos.split(":")
+                    if mx in mx_info:  # Duplicate, add to dup set
                         dup_mxs.add(mx)
                     else:
                         mx_info[mx] = (contig, int(pos))
@@ -191,12 +189,3 @@ def read_minimizers(tsv_filename, repeat_bf=False):
         mx_list_filt = [mx for mx in mx_list if mx not in dup_mxs]
         mxs_filt.append(mx_list_filt)
     return mx_info, mxs_filt
-
-def run_indexlr(assembly, k, w, t, **kwargs):
-    "Run indexlr on the given assembly with the specified k and w"
-    extra_args = " ".join([f"-{key} {val}" for key, val in kwargs.items()])
-    cmd = f"indexlr {assembly} --seq --long --pos -k{k} -w{w} -t{t} {extra_args} -o {assembly}.k{k}.w{w}.tsv"
-    cmd = shlex.split(cmd)
-    ret_code = subprocess.call(cmd)
-    assert ret_code == 0
-    return f"{assembly}.k{k}.w{w}.tsv"

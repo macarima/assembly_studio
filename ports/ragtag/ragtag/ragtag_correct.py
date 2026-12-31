@@ -32,15 +32,13 @@ from collections import defaultdict
 
 import pysam
 import numpy as np
-from intervaltree import IntervalTree
 
-from ragtag_utilities.utilities import log, run_oae, get_ragtag_version
+from ragtag_utilities.utilities import log, run_oae, get_ragtag_version, exec_name
 from ragtag_utilities.AlignmentReader import PAFReader
 from ragtag_utilities.ContigAlignment import ContigAlignment
 from ragtag_utilities.AGPFile import AGPFile
 from ragtag_utilities.Aligner import Minimap2Aligner
 from ragtag_utilities.Aligner import UnimapAligner
-from ragtag_utilities.Aligner import Minimap2SAMAligner
 from ragtag_utilities.Aligner import NucmerAligner
 
 
@@ -97,11 +95,11 @@ def get_median_read_coverage(output_path, num_threads, overwrite_files):
         else:
             log("INFO", "Overwriting pre-existing file: " + output_path + "ragtag.correct.reads.s.bam.stats")
             st = pysam.stats("-@", str(num_threads), output_path + "ragtag.correct.reads.s.bam")
-            with open(output_path + "ragtag.correct.reads.s.bam.stats", "w") as f:
+            with open(output_path + "ragtag.correct.reads.s.bam.stats", "w", newline="\n") as f:
                 f.write(st)
     else:
         st = pysam.stats("-@", str(num_threads), output_path + "ragtag.correct.reads.s.bam")
-        with open(output_path + "ragtag.correct.reads.s.bam.stats", "w") as f:
+        with open(output_path + "ragtag.correct.reads.s.bam.stats", "w", newline="\n") as f:
             f.write(st)
 
     # Get the coverage histogram (for 1 to 1k)
@@ -123,30 +121,6 @@ def get_median_read_coverage(output_path, num_threads, overwrite_files):
         if cs >= mid:
             return i
     raise ValueError("Unable to calculate read coverage. Check SAM/BAM files and stats file.")
-
-
-def run_samtools(output_path, num_threads, overwrite_files):
-    """ Compress, sort and index alignments with pysam. """
-    if os.path.isfile(output_path + "ragtag.correct.reads.s.bam"):
-        if not overwrite_files:
-            log("INFO", "Retaining pre-existing file: " + output_path + "ragtag.correct.reads.s.bam")
-        else:
-            log("INFO", "Overwriting pre-existing file: " + output_path + "ragtag.correct.reads.s.bam")
-            pysam.view("-@", str(num_threads), "-b", "-o", output_path + "ragtag.correct.reads.bam", output_path + "ragtag.correct.reads.sam", catch_stdout=False)
-            pysam.sort("-@", str(num_threads), "-o", output_path + "ragtag.correct.reads.s.bam", output_path + "ragtag.correct.reads.bam", catch_stdout=False)
-    else:
-        pysam.view("-@", str(num_threads), "-b", "-o", output_path + "ragtag.correct.reads.bam", output_path + "ragtag.correct.reads.sam", catch_stdout=False)
-        pysam.sort("-@", str(num_threads), "-o", output_path + "ragtag.correct.reads.s.bam", output_path + "ragtag.correct.reads.bam", catch_stdout=False)
-
-    log("INFO", "Indexing read alignments")
-    if os.path.isfile(output_path + "ragtag.correct.reads.s.bam.bai"):
-        if not overwrite_files:
-            log("INFO", "Retaining pre-existing file: " + output_path + "ragtag.correct.reads.s.bam.bai")
-        else:
-            log("INFO", "Overwriting pre-existing file: " + output_path + "ragtag.correct.reads.s.bam.bai")
-            pysam.index(output_path + "ragtag.correct.reads.s.bam", catch_stdout=False)
-    else:
-        pysam.index(output_path + "ragtag.correct.reads.s.bam", catch_stdout=False)
 
 
 def clean_breaks(val_breaks, d):
@@ -229,6 +203,7 @@ def validate_breaks(ctg_breaks, output_path, num_threads, overwrite_files, min_b
 
 
 def make_gff_interval_tree(gff_file):
+    from intervaltree import IntervalTree  # not part of Assembly Studio
     # Dictionary storing an interval tree for each sequence header
     t = defaultdict(IntervalTree)
 
@@ -435,8 +410,8 @@ def main():
 
     # Get aligner arguments
     genome_aligner_path = args.aligner
-    genome_aligner = genome_aligner_path.split("/")[-1]
-    if genome_aligner.split("/")[-1] not in {'minimap2', 'unimap', 'nucmer'}:
+    genome_aligner = exec_name(genome_aligner_path)
+    if genome_aligner not in {'minimap2', 'unimap', 'nucmer'}:
         raise ValueError("Must specify either 'minimap2', 'unimap', or 'nucmer' (PATHs allowed) with '--aligner'.")
 
     mm2_params = args.mm2_params
@@ -472,7 +447,7 @@ def main():
     val_reads_fofn = args.F
     val_reads_tech = args.T.upper()
     read_aligner_path = args.read_aligner
-    read_aligner = read_aligner_path.split("/")[-1]
+    read_aligner = exec_name(read_aligner_path)
     if read_aligner != "minimap2":
         raise ValueError("Only minimap2 can be used for read alignments. got: %s" % read_aligner)
 
@@ -592,28 +567,9 @@ def main():
     # If desired, validate the putative breakpoints by observing read coverage.
     if read_files:
         log("INFO", "Validating putative query breakpoints via read alignment")
-        log("INFO", "Aligning reads to query sequences")
+        # run_ragtag.py has aligned the reads and sorted and indexed the alignments
         if not os.path.isfile(output_path + file_prefix + ".reads.s.bam"):
-            if val_reads_tech == "SR":
-                al = Minimap2SAMAligner(query_file, read_files, read_aligner_path, "-ax sr -t " + str(num_threads),
-                                        output_path + file_prefix + ".reads", in_overwrite=overwrite_files)
-
-            elif val_reads_tech == "ONT":
-                al = Minimap2SAMAligner(query_file, read_files, read_aligner_path, "-ax map-ont -t " + str(num_threads),
-                                        output_path + file_prefix + ".reads", in_overwrite=overwrite_files)
-
-            elif val_reads_tech == "CORR":
-                al = Minimap2SAMAligner(query_file, read_files, read_aligner_path, "-ax asm20 -t " + str(num_threads),
-                                        output_path + file_prefix + ".reads", in_overwrite=overwrite_files)
-            else:
-                raise ValueError("'-T' must be either 'sr', 'ont' or 'corr'.")
-            al.run_aligner()
-        else:
-            log("INFO", "Retaining pre-existing read alignments: " + output_path + file_prefix + ".reads.s.bam")
-
-        # Compress, sort and index the alignments.
-        log("INFO", "Compressing, sorting, and indexing read alignments")
-        run_samtools(output_path, num_threads, overwrite_files)
+            raise FileNotFoundError("Could not find file: %s" % output_path + file_prefix + ".reads.s.bam")
 
         # Validate the breakpoints
         log("INFO", "Validating putative query breakpoints")

@@ -16,6 +16,8 @@ A desktop app for Windows and macOS that runs everything from read preprocessing
 | Polishing | [NextPolish](https://github.com/Nextomics/NextPolish) | Polishes an assembly (short and long reads) | 1.4.1 | GPLv3 |
 | Polishing | [Racon](https://github.com/isovic/racon) | Fast polishing with long reads | 1.5.0 | MIT |
 | Post-processing / Scaffolding | [purge_dups](https://github.com/dfguan/purge_dups) | Removes haplotigs and overlaps from a diploid assembly by read depth | 1.2.6 | MIT |
+| | [RagTag](https://github.com/malonge/RagTag) | Orders contigs into scaffolds along a related genome, by alignment | 2.1.1 | MIT |
+| | [ntJoin](https://github.com/BirolLab/ntJoin) | The same with minimizers, also with several references | 1.1.7 | GPLv3 |
 | Assessment | [BUSCO](https://gitlab.com/ezlab/busco) | Completeness of a genome, protein set or transcriptome (Windows and Apple silicon) | 6.1.0 | MIT |
 | Assessment | [miniprot](https://github.com/lh3/miniprot), [MetaEuk](https://github.com/soedinglab/metaeuk), [Prodigal](https://github.com/hyattpd/Prodigal), [Augustus](https://github.com/Gaius-Augustus/Augustus) | Find the genes for BUSCO | 0.18, 7, 2.6.3, 3.6.0 | MIT, GPLv3, GPLv3, Artistic |
 
@@ -25,10 +27,11 @@ The current version is **0.5**. Changes are listed in [CHANGELOG.md](CHANGELOG.m
 
 - Drop your read files, set read type and genome size, and the app fills in jobs and threads that suit your computer.
 - A run that was stopped or failed resumes from the same output folder.
-- One button hands a finished result to the next program, for example from fastp to FastQC, or an assembly to NextPolish, Racon or purge_dups.
+- One button hands a finished result to the next program, for example from fastp to FastQC, or an assembly to NextPolish, Racon, purge_dups, RagTag or ntJoin.
 - BUSCO: download ODB datasets from a menu, queue several jobs, and save the results as an HTML report. An assembly goes to BUSCO with one button.
 - Reports of the preprocessing programs open in the browser without internet.
 - purge_dups: a plot of the read depth shows the cutoffs, and other cutoffs can be tried without aligning the reads again.
+- RagTag and ntJoin: the app measures how close the reference is and chooses the settings.
 - Save settings you use often under a name, and load your own `run.cfg` (NextDenovo, NextPolish).
 - The window is available in Korean and English.
 - Every program comes with example data for a quick try.

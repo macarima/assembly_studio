@@ -16,7 +16,8 @@ Assembly Studio 0.5 (macOS 12 이상, 인텔 맥)
 - 전처리: fastp (숏리드 정리), FastQC (리드 품질 검사), GenomeScope (k-mer로 게놈 크기와 이형접합도 추정)
 - 조립: NextDenovo, wtdbg2, Flye (롱리드)
 - 다듬기: NextPolish (숏리드, 롱리드), Racon (롱리드)
-- 후처리/스캐폴딩: purge_dups (이배체 조립 결과에 두 번 들어간 서열 빼기, 롱리드 사용)
+- 후처리/스캐폴딩: purge_dups (이배체 조립 결과에 두 번 들어간 서열 빼기, 롱리드 사용),
+  RagTag와 ntJoin (근연종 게놈을 따라 컨티그를 순서대로 이어 스캐폴드 만들기)
 한 단계가 끝나면 결과 아래의 버튼으로 다음 프로그램에 결과를 넘길 수 있습니다.
 
 [언어]
@@ -34,6 +35,8 @@ Assembly Studio 0.5 (macOS 12 이상, 인텔 맥)
 - Flye: 컨티그 4개, 약 417 kb
 - Racon: 컨티그 2개, 약 111.3 kb
 - purge_dups: 컨티그 3개 중 2개가 남고 250,010 bp (모의 데이터)
+- RagTag: 컨티그 24개 중 22개가 스캐폴드 3개에 놓이고 862,668 bp (효모 SK1을 S288C 순서로)
+- ntJoin: 컨티그 24개가 모두 스캐폴드 3개에 놓이고 892,175 bp
 wtdbg2와 Flye는 스레드를 여러 개 쓰면 실행할 때마다 결과가 조금씩 다릅니다. 리눅스에서도 같습니다.
 
 [메모리]
@@ -65,6 +68,23 @@ wtdbg2와 Flye는 스레드를 여러 개 쓰면 실행할 때마다 결과가 �
   [깊이가 아주 높은 컨티그도 남기기]를 켜면 남습니다.
 - [컨티그 끝의 중복만 빼기]를 켜면 원본 프로그램처럼 컨티그 이름 뒤에 "_1"이 붙습니다.
 
+[RagTag, ntJoin]
+- 둘 다 컨티그를 근연종 게놈의 염색체 순서대로 놓고 스캐폴드로 잇습니다. 맨 위 목록에는 그 근연종의 게놈(염색체 수준이 가장 좋음)을,
+  [스캐폴딩할 조립 결과]에는 내 조립 결과를 넣으세요. 다듬기와 중복 제거가 끝난 뒤 마지막에 실행합니다. 결과 아래의
+  [RagTag에서 이어서 스캐폴딩]이나 [ntJoin에서 이어서 스캐폴딩]을 누르면 조립 결과 칸이 채워집니다.
+- 순서와 방향은 레퍼런스를 따른 추정이고, 내 게놈에서 직접 잰 것이 아닙니다. 역위나 전좌처럼 두 종이 실제로 다른 곳에서는 틀릴 수
+  있습니다. 염색체 구조를 해석하기 전에 Hi-C나 유전 지도로 확인하고, 논문에는 어떤 레퍼런스를 썼는지 밝히세요.
+- 얼마나 가까운 근연종을 쓸지는 직접 정합니다. 프로그램이 두 서열의 차이를 재서 단계를 고릅니다. 약 0.5% 이하는 아주 가까움,
+  약 3% 이하는 가까움, 그보다 크면 조금 멂입니다. 단계를 직접 고를 수도 있습니다.
+- 조립 결과의 절반도 놓이지 않으면 결과에 주의가 표시됩니다. 더 가까운 레퍼런스를 쓰거나 더 먼 단계를 골라 보세요.
+- RagTag는 minimap2로 정렬하고 레퍼런스를 하나만 씁니다. 레퍼런스가 멀 때 더 많이 놓습니다. 스캐폴드 이름은 레퍼런스 염색체 이름을
+  따라 이름_RagTag가 됩니다. 빈칸은 N 100개씩이고, 길이를 레퍼런스로 추정하게 할 수도 있습니다.
+- ntJoin은 짧은 표지 서열(minimizer)을 비교하며 레퍼런스를 여러 개 함께 쓸 수 있습니다. 스캐폴드 이름은 ntJoin0, ntJoin1 순서입니다.
+  1 Gb 게놈이면 메모리를 "아주 가까움"에서 약 4 GB, "조금 멂"에서 약 10 GB 쓸 것으로 봅니다 (200 Mb에서 잰 값으로 추정).
+- 컨티그는 끊지 않습니다. 두 프로그램 모두 레퍼런스와 어긋나는 곳을 끊을 수 있지만, 종 사이의 실제 차이까지 끊기 때문에 꺼 두었습니다.
+  RagTag는 끊을 곳을 조립에 쓴 리드로 확인할 수 있습니다 (고급 설정).
+- 어떤 컨티그가 어디에 놓였는지는 scaffolds.agp에 있습니다. 놓이지 않은 컨티그는 원래 이름으로 scaffolds.fasta에 남습니다.
+
 [자주 쓰는 설정과 설정 파일]
 - [자주 쓰는 설정]의 [저장…]을 누르면 지금 설정에 이름을 붙여 저장하고, 목록에서 고르면 바로 적용합니다.
   리드 파일과 저장 폴더는 저장하지 않습니다. 작업 수, 스레드 수처럼 자동으로 채워진 값은 직접 고친 것만 저장합니다.
@@ -84,6 +104,8 @@ wtdbg2와 Flye는 스레드를 여러 개 쓰면 실행할 때마다 결과가 �
 - Flye: assembly.fasta
 - Racon: racon_out/racon.fasta
 - purge_dups: purge_dups_out/purged.fasta, 빼낸 서열 haplotigs.fasta, 보고서 coverage.html
+- RagTag: ragtag_out/scaffolds.fasta, scaffolds.agp, confidence.txt
+- ntJoin: ntjoin_out/scaffolds.fasta, scaffolds.agp
 
 [실행이 안 될 때]
 터미널에서 다음을 실행하면 오류 내용이 보입니다.
@@ -100,6 +122,8 @@ wtdbg2와 Flye는 스레드를 여러 개 쓰면 실행할 때마다 결과가 �
 - KMC: GPLv3. https://github.com/refresh-bio/KMC
 - Racon: MIT. https://github.com/isovic/racon
 - purge_dups: MIT. https://github.com/dfguan/purge_dups
+- RagTag: MIT. https://github.com/malonge/RagTag
+- ntJoin: GPLv3. https://github.com/BirolLab/ntJoin (btllib 일부 GPLv3, python-igraph GPLv2 이상, texttable MIT 포함)
 - 함께 쓰는 minimap2, samtools, zlib 등의 라이선스는 앱 안의 Contents/Resources/engines 와 licenses 에 있습니다.
 - Python: PSF License, PySide6/Qt: LGPLv3, psutil, numpy: BSD.
 - Assembly Studio: GPLv3.

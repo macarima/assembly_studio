@@ -9,7 +9,7 @@
 3. `python3 -m ziglang cc -target aarch64-macos.12.0 -O2 macos/launcher.c -s -o BUILD/AssemblyStudio`
 4. `macos/conda.py REPODATA osx-arm64 PYTHON`: conda-forge에서 Python 3.13과 필요한 라이브러리를 내려받습니다
    (REPODATA: https://conda.anaconda.org/conda-forge/osx-arm64/repodata.json.zst).
-5. macOS용 wheel인 PySide6-Essentials 6.9.3, shiboken6 6.9.3, psutil 7.2.2, numpy 2.5.5를 WHEELS에 풀고,
+5. macOS용 wheel인 PySide6-Essentials 6.9.3, shiboken6 6.9.3, psutil 7.2.2, numpy 2.5.5, igraph 1.0.0, texttable 1.7.8를 WHEELS에 풀고,
    conda-forge의 osx-arm64용 `openjdk` 21 패키지도 풉니다. JMODS는 그 안의 `lib/jvm/jmods` 폴더입니다 (FastQC에 필요한 작은 Java를 여기서 만듭니다).
 6. `python3 macos/package.py BUILD PYTHON WHEELS JMODS RCODESIGN OUT arm64 BUSCO_WHEELS BUSCO_PROGRAMS`
    (BUSCO_WHEELS: `pip download --only-binary=:all: --no-deps --platform macosx_11_0_arm64 --platform macosx_10_13_universal2 --python-version 3.13 -r ports/busco/requirements.txt -d BUSCO_WHEELS`)
@@ -27,7 +27,7 @@
 ## Intel 맥 (macOS 12~26)
 
 같은 순서에서 다음만 다릅니다: `macos/build.sh macos-x64 BUILD`, launcher는 `-target x86_64-macos.12.0`, `macos/conda.py REPODATA osx-64 PYTHON`
-(osx-64의 repodata), wheel은 `macosx_10_9_x86_64`(psutil)와 `macosx_10_13_x86_64`(numpy), openjdk는 osx-64용, `python3 macos/package.py BUILD PYTHON WHEELS JMODS RCODESIGN OUT x64`. BUSCO는 넣지 않습니다.
+(osx-64의 repodata), wheel은 `macosx_10_9_x86_64`(psutil), `macosx_10_13_x86_64`(numpy), `macosx_10_15_x86_64`(igraph), openjdk는 osx-64용, `python3 macos/package.py BUILD PYTHON WHEELS JMODS RCODESIGN OUT x64`. BUSCO는 넣지 않습니다.
 
 - 엔진은 SSE4.2와 popcnt까지만 쓰고 AVX는 쓰지 않습니다. macOS 12가 돌아가는 가장 오래된 맥인 2013년 Mac Pro에 AVX2가 없기 때문입니다.
 - `macos/build.sh linux-x64-zig DIR`은 같은 코드를 같은 컴파일러와 libc++로 x86 리눅스용으로 만듭니다. 맥 없이 시험할 때 씁니다.

@@ -24,6 +24,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 """
 
+import sys
 import argparse
 
 import pysam
@@ -40,6 +41,7 @@ def main():
     agp_file = args.agp
     query_file = args.query
 
+    sys.stdout.reconfigure(newline="\n")
     fai = pysam.FastaFile(query_file)
     agp = AGPFile(agp_file, mode="r")
 

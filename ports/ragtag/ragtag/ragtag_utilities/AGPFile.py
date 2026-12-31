@@ -246,7 +246,7 @@ class AGPFile:
 
     def write(self):
         """ Write the agp contents to a file. """
-        with open(self.fname, "w") as f:
+        with open(self.fname, "w", newline="\n") as f:
             if self._comment_lines:
                 f.write("\n".join(self._comment_lines) + "\n")
             if self._objects:

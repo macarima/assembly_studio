@@ -16,6 +16,8 @@
 | 다듬기 | [NextPolish](https://github.com/Nextomics/NextPolish) | 조립 결과 다듬기 (짧은/긴 리드) | 1.4.1 | GPLv3 |
 | 다듬기 | [Racon](https://github.com/isovic/racon) | 롱리드로 빠르게 다듬기 | 1.5.0 | MIT |
 | 후처리/스캐폴딩 | [purge_dups](https://github.com/dfguan/purge_dups) | 이배체 조립 결과에서 haplotig와 겹침을 리드 깊이로 찾아 빼기 | 1.2.6 | MIT |
+| | [RagTag](https://github.com/malonge/RagTag) | 근연종 게놈에 정렬해 컨티그를 순서대로 이어 스캐폴드 만들기 | 2.1.1 | MIT |
+| | [ntJoin](https://github.com/BirolLab/ntJoin) | 같은 일을 minimizer로, 레퍼런스 여러 개도 가능 | 1.1.7 | GPLv3 |
 | 게놈 평가 | [BUSCO](https://gitlab.com/ezlab/busco) | 게놈, 단백질, 전사체의 완성도 평가 (Windows와 Apple silicon) | 6.1.0 | MIT |
 | 게놈 평가 | [miniprot](https://github.com/lh3/miniprot), [MetaEuk](https://github.com/soedinglab/metaeuk), [Prodigal](https://github.com/hyattpd/Prodigal), [Augustus](https://github.com/Gaius-Augustus/Augustus) | BUSCO에 필요한 유전자 찾기 | 0.18, 7, 2.6.3, 3.6.0 | MIT, GPLv3, GPLv3, Artistic |
 
@@ -25,10 +27,11 @@
 
 - 리드 파일을 끌어다 놓고 리드 종류와 게놈 크기만 정하면, 컴퓨터 사양에 맞는 작업 수와 스레드 수를 채워 줍니다.
 - 중지하거나 오류로 멈춘 작업은 같은 저장 폴더에서 이어서 실행합니다.
-- 한 단계가 끝나면 버튼 하나로 결과를 다음 프로그램에 넘깁니다. 예: fastp에서 FastQC로, 조립 결과를 NextPolish, Racon, purge_dups로.
+- 한 단계가 끝나면 버튼 하나로 결과를 다음 프로그램에 넘깁니다. 예: fastp에서 FastQC로, 조립 결과를 NextPolish, Racon, purge_dups, RagTag, ntJoin으로.
 - BUSCO: ODB 데이터셋을 메뉴에서 받고, 여러 작업을 차례로 실행하고, 결과를 HTML 리포트로 저장합니다. 조립 결과는 버튼 하나로 BUSCO에 넘깁니다.
 - 전처리 프로그램의 보고서는 인터넷 없이 브라우저에서 열립니다.
 - purge_dups: 리드 깊이 그래프에서 기준값을 확인하고, 정렬을 다시 하지 않고 다른 기준값을 시험할 수 있습니다.
+- RagTag와 ntJoin: 레퍼런스가 얼마나 가까운지 재서 설정을 골라 줍니다.
 - 자주 쓰는 설정을 이름 붙여 저장하고, 직접 쓴 `run.cfg`(NextDenovo, NextPolish)를 불러옵니다.
 - 화면을 한국어와 영어로 바꿀 수 있습니다.
 - 프로그램마다 예제 데이터가 들어 있어 바로 시험할 수 있습니다.

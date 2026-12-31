@@ -1,11 +1,11 @@
 #!/bin/bash
-# build.sh TARGET OUT [TOOL...]: builds the engines from ports/{nextdenovo,nextpolish,wtdbg2,flye,fastp,racon,genomescope,purge_dups,busco} into OUT/<tool>/{bin,lib}
+# build.sh TARGET OUT [TOOL...]: builds the engines from ports/{nextdenovo,nextpolish,wtdbg2,flye,fastp,racon,genomescope,purge_dups,ragtag,ntjoin,busco} into OUT/<tool>/{bin,lib}
 #   TARGET: macos-arm64, macos-x64 (cross-compiled, needs: pip install ziglang),
 #           linux-arm64 (same code and compiler for tests under qemu), linux-x64-zig (same code and compiler as macos-x64),
 #           linux-x64 (gcc, reference)
 #   X86CPU: processor for the x64 targets of zig (default x86_64_v2 = up to SSE4.2 and popcnt, no AVX: the 2013 Mac Pro has no AVX2, Rosetta may lack AVX)
 set -eo pipefail; CLANG=
-T=$1; T0=$1; mkdir -p "$2"; OUT=$(cd "$2" && pwd); shift 2; TOOLS=${*:-zlib nextdenovo nextpolish wtdbg2 flye fastp racon genomescope purge_dups}
+T=$1; T0=$1; mkdir -p "$2"; OUT=$(cd "$2" && pwd); shift 2; TOOLS=${*:-zlib nextdenovo nextpolish wtdbg2 flye fastp racon genomescope purge_dups ragtag ntjoin}
 M=$(cd "$(dirname "$0")" && pwd); S=$(dirname "$M")/ports; ZIG="python3 -m ziglang"
 case $T in
 macos-arm64) CC="$ZIG cc -target aarch64-macos.12.0 -mcpu=apple_m1"; CXX="${CC/ cc / c++ }"; AR="$ZIG ar"; ARM=1; SH="-dynamiclib";;
@@ -146,6 +146,16 @@ b_purge_dups() {
 	cd "$S/purge_dups"; local PROGRAMS e src; . ./programs.sh
 	while read -r e src; do exe purge_dups/bin/$e -O2 -DDEBUG $src; done <<< "$PROGRAMS" | par
 	[ -f "$OUT/wtdbg2/bin/minimap2" ] && cp "$OUT/wtdbg2/bin/minimap2" "$OUT/purge_dups/bin/" || echo "build wtdbg2 first: purge_dups uses its minimap2" >&2
+}
+b_ragtag() {
+	mkdir -p "$OUT/ragtag/bin"
+	[ -f "$OUT/wtdbg2/bin/minimap2" ] && [ -f "$OUT/nextpolish/bin/samtools" ] && cp "$OUT/wtdbg2/bin/minimap2" "$OUT/nextpolish/bin/samtools" "$OUT/ragtag/bin/" || echo "build wtdbg2 and nextpolish first: RagTag uses their minimap2 and samtools" >&2
+}
+b_ntjoin() {
+	cd "$S/ntjoin"; mkdir -p "$O/nj"
+	$CXX -std=c++17 -O3 $W $DEF -Isrc -Dmain=tool_main -c src/indexlr.cpp -o "$O/nj/indexlr.o"
+	entry nj; link_cxx ntjoin/bin/indexlr nj
+	[ -f "$OUT/wtdbg2/bin/minimap2" ] && cp "$OUT/wtdbg2/bin/minimap2" "$OUT/ntjoin/bin/" || echo "build wtdbg2 first: ntJoin uses its minimap2" >&2
 }
 # only bbstats, augustus and etraining; ports/busco/mac/README.md says where the other programs of BUSCO come from
 b_busco() {

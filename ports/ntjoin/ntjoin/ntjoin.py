@@ -175,11 +175,11 @@ class Ntjoin:
 
         return paths
 
-    def load_minimizers(self, repeat_bf=False):
+    def load_minimizers(self):
         "Load in minimizers for ntJoin scaffolding mode"
         weights = {}  # Dictionary: assembly -> weight
         for assembly in self.args.FILES:
-            mxs_info, mxs = ntjoin_utils.read_minimizers(assembly, repeat_bf)
+            mxs_info, mxs = ntjoin_utils.read_minimizers(assembly)
             self.list_mx_info[assembly] = mxs_info
             self.list_mxs[assembly] = mxs
             weights[assembly] = self.weights_list.pop(0)
@@ -200,8 +200,9 @@ class Ntjoin:
         # Build a graph: Nodes = mx; Edges between adjacent mx in the assemblies
         self.graph = ntjoin_utils.build_graph(list_mxs, self.weights)
 
-        # Print the DOT graph
-        self.print_graph(self.graph)
+        # Print the DOT graph; a large file, so only on request
+        if self.args.dot:
+            self.print_graph(self.graph)
 
 
     def ntjoin_find_paths(self):

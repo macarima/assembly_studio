@@ -18,6 +18,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 - `tests/folders.py`: output folders when one tool follows another. Needs no engines, like `language.py`
 - `tests/resources.py`: the suggested jobs, threads and memory for several computers, and when a run is stopped for lack of memory. Needs no engines and also runs on Linux.
 - `tests/memory_guard.py`: a run stops when memory runs short, and no engine is left running (Windows). The PC only pretends to be short of memory.
+- `tests/busco.py`: BUSCO's own test genomes and the hand-over of an assembly. It needs a folder with the datasets `bacteria_odb12.2` and `eukaryota_odb12.2`
 - `tests/language.py`: switching between Korean and English, and missing translations. Needs no engines and also runs on Linux: `QT_QPA_PLATFORM=offscreen python3 tests/language.py app`
 - `macos/intel-test/`: a test kit to run by hand on a Mac without Claude. The reference MD5 values for a fixed number of threads are in `evaluate.py`.
 
@@ -33,6 +34,22 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 | wtdbg2 | 1 | about 301 kb |
 | Flye | 4 | about 417 kb |
 | Racon | 2 | 111,285 bp (MD5 `20f15920`, with any number of threads) |
+
+## What was checked in 0.4 (2026-12-30)
+
+BUSCO was compared with the original BUSCO 6.1.0 and its original Perl scripts on Linux. The table of all genes was the same in every case:
+
+| Input | Dataset | Gene finder | Result |
+|---|---|---|---|
+| Yeast, whole genome | eukaryota_odb12.2 | Augustus | C:96.0%, n:125 |
+| Yeast, seven chromosomes | eukaryota_odb12.2 | Augustus | C:28.8%, n:125 |
+| `eukaryota.fna` of the examples | eukaryota_odb12.2 | miniprot | C:7.2%, F:0.8%, n:125, E:22.2% |
+| `bacteria.fna` in pieces of 3 kb, as a transcriptome | bacteria_odb12.2 | tblastn | C:17.2%, F:4.3%, n:116 |
+
+- Windows package under Wine 9: Prodigal, miniprot, MetaEuk and Augustus through the window, in a folder with Korean letters and spaces. With Augustus the table and the gene sequences were the same as on Linux.
+- MacBook M1 (macOS 26.3.1): Prodigal, miniprot, MetaEuk and Augustus (165 s for the seven chromosomes) and the automatic choice of a dataset, with SEPP, through the window. The tables of miniprot and Augustus were the same as on Linux. The automatic choice stayed at bacteria_odb12.2, so the download of a closer dataset was not tested. The last two fixes were tested in a patched copy of the app, not in the final ZIP.
+- Augustus stops on the small `eukaryota.fna` with a message, because it finds too few genes to learn from. The original stops there too.
+- The other eight programs were not changed and not tested again.
 
 ## What was checked in 0.3.1 (2026-12-30)
 

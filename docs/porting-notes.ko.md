@@ -38,6 +38,19 @@
 - AVX2로 컴파일한 오브젝트는 맨 뒤에 링크합니다. 링커가 겹치는 인라인 함수의 첫 번째 것을 남기므로, 앞에 두면 AVX2가 없는 컴퓨터에서 멈춥니다.
 - Windows에서 `stat()`은 한글 경로를 찾지 못합니다. `ports/common/utf8_stat.h`를 씁니다.
 
+## BUSCO
+
+- BUSCO는 여러 작업을 차례로 돌리므로 화면을 따로 만들었습니다 (`app/studio/busco/`). `ports/busco/busco`는 원본 Python 코드이고, Windows와 Mac에서 달라지는 부분은 `_portable.py`에 모았습니다: 프로세스 대신 스레드, 하드 링크, LF 줄 끝, 임시 파일 이름. 리눅스에서 `BUSCO_THREADS=1`로 실행하면 같은 길을 타므로 대부분을 리눅스에서 시험할 수 있습니다.
+- `bbstats`는 Java 프로그램 `stats.sh`를 대신합니다. MetaEuk는 단계를 셸 스크립트로 실행해서, Windows에는 작은 BusyBox를 `sh.exe`로 넣었습니다.
+- Augustus: Perl 스크립트 `gff2gbSmallDNA.pl`과 `new_species.pl`은 `_augustus_scripts.py`가 대신하며 결과가 같습니다. `optimize_augustus.pl`(BUSCO의 `--long`)은 옮기지 않았습니다.
+- Augustus는 학습한 값을 자기 설정 폴더에 씁니다. 그래서 실행마다 저장 폴더 안에 복사본(`augustus_config`, 끝나면 지움)을 만들고, 필요한 종만 `species.zip`에서 풉니다.
+- Augustus의 결과는 C 라이브러리의 난수와 값이 같은 항목의 순서에 따라 달라집니다. `glibc_rand.h`와 `stable_qsort.c`가 리눅스와 같은 값을 줍니다.
+- Augustus의 `pp_scoring.cc`는 map의 첫 항목보다 앞으로 반복자를 옮겼습니다. GCC 라이브러리에서는 넘어가지만 clang 라이브러리에서는 죽습니다. 패치에서 고쳤습니다.
+- BLAST는 경로에 빈칸이 있으면 파일 이름이 둘인 것으로 봅니다. 그래서 저장 폴더에서 실행하고 상대 경로를 줍니다. `makeblastdb`는 마지막에 전체 경로로 결과를 확인하다가, 데이터베이스가 온전한데도 오류를 냅니다. BUSCO가 이 오류 하나만 받아들입니다.
+- BLAST는 `BLAST_USAGE_REPORT=false`가 없으면 실행할 때마다 NCBI에 알립니다. 여기서는 끄고 실행합니다.
+- Windows용 BLAST 옆에 있는 NCBI의 manifest 파일을 바꿔서, 경로에 한글이 있어도 됩니다.
+- SEPP와 pplacer는 Windows용이 없습니다. 그래서 Windows의 자동 선택은 세균, 고세균, 진핵생물 데이터셋만 비교합니다.
+
 ## 실행마다 달라지는 결과
 
 리눅스 원본도 마찬가지입니다. 비교할 때는 스레드 수를 고정하세요.

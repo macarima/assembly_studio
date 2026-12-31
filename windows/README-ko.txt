@@ -1,5 +1,5 @@
-Assembly Studio 0.3.1 (Windows 10/11, 64비트)
-리드 전처리, 게놈 조립, 다듬기(Polishing) 프로그램을 창 하나에서 골라 실행합니다. 설치나 WSL은 필요 없습니다.
+Assembly Studio 0.4 (Windows 10/11, 64비트)
+리드 전처리, 게놈 조립, 다듬기(Polishing), 완성도 평가 프로그램을 창 하나에서 골라 실행합니다. 설치나 WSL은 필요 없습니다.
 
 [실행]
 1. ZIP 파일의 압축을 모두 풉니다. (예: D:\AssemblyStudio)
@@ -7,10 +7,11 @@ Assembly Studio 0.3.1 (Windows 10/11, 64비트)
    "Windows의 PC 보호" 창이 뜨면 [추가 정보] > [실행]을 누르세요. 코드 서명이 없어서 나오는 창입니다.
 
 [프로그램]
-왼쪽 목록이 작업 순서대로 세 부분으로 나뉘어 있습니다.
+왼쪽 목록이 작업 순서대로 네 부분으로 나뉘어 있습니다.
 - 전처리: fastp (숏리드 정리), FastQC (리드 품질 검사), GenomeScope (k-mer로 게놈 크기와 이형접합도 추정)
 - 조립: NextDenovo, wtdbg2, Flye (롱리드)
 - 다듬기: NextPolish (숏리드, 롱리드), Racon (롱리드)
+- 게놈 평가: BUSCO (게놈, 단백질, 전사체의 완성도)
 한 단계가 끝나면 결과 아래의 버튼으로 다음 프로그램에 결과를 넘길 수 있습니다.
 
 [언어]
@@ -41,6 +42,16 @@ wtdbg2와 Flye는 스레드를 여러 개 쓰면 실행할 때마다 결과가 �
 - Racon은 리드 전체를 메모리에 올립니다. 압축을 푼 리드 크기의 2~3배 정도 메모리가 필요합니다.
 - 큰 게놈은 아직 시험하지 않았습니다.
 - 프로그램 폴더 경로에 한글이 있으면 FastQC용 Java(약 50 MB)를 %LOCALAPPDATA%\AssemblyStudio 에 한 번 복사해 씁니다.
+
+[BUSCO]
+- 먼저 [ODB 데이터셋] 탭에서 데이터셋을 받으세요. 분석할 생물에 가장 가까운 분류를 고릅니다. 이미 받아 둔 데이터가 있으면
+  [직접 받은 데이터 위치 지정 (폴더)…]을 누르세요. BUSCO Studio에서 쓰던 데이터셋과 작업 목록은 그대로 가져오므로 BUSCO Studio는 더 필요 없습니다.
+- 왼쪽에서 작업을 추가하고 [시작]을 누르면 위에서부터 차례로 실행합니다. 여러 작업의 결과를 HTML 리포트 하나로 저장할 수 있습니다.
+- 조립이나 다듬기 결과 아래의 [BUSCO로 완성도 평가]를 누르면 작업 칸이 채워집니다.
+- [자동 선택]은 세균, 고세균, 진핵생물 데이터셋을 비교합니다. 논문에 쓸 결과는 가장 가까운 분류를 직접 골라 분석하세요.
+- 진핵생물 유전자는 miniprot으로 찾습니다. 고급 설정에서 MetaEuk나 Augustus를 고를 수 있습니다. Augustus는 훨씬 오래 걸립니다.
+- 시험: examples\busco\bacteria.fna 를 bacteria_odb12.2로 분석하면 C:20.7%, eukaryota.fna 를 eukaryota_odb12.2로 분석하면 C:7.2%가 나옵니다.
+  게놈의 작은 조각이라 값이 낮은 것이 정상입니다.
 
 [자주 쓰는 설정과 설정 파일]
 - [자주 쓰는 설정]의 [저장…]을 누르면 지금 설정에 이름을 붙여 저장하고, 목록에서 고르면 바로 적용합니다.
@@ -75,5 +86,8 @@ diagnose.cmd 를 실행하면 오류 내용이 보입니다.
 - KMC: GPLv3. https://github.com/refresh-bio/KMC
 - Racon: MIT. https://github.com/isovic/racon
 - 함께 쓰는 minimap2, samtools 등의 라이선스는 engines\ 아래 각 폴더에 있습니다.
-- Python: PSF License, PySide6/Qt: LGPLv3, psutil, numpy: BSD.
+- BUSCO: MIT. https://gitlab.com/ezlab/busco   miniprot: MIT, MetaEuk, Prodigal: GPLv3, HMMER: BSD
+- Augustus: Artistic License. https://github.com/Gaius-Augustus/Augustus   NCBI BLAST+: public domain
+- sh.exe (Windows용 BusyBox): GPLv2, 소스는 source\busybox-w32-src.zip
+- Python: PSF License, PySide6/Qt: LGPLv3, psutil, numpy, pandas: BSD, Biopython: BSD, requests: Apache 2.0.
 - Assembly Studio: GPLv3.

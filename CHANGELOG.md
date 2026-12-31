@@ -4,6 +4,14 @@ English | [한국어](CHANGELOG.ko.md)
 
 The three packages (Windows, macOS Apple silicon, macOS Intel) share the same version number and the same features from 0.2.3 on.
 
+## 0.4 (2026-12-30)
+- New section "Genome assessment" with BUSCO 6.1.0 (Windows and Apple silicon; the Intel version does not have it yet). It takes over BUSCO Studio, which ends with 0.2.1: menu for ODB datasets, job queue, HTML report, now in Korean and English.
+- [Assess with BUSCO] below the result of an assembly or polishing run hands it to BUSCO.
+- BUSCO can predict genes with Augustus 3.6.0 (advanced settings). miniprot stays the default. On a Mac this needs macOS 14 or later. BUSCO's option `--long` is not offered.
+- Windows: BUSCO can also check transcriptomes of prokaryotes.
+- Datasets, folders and the list of jobs of BUSCO Studio are taken over at the first start.
+- The other eight programs are the same as in 0.3.1.
+
 ## 0.3.1 (2026-12-30)
 - [Continue in ...] below a result fills in a new output folder for the next program, inside the folder of the earlier run.
 - If the chosen output folder holds results of another program, or results that the new run reads, the app offers a new folder inside it.

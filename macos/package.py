@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""package.py BUILD PYTHON WHEELS JMODS RCODESIGN OUT [arm64|x64]: puts AssemblyStudio.app together on Linux.
+"""package.py BUILD PYTHON WHEELS JMODS RCODESIGN OUT x64 | arm64 BUSCO_WHEELS BUSCO_PROGRAMS: puts AssemblyStudio.app together on Linux.
 
 BUILD: macos-arm64 or macos-x64 output of build.sh; PYTHON: unpacked conda-forge python 3.13 for osx-arm64 or osx-64 with its libraries;
 WHEELS: folder with the unpacked wheels of PySide6-Essentials, shiboken6, psutil and numpy;
 JMODS: jmods folder of a JDK 21 for the Mac, see ports/fastqc/build.sh; RCODESIGN: from "cargo install apple-codesign"
+BUSCO_WHEELS: see ports/busco/pylib.sh; BUSCO_PROGRAMS: made by ports/busco/mac/programs.py. The version for Intel has no BUSCO.
 """
 import glob
 import os
@@ -13,7 +14,7 @@ import struct
 import subprocess
 import sys
 
-VERSION = '0.3.1'
+VERSION = '0.4'
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.dirname(HERE)
 build, py, wheels, jmods, rcodesign, out = map(os.path.abspath, sys.argv[1:7])
@@ -21,7 +22,7 @@ app = os.path.join(out, 'AssemblyStudio.app')
 res = os.path.join(app, 'Contents', 'Resources')
 rt = os.path.join(res, 'runtime')
 site = os.path.join(rt, 'lib', 'python3.13', 'site-packages')
-ARCH = sys.argv[7] if len(sys.argv) > 7 else 'arm64'
+ARCH = sys.argv[7]
 CPU = {'arm64': 0x0100000C, 'x64': 0x01000007}[ARCH]
 
 
@@ -85,6 +86,10 @@ copy(os.path.join(Q, 'Qt', 'translations', 'qtbase_ko.qm'), os.path.join(q, 'Qt'
 
 # engines, examples, window
 subprocess.check_call([os.path.join(HERE, 'install_engines.sh'), build, res, jmods])
+if ARCH == 'arm64':
+    subprocess.check_call([os.path.join(SRC, 'ports', 'busco', 'install_engine.sh'), os.path.join(res, 'engines', 'busco'), *sys.argv[8:10]])
+    for n in ('bacteria', 'eukaryota'):
+        copy(os.path.join(SRC, 'ports', 'busco', 'test_data', n, 'genome.fna'), os.path.join(res, 'examples', 'busco', n + '.fna'))
 for d in ('main.py', 'studio'):
     s = os.path.join(SRC, 'app', d)
     if os.path.isdir(s):
@@ -110,7 +115,7 @@ with open(os.path.join(app, 'Contents', 'Info.plist'), 'wb') as f:
 for d, _, files in os.walk(app):
     for n in files:
         p = os.path.join(d, n)
-        os.chmod(p, 0o644)
+        os.chmod(p, 0o755 if n == 'run_sepp' else 0o644)
         if is_macho(p):
             thin(p)
             os.chmod(p, 0o755)

@@ -2,7 +2,7 @@
 
 English | [한국어](README.ko.md)
 
-A desktop app for Windows and macOS that runs everything from read preprocessing to long-read genome assembly and polishing from one window. Unpack it and start: no WSL, no virtual machine, no installation.
+A desktop app for Windows and macOS that runs everything from read preprocessing to long-read genome assembly, polishing and assessment from one window. Unpack it and start: no WSL, no virtual machine, no installation.
 
 | Step | Program | What it does | Original version | License |
 |---|---|---|---|---|
@@ -15,14 +15,17 @@ A desktop app for Windows and macOS that runs everything from read preprocessing
 | Assembly | [Flye](https://github.com/mikolmogorov/Flye) | Long-read assembly | 2.9.7 | BSD-3-Clause |
 | Polishing | [NextPolish](https://github.com/Nextomics/NextPolish) | Polishes an assembly (short and long reads) | 1.4.1 | GPLv3 |
 | Polishing | [Racon](https://github.com/isovic/racon) | Fast polishing with long reads | 1.5.0 | MIT |
+| Assessment | [BUSCO](https://gitlab.com/ezlab/busco) | Completeness of a genome, protein set or transcriptome (Windows and Apple silicon) | 6.1.0 | MIT |
+| Assessment | [miniprot](https://github.com/lh3/miniprot), [MetaEuk](https://github.com/soedinglab/metaeuk), [Prodigal](https://github.com/hyattpd/Prodigal), [Augustus](https://github.com/Gaius-Augustus/Augustus) | Find the genes for BUSCO | 0.18, 7, 2.6.3, 3.6.0 | MIT, GPLv3, GPLv3, Artistic |
 
-The current version is **0.3.1**. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+The current version is **0.4**. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 
 - Drop your read files, set read type and genome size, and the app fills in jobs and threads that suit your computer.
 - A run that was stopped or failed resumes from the same output folder.
 - One button hands a finished result to the next program, for example from fastp to FastQC, or an assembly to NextPolish or Racon.
+- BUSCO: download ODB datasets from a menu, queue several jobs, and save the results as an HTML report. An assembly goes to BUSCO with one button.
 - Reports of the preprocessing programs open in the browser without internet.
 - Save settings you use often under a name, and load your own `run.cfg` (NextDenovo, NextPolish).
 - The window is available in Korean and English.
@@ -53,6 +56,7 @@ The manuals in the archives explain how to start the app and where the results a
 ```
 app/        the window (Python, PySide6), the same source for all systems
   studio/assemblers/   form and start of each program
+  studio/busco/        page of BUSCO: datasets, job queue, report
 ports/      source of the programs, changed to run on Windows and macOS
   <program>/win/       compatibility code and build scripts for Windows
 windows/    Windows launcher, build and packaging scripts, manuals

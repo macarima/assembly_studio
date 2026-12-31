@@ -38,6 +38,19 @@ To work on the window alone from the source folder, set `STUDIO_ROOT` to an unpa
 - Objects compiled for AVX2 are linked last. The linker keeps the first copy of a shared inline function, so if they came first the program would crash on computers without AVX2.
 - `stat()` on Windows does not find paths with Korean letters. Use `ports/common/utf8_stat.h`.
 
+## BUSCO
+
+- BUSCO has its own page (`app/studio/busco/`), because it works through a list of jobs. `ports/busco/busco` is the original Python code; `_portable.py` holds what differs on Windows and the Mac: threads instead of a process pool, hard links, LF line ends, names of temporary files. With `BUSCO_THREADS=1` Linux takes the same way, so most of it can be tested there.
+- `bbstats` replaces the Java program `stats.sh`. MetaEuk runs its steps as shell scripts, for which Windows gets a small BusyBox as `sh.exe`.
+- Augustus: `_augustus_scripts.py` replaces the Perl scripts `gff2gbSmallDNA.pl` and `new_species.pl`; the output is the same. `optimize_augustus.pl` (BUSCO's `--long`) was not ported.
+- Augustus writes what it learns into its configuration folder. Every run gets a copy in its output folder (`augustus_config`, removed at the end), with the species that it needs from `species.zip`.
+- The results of Augustus depend on the random numbers of the C library and on the order of equal records, so `glibc_rand.h` and `stable_qsort.c` give the ones of Linux.
+- `pp_scoring.cc` of Augustus moved an iterator before the first element of a map. GCC's library forgives it, clang's crashes; the patch fixes it.
+- BLAST takes a space in a path for the start of another file. It runs in the output folder and gets relative paths. `makeblastdb` still checks its result with the whole path and then reports an error although the database is complete; BUSCO accepts this one error.
+- BLAST reports each use to NCBI unless `BLAST_USAGE_REPORT=false` is set, as it is here.
+- NCBI's manifest files next to the Windows programs are replaced, so that paths may have Korean letters.
+- SEPP and pplacer do not exist for Windows. There the automatic choice compares only the datasets of bacteria, archaea and eukaryotes.
+
 ## Results that change from run to run
 
 The originals on Linux do the same. Fix the number of threads when comparing.

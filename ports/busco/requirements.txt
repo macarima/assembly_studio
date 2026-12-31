@@ -1,0 +1,11 @@
+# Python packages of BUSCO, on top of numpy, which GenomeScope brings; see pylib.sh
+pandas==2.3.3
+biopython==1.89
+requests==2.34.2
+charset-normalizer==3.5.3
+idna==3.22
+urllib3==2.8.1
+certifi==2026.11.20
+python-dateutil==4.0.0
+pytz==2026.6
+tzdata==2026.6

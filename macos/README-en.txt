@@ -1,5 +1,5 @@
-Assembly Studio 0.3.1 (macOS 12 or later, Apple silicon M1/M2/M3/M4...)
-Runs programs for read preprocessing, genome assembly and polishing from one window. No installation and no virtual machine needed.
+Assembly Studio 0.4 (macOS 12 or later, Apple silicon M1/M2/M3/M4...)
+Runs programs for read preprocessing, genome assembly, polishing and assessment from one window. No installation and no virtual machine needed.
 
 [Start]
 1. Move AssemblyStudio.app to the Applications folder and double-click it.
@@ -11,10 +11,11 @@ Runs programs for read preprocessing, genome assembly and polishing from one win
 3. macOS asks before the app uses files in Documents, Downloads or on external disks. Click Allow.
 
 [Programs]
-The list on the left has three sections, in the order of the work.
+The list on the left has four sections, in the order of the work.
 - Preprocessing: fastp (cleans short reads), FastQC (checks read quality), GenomeScope (genome size and heterozygosity from k-mers)
 - Assembly: NextDenovo, wtdbg2, Flye (long reads)
 - Polishing: NextPolish (short and long reads), Racon (long reads)
+- Genome assessment: BUSCO (completeness of a genome, protein set or transcriptome)
 When a step is done, buttons below the result hand it to the next program.
 
 [Language]
@@ -50,6 +51,17 @@ With several threads, wtdbg2 and Flye give a slightly different result in each r
   always look at the plots of the report.
 - Racon keeps all reads in memory: about 2 to 3 times the size of the unpacked reads.
 - Large genomes have not been tested yet.
+
+[BUSCO]
+- First download a dataset in the [ODB datasets] tab. Choose the lineage closest to your organism. If you have datasets already,
+  click [Use datasets in a folder…]. Datasets and jobs of BUSCO Studio are taken over; BUSCO Studio is no longer needed.
+- Add jobs on the left and press [Start]: they run from top to bottom. Results of several jobs can be saved as one HTML report.
+- [Assess with BUSCO] below the result of an assembly or polishing run fills in the job.
+- [Automatic] finds the closest lineage and downloads its dataset during the run.
+- Genes of eukaryotes are found with miniprot. MetaEuk and Augustus are in the advanced settings. Augustus takes much longer. Augustus needs macOS 14 or later.
+- To test: examples/busco/bacteria.fna with bacteria_odb12.2 gives C:20.7%, eukaryota.fna with eukaryota_odb12.2 gives C:7.2%.
+  These are small pieces of genomes, so the low values are right.
+  They are in Contents/Resources/examples inside the app.
 
 [Saved settings and setting files]
 - [Save…] under [Saved settings] saves the current settings under a name; choose the name in the list to apply them.
@@ -87,5 +99,8 @@ The programs were changed to run on the Mac. Their complete changed source is in
 - KMC: GPLv3. https://github.com/refresh-bio/KMC
 - Racon: MIT. https://github.com/isovic/racon
 - The licenses of minimap2, samtools, sse2neon, zlib and others are in Contents/Resources/engines and licenses inside the app.
-- Python: PSF License, PySide6/Qt: LGPLv3, psutil, numpy: BSD.
+- BUSCO: MIT. https://gitlab.com/ezlab/busco   miniprot: MIT, MetaEuk, Prodigal: GPLv3, HMMER: BSD
+- Augustus: Artistic License. https://github.com/Gaius-Augustus/Augustus   NCBI BLAST+: public domain
+- SEPP, pplacer, GSL: GPLv3 (from bioconda and conda-forge)
+- Python: PSF License, PySide6/Qt: LGPLv3, psutil, numpy, pandas: BSD, Biopython: BSD, requests: Apache 2.0.
 - Assembly Studio: GPLv3.

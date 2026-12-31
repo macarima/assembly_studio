@@ -3,6 +3,8 @@
 T('한국어', 'English') gives the text in the current language. Texts that stay on the screen go through say() or
 follow() instead, so that they change at once when the user picks the other language, also during a run.
 """
+import shiboken6
+
 LANGUAGES = (('ko', '한국어'), ('en', 'English'))
 
 _now = 'ko'
@@ -33,5 +35,9 @@ def set_language(code):
     if code not in dict(LANGUAGES):
         raise ValueError(code)
     _now = code
-    for write in list(_live.values()):
-        write()
+    for key, write in list(_live.items()):
+        owner = key[0] if isinstance(key, tuple) else key
+        if isinstance(owner, shiboken6.Object) and not shiboken6.isValid(owner):
+            _live.pop(key, None)  # Qt has deleted this part of the window
+        else:
+            write()

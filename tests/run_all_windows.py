@@ -22,7 +22,7 @@ def run(name,script,args):
             peak[0]=max(peak[0],c); peak[1]=max(peak[1],w); time.sleep(.05)
     t=threading.Thread(target=watch); t.start(); s=time.time(); o=p.stdout.read(); p.wait(); t.join()
     print(f'\n===== {name}: exit {p.returncode}, {time.time()-s:.0f} s, peak commit {peak[0]/2**30:.1f} GB, peak RAM {peak[1]/2**30:.1f} GB', {k:round(v/2**30,1) for k,v in peak[2].items() if v>2**29}); print(o,flush=True)
-for tool in ('fastp','fastqc','genomescope','racon','nextdenovo','nextpolish','wtdbg2','flye','purge_dups','ragtag','ntjoin'):
+for tool in ('fastp','fastqc','genomescope','racon','nextdenovo','nextpolish','wtdbg2','flye','hifiasm','purge_dups','ragtag','ntjoin'):
     d=os.path.join(out,tool+' 결과'); os.makedirs(d); run(tool,'guiex.py',[d,out,tool])
 d=os.path.join(out,'이어서'); os.makedirs(d); run('nextdenovo -> nextpolish','handoff.py',[d,out])
 d=os.path.join(out,'전처리'); os.makedirs(d); run('fastp -> fastqc, genomescope','preprocess.py',[d,out])

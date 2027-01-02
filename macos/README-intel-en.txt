@@ -14,7 +14,7 @@ Runs programs for read preprocessing, genome assembly, polishing and post-proces
 [Programs]
 The list on the left has four sections, in the order of the work.
 - Preprocessing: fastp (cleans short reads), FastQC (checks read quality), GenomeScope (genome size and heterozygosity from k-mers)
-- Assembly: NextDenovo, wtdbg2, Flye (long reads)
+- Assembly: NextDenovo, wtdbg2, Flye (long reads), hifiasm (HiFi and ONT R10 reads)
 - Polishing: NextPolish (short and long reads), Racon (long reads)
 - Post-processing / Scaffolding: purge_dups (removes duplicated sequence from a diploid assembly, with long reads),
   RagTag and ntJoin (order contigs into scaffolds along a related genome)
@@ -33,6 +33,7 @@ Click [Try the example], choose an output folder and click the start button. The
 - NextPolish: 2 contigs, about 111.5 kb
 - wtdbg2: 1 contig, about 301 kb
 - Flye: 4 contigs, about 417 kb
+- hifiasm: 1 contig, 419,332 bp
 - Racon: 2 contigs, about 111.3 kb
 - purge_dups: 2 contigs left of 3, 250,010 bp (simulated data)
 - RagTag: 22 of 24 contigs on 3 scaffolds, 862,668 bp (yeast SK1 along S288C)
@@ -56,6 +57,20 @@ With several threads, wtdbg2 and Flye give a slightly different result in each r
   always look at the plots of the report.
 - Racon keeps all reads in memory: about 2 to 3 times the size of the unpacked reads.
 - Large genomes have not been tested yet.
+
+[hifiasm]
+- For PacBio HiFi reads or ONT R10 simplex reads (FASTQ only). Use NextDenovo, wtdbg2 or Flye for PacBio CLR/RS and ONT R9 reads.
+- About 13x HiFi reads per haplotype or more are needed. Polishing afterwards is usually not needed.
+- [Genome]: with "Diploid or more", primary.fasta holds one copy of the genome, hap1.fasta and hap2.fasta the two haplotypes. Choose
+  "Homozygous, haploid or bacteria" for inbred lines and bacteria; then there is only primary.fasta.
+- hifiasm removes duplicated haplotigs itself. Run purge_dups only if the assembly is still clearly longer than the genome.
+- hifiasm is designed for diploids. With polyploids, set the number of haplotypes (advanced settings), use only primary.fasta and purge
+  it further with purge_dups.
+- Without Hi-C reads, a haplotype file can switch between the two parents. Hi-C reads of the same sample (advanced settings) separate
+  the haplotypes over whole chromosomes. Ultra-long ONT reads help with long repeats.
+- Memory, as published by its authors: 68 GB for maize (2.2 Gb), 114 to 137 GB for human. On a computer with less
+  memory only smaller genomes are possible.
+- Reading BAM files and trio binning with reads of the parents are not offered.
 
 [purge_dups]
 - For assemblies of diploid genomes whose two copies differ: parts assembled twice (haplotigs) and overlapping contig ends are
@@ -107,6 +122,7 @@ With several threads, wtdbg2 and Flye give a slightly different result in each r
 - NextPolish: 01_rundir/genome.nextpolish.fasta
 - wtdbg2: wtdbg2_out/asm.cns.fa
 - Flye: assembly.fasta
+- hifiasm: hifiasm_out/primary.fasta, hap1.fasta, hap2.fasta, graphs asm.*.gfa
 - Racon: racon_out/racon.fasta
 - purge_dups: purge_dups_out/purged.fasta, removed sequence haplotigs.fasta, report coverage.html
 - RagTag: ragtag_out/scaffolds.fasta, scaffolds.agp, confidence.txt
@@ -121,6 +137,7 @@ The programs were changed to run on the Mac. Their complete changed source is in
 - NextDenovo, NextPolish (Copyright Nextomics): GPLv3. https://github.com/Nextomics
 - wtdbg2: GPLv3. https://github.com/ruanjue/wtdbg2
 - Flye: BSD-3-Clause. https://github.com/mikolmogorov/Flye
+- hifiasm: MIT. https://github.com/chhylp123/hifiasm
 - fastp: MIT. https://github.com/OpenGene/fastp
 - FastQC: GPLv3. https://github.com/s-andrews/FastQC (runs on OpenJDK 21, GPLv2 with Classpath Exception)
 - GenomeScope 2.0: Apache 2.0. https://github.com/tbenavi1/genomescope2.0 (R code rewritten in Python)

@@ -13,6 +13,7 @@
 | 조립 | [NextDenovo](https://github.com/Nextomics/NextDenovo) | 긴 리드 교정과 조립 | 2.5.2 | GPLv3 |
 | 조립 | [wtdbg2](https://github.com/ruanjue/wtdbg2) | 빠른 긴 리드 조립 | 2.5 (`b77c565`) | GPLv3 |
 | 조립 | [Flye](https://github.com/mikolmogorov/Flye) | 긴 리드 조립 | 2.9.7 | BSD-3-Clause |
+| 조립 | [hifiasm](https://github.com/chhylp123/hifiasm) | PacBio HiFi·ONT R10 리드를 일배체형별로 조립 | 0.25.0 | MIT |
 | 다듬기 | [NextPolish](https://github.com/Nextomics/NextPolish) | 조립 결과 다듬기 (짧은/긴 리드) | 1.4.1 | GPLv3 |
 | 다듬기 | [Racon](https://github.com/isovic/racon) | 롱리드로 빠르게 다듬기 | 1.5.0 | MIT |
 | 후처리/스캐폴딩 | [purge_dups](https://github.com/dfguan/purge_dups) | 이배체 조립 결과에서 haplotig와 겹침을 리드 깊이로 찾아 빼기 | 1.2.6 | MIT |

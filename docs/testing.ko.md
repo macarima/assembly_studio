@@ -35,6 +35,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 | NextPolish | 2 | 약 111.5 kb |
 | wtdbg2 | 1 | 약 301 kb |
 | Flye | 4 | 약 417 kb |
+| hifiasm | 1 | 419,332 bp (MD5 `74cf7029`, 스레드 수와 무관) |
 | Racon | 2 | 111,285 bp (MD5 `20f15920`, 스레드 수와 무관) |
 | purge_dups | 2 | 250,010 bp (MD5 `0049c617`, 스레드 수와 무관) |
 | RagTag | 스캐폴드 3, 컨티그 2 | 862,668 bp (MD5 `b82903b1`) |
@@ -69,6 +70,16 @@ RagTag 2.1.1과 ntJoin 1.1.7을 Linux에서 bioconda의 원본과 비교했습�
 - Wine 9에서 Windows 패키지를 한글과 공백이 있는 폴더에 두고, 창으로 두 예제와 `tests/scaffold.py`, `tests/language.py`를 실행했습니다.
 - macOS(두 프로세서 모두): ntJoin의 `indexlr`이 컴파일은 되지만 아무것도 실행해 보지 않았습니다.
 - 확인하지 않은 것: 실제 Windows PC, 실제 맥, 200 Mb보다 큰 게놈.
+
+### hifiasm
+
+Linux에서 gcc로 빌드한 원본 0.25.0과 비교했습니다. 리드는 대장균 게놈 일부로 만든 모의 데이터입니다. 하나는 1.5 Mb 이배체(차이 0.8%)에 HiFi·ONT R10과 비슷한 리드, 다른 하나는 두 벌이 똑같은 구간과 30 kb 반복 서열을 넣은 더 어려운 1.06 Mb 이배체에 Hi-C와 초장 리드입니다.
+
+- 여섯 가지 방식에서 컨티그, 그래프, BED, 겹침 파일이 모두 원본과 같았습니다: HiFi, ONT(`--ont`), HiFi+Hi-C, HiFi+초장 리드(`--dual-scaf --telo-m`), 셋 모두, `--primary -l0`. Wine 9에서 돌린 Windows 프로그램과, 맥 버전 컴파일러로 만든 Linux 빌드가 모두 그렇습니다. 일부 `.bin` 파일에는 값을 정하지 않은 바이트가 있어 원본끼리도 실행마다 다릅니다.
+- 예제와 Hi-C 실행은 Apple silicon용 코드를 Linux용으로 빌드해 ARM 에뮬레이터에서 돌려도 같았습니다. 실제 맥에서는 `long double`이 64비트라 Hi-C로 나눈 결과가 조금 다를 수 있습니다.
+- `-f 0`, `-f 28`, `-f 30`은 겹침과 컨티그가 같습니다.
+- 대장균 전체 HiFi 리드(서열 231 Mb, 스레드 4개): 길이 4,642,499 bp의 원형 컨티그 하나, 136초, 메모리 0.62 GB (Wine). Linux의 원본과 결과가 같았습니다.
+- Wine 9의 Windows 창(한글과 빈칸이 든 폴더): 예제, 그리고 Hi-C와 초장 리드를 넣은 이배체. 저장된 리드에서 이어하기와, 저장하던 중에 멈춘 뒤 이어하기.
 
 ## 0.4에서 확인한 것 (2026-12-30)
 
@@ -142,6 +153,7 @@ ONT와 HiFi는 최종 파일이 완전히 같습니다. RS II는 스레드가 �
 ## 아직 시험하지 않은 것
 
 - 수 Mb를 넘는 게놈의 전체 조립
+- 실제 Windows PC와 맥에서의 hifiasm, 큰 게놈에서의 메모리, 실제 이배체 리드, 실제 Hi-C와 초장 리드
 - 실제 Windows PC와 맥에서의 purge_dups, 실제 이배체 리드
 - 실제 Windows PC와 맥에서의 RagTag와 ntJoin
 - 실제 Intel 맥, macOS 12

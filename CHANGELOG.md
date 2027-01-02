@@ -14,6 +14,8 @@ The three packages (Windows, macOS Apple silicon, macOS Intel) share the same ve
 - [Continue in RagTag] and [Continue in ntJoin] below a result fill in the assembly; the scaffolds go on to BUSCO.
 - Not included: RagTag's patch and merge. ntJoin cuts contigs only if this is turned on. Its AGP file now has the gap lengths of the FASTA file where overlaps were trimmed.
 - Manuals: how to get the HTML report of BUSCO in Korean or English.
+- Assembly: added hifiasm 0.25.0, on all three systems. It assembles PacBio HiFi or ONT R10 simplex reads and separates the haplotypes, on request with Hi-C or ultra-long ONT reads. Trio binning is not offered (it needs yak).
+- The size of hifiasm's bloom filter follows the amount of reads. The original always starts with 16 GB, which suits a human genome; the result is the same.
 - The other nine programs are the same as in 0.4.
 
 ## 0.4 (2026-12-30)

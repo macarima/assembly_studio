@@ -35,6 +35,7 @@ AssemblyStudio.app/Contents/Resources/runtime/bin/python3 tests/run_all_macos.py
 | NextPolish | 2 | about 111.5 kb |
 | wtdbg2 | 1 | about 301 kb |
 | Flye | 4 | about 417 kb |
+| hifiasm | 1 | 419,332 bp (MD5 `74cf7029`, with any number of threads) |
 | Racon | 2 | 111,285 bp (MD5 `20f15920`, with any number of threads) |
 | purge_dups | 2 | 250,010 bp (MD5 `0049c617`, with any number of threads) |
 | RagTag | 3 scaffolds, 2 contigs | 862,668 bp (MD5 `b82903b1`) |
@@ -69,6 +70,16 @@ RagTag 2.1.1 and ntJoin 1.1.7 were compared with the originals from bioconda on 
 - Windows package under Wine 9, in a folder with Korean letters and spaces: both examples through the window, `tests/scaffold.py` and `tests/language.py`.
 - macOS, both processors: `indexlr` of ntJoin compiles, but nothing has been run.
 - Not checked: a real Windows PC, a real Mac, genomes larger than 200 Mb.
+
+### hifiasm
+
+hifiasm was compared with the original 0.25.0, built with gcc on Linux. The reads were simulated from parts of the E. coli genome: a diploid of 1.5 Mb (0.8% difference) with HiFi-like and ONT R10-like reads, and a harder one of 1.06 Mb with identical stretches between the two copies, a repeat of 30 kb, Hi-C and ultra-long reads.
+
+- All contigs, graphs, BED files and overlaps were identical to the original's in six modes: HiFi, ONT (`--ont`), HiFi with Hi-C, with ultra-long reads (`--dual-scaf --telo-m`), with both, and `--primary -l0`. Same for the Windows program under Wine 9 and for a Linux build with the compiler of the macOS version. Some `.bin` files hold bytes that were never set; they differ between two runs of the original, too.
+- The example and the run with Hi-C: the same with the code for Apple silicon, built for Linux, on an ARM emulator. On a real Mac `long double` has only 64 bits, so the phasing with Hi-C can differ slightly there.
+- `-f 0`, `-f 28` and `-f 30` give the same overlaps and contigs.
+- Full E. coli HiFi reads (231 Mb of sequence, 4 threads): one circular contig of 4,642,499 bp, in 136 s with 0.62 GB of memory (Wine). Identical to the original on Linux.
+- Windows window under Wine 9, in a folder with Korean letters and spaces: the example, and the diploid with Hi-C and ultra-long reads. Resuming with the saved reads, and after a stop while they were being written.
 
 ## What was checked in 0.4 (2026-12-30)
 
@@ -142,6 +153,7 @@ For ONT and HiFi the final files are identical. For RS II with several threads t
 ## Not tested yet
 
 - Complete assembly of genomes larger than a few Mb
+- hifiasm on a real Windows PC and on a Mac, its memory with large genomes, real reads of a diploid, real Hi-C and ultra-long reads
 - purge_dups on a real Windows PC, on a Mac, and with real reads of a diploid
 - RagTag and ntJoin on a real Windows PC and on a Mac
 - A real Intel Mac, macOS 12

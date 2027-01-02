@@ -38,6 +38,15 @@
 - AVX2로 컴파일한 오브젝트는 맨 뒤에 링크합니다. 링커가 겹치는 인라인 함수의 첫 번째 것을 남기므로, 앞에 두면 AVX2가 없는 컴퓨터에서 멈춥니다.
 - Windows에서 `stat()`은 한글 경로를 찾지 못합니다. `ports/common/utf8_stat.h`를 씁니다.
 
+## hifiasm
+
+- `ports/hifiasm/src`는 hifiasm 0.25.0입니다. 바꾼 것은 두 가지입니다. Windows에서 32비트인 `long`을 `int64_t`나 `long long`으로 바꾸었고(printf 형식 포함), `sys.cpp`가 Windows에서 프로세스의 시간과 메모리를 읽습니다.
+- `port.h`가 모든 소스 앞에 들어갑니다. 256 MB가 넘는 `fread`, `fwrite`를 나누고, 파일을 끝까지 쓰지 못하면 프로그램을 끝내고, `X.bin`은 다 쓸 때까지 `X.bin.part`라는 이름으로 씁니다. hifiasm은 이 파일들에서 이어서 실행하는데, 중간에 잘린 파일을 알아채지 못합니다.
+- Windows: 32 MB 이상의 블록은 wtdbg2의 `wt_malloc`으로 잡아 Linux처럼 제자리에서 늘어납니다.
+- hifiasm은 옵션이 틀려도 코드 0으로 끝납니다. `run_hifiasm.py`가 조립 결과가 있는지 확인합니다.
+- `run_hifiasm.py`가 리드 양에 맞춰 블룸 필터 크기(`-f`)를 정합니다. 기본값 37은 16 GB를 씁니다. 사용자의 추가 옵션이 맨 뒤에 붙어 우선합니다.
+- 결과는 스레드 수에 따라 달라지지 않습니다.
+
 ## purge_dups
 
 - 1.2.6의 C 프로그램 다섯 개를 wtdbg2의 minimap2와 함께 씁니다. `run_purge_dups.py`가 purge_dups 설명서의 순서대로 실행합니다. 원본 스크립트는 작업 관리자 `runner`가 필요합니다.

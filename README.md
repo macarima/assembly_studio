@@ -13,6 +13,7 @@ A desktop app for Windows and macOS that runs everything from read preprocessing
 | Assembly | [NextDenovo](https://github.com/Nextomics/NextDenovo) | Corrects and assembles long reads | 2.5.2 | GPLv3 |
 | Assembly | [wtdbg2](https://github.com/ruanjue/wtdbg2) | Fast long-read assembly | 2.5 (`b77c565`) | GPLv3 |
 | Assembly | [Flye](https://github.com/mikolmogorov/Flye) | Long-read assembly | 2.9.7 | BSD-3-Clause |
+| Assembly | [hifiasm](https://github.com/chhylp123/hifiasm) | Assembles PacBio HiFi or ONT R10 reads into separate haplotypes | 0.25.0 | MIT |
 | Polishing | [NextPolish](https://github.com/Nextomics/NextPolish) | Polishes an assembly (short and long reads) | 1.4.1 | GPLv3 |
 | Polishing | [Racon](https://github.com/isovic/racon) | Fast polishing with long reads | 1.5.0 | MIT |
 | Post-processing / Scaffolding | [purge_dups](https://github.com/dfguan/purge_dups) | Removes haplotigs and overlaps from a diploid assembly by read depth | 1.2.6 | MIT |

@@ -38,6 +38,15 @@ To work on the window alone from the source folder, set `STUDIO_ROOT` to an unpa
 - Objects compiled for AVX2 are linked last. The linker keeps the first copy of a shared inline function, so if they came first the program would crash on computers without AVX2.
 - `stat()` on Windows does not find paths with Korean letters. Use `ports/common/utf8_stat.h`.
 
+## hifiasm
+
+- `ports/hifiasm/src` is hifiasm 0.25.0. Two kinds of changes: `long` became `int64_t` or `long long`, because it has 32 bits on Windows (also in the formats of printf), and `sys.cpp` reads time and memory of the process on Windows.
+- `port.h` is included in front of every source file. It splits `fread` and `fwrite` of more than 256 MB, ends the program when a file could not be written completely, and writes `X.bin` under the name `X.bin.part` until it is complete. hifiasm goes on from these files and does not notice one that was cut off.
+- Windows: blocks of 32 MB and more come from `wt_malloc` of wtdbg2, so that they grow in place as on Linux.
+- hifiasm ends with code 0 after a wrong option. `run_hifiasm.py` checks that the assembly is there.
+- `run_hifiasm.py` chooses the size of the bloom filter (`-f`) from the amount of reads. The default of 37 needs 16 GB. Further options of the user come last, so they win.
+- The results do not depend on the number of threads.
+
 ## purge_dups
 
 - The five C programs of 1.2.6 are used with the minimap2 of wtdbg2. `run_purge_dups.py` runs the steps of the manual of purge_dups; the original script needs the job manager `runner`.

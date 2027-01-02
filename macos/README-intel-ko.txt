@@ -14,7 +14,7 @@ Assembly Studio 0.5 (macOS 12 이상, 인텔 맥)
 [프로그램]
 왼쪽 목록이 작업 순서대로 네 부분으로 나뉘어 있습니다.
 - 전처리: fastp (숏리드 정리), FastQC (리드 품질 검사), GenomeScope (k-mer로 게놈 크기와 이형접합도 추정)
-- 조립: NextDenovo, wtdbg2, Flye (롱리드)
+- 조립: NextDenovo, wtdbg2, Flye (롱리드), hifiasm (HiFi, ONT R10 리드)
 - 다듬기: NextPolish (숏리드, 롱리드), Racon (롱리드)
 - 후처리/스캐폴딩: purge_dups (이배체 조립 결과에 두 번 들어간 서열 빼기, 롱리드 사용),
   RagTag와 ntJoin (근연종 게놈을 따라 컨티그를 순서대로 이어 스캐폴드 만들기)
@@ -33,6 +33,7 @@ Assembly Studio 0.5 (macOS 12 이상, 인텔 맥)
 - NextPolish: 컨티그 2개, 약 111.5 kb
 - wtdbg2: 컨티그 1개, 약 301 kb
 - Flye: 컨티그 4개, 약 417 kb
+- hifiasm: 컨티그 1개, 419,332 bp
 - Racon: 컨티그 2개, 약 111.3 kb
 - purge_dups: 컨티그 3개 중 2개가 남고 250,010 bp (모의 데이터)
 - RagTag: 컨티그 24개 중 22개가 스캐폴드 3개에 놓이고 862,668 bp (효모 SK1을 S288C 순서로)
@@ -55,6 +56,19 @@ wtdbg2와 Flye는 스레드를 여러 개 쓰면 실행할 때마다 결과가 �
   보고서의 그림을 꼭 확인하세요.
 - Racon은 리드 전체를 메모리에 올립니다. 압축을 푼 리드 크기의 2~3배 정도 메모리가 필요합니다.
 - 큰 게놈은 아직 시험하지 않았습니다.
+
+[hifiasm]
+- PacBio HiFi 리드나 ONT R10 simplex 리드(FASTQ만)에 씁니다. PacBio CLR/RS와 ONT R9 리드에는 NextDenovo, wtdbg2, Flye를 쓰세요.
+- 일배체형마다 HiFi 리드가 약 13x 이상 필요합니다. 조립 뒤의 다듬기는 대개 필요 없습니다.
+- [게놈 종류]가 "이배체 이상"이면 primary.fasta에 게놈 한 벌, hap1.fasta와 hap2.fasta에 두 일배체형이 들어갑니다. 순계나 세균은
+  "동형접합, 반수체, 세균"을 고르세요. 이때는 primary.fasta만 나옵니다.
+- 중복된 haplotig는 hifiasm이 스스로 뺍니다. 결과가 게놈보다 뚜렷하게 길 때만 purge_dups를 더 실행하세요.
+- hifiasm은 이배체에 맞춰져 있습니다. 배수체는 일배체형 수(고급 설정)를 정하고, primary.fasta만 써서 purge_dups로 더 정리하세요.
+- Hi-C 리드가 없으면 일배체형 파일 안에서 두 부모의 서열이 중간에 바뀔 수 있습니다. 같은 시료의 Hi-C 리드(고급 설정)를 넣으면 염색체
+  길이로 나눕니다. 초장 ONT 리드는 긴 반복 서열을 푸는 데 도움이 됩니다.
+- 메모리(개발자 공개 수치): 옥수수(2.2 Gb) 68 GB, 사람 114~137 GB. 메모리가 이보다 적은 컴퓨터에서는 더 작은 게놈만 조립할
+  수 있습니다.
+- BAM 파일과 부모 리드를 쓰는 trio 방식은 지원하지 않습니다.
 
 [purge_dups]
 - 두 벌의 서열 차이가 큰 이배체 게놈의 조립 결과에 씁니다. 두 번 조립된 부분(haplotig)과 컨티그 끝의 겹침을 빼서, 조립 결과가
@@ -102,6 +116,7 @@ wtdbg2와 Flye는 스레드를 여러 개 쓰면 실행할 때마다 결과가 �
 - NextPolish: 01_rundir/genome.nextpolish.fasta
 - wtdbg2: wtdbg2_out/asm.cns.fa
 - Flye: assembly.fasta
+- hifiasm: hifiasm_out/primary.fasta, hap1.fasta, hap2.fasta, 그래프 asm.*.gfa
 - Racon: racon_out/racon.fasta
 - purge_dups: purge_dups_out/purged.fasta, 빼낸 서열 haplotigs.fasta, 보고서 coverage.html
 - RagTag: ragtag_out/scaffolds.fasta, scaffolds.agp, confidence.txt
@@ -116,6 +131,7 @@ wtdbg2와 Flye는 스레드를 여러 개 쓰면 실행할 때마다 결과가 �
 - NextDenovo, NextPolish (Copyright Nextomics): GPLv3. https://github.com/Nextomics
 - wtdbg2: GPLv3. https://github.com/ruanjue/wtdbg2
 - Flye: BSD-3-Clause. https://github.com/mikolmogorov/Flye
+- hifiasm: MIT. https://github.com/chhylp123/hifiasm
 - fastp: MIT. https://github.com/OpenGene/fastp
 - FastQC: GPLv3. https://github.com/s-andrews/FastQC (OpenJDK 21, GPLv2 + Classpath Exception으로 실행)
 - GenomeScope 2.0: Apache 2.0. https://github.com/tbenavi1/genomescope2.0 (R 코드를 Python으로 옮긴 것)

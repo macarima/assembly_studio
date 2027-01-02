@@ -26,7 +26,7 @@ mkdir -p "$S/PySide6/translations"; cp "$Q/translations/qtbase_ko.qm" "$S/PySide
 # engines, examples, window
 for t in nextdenovo nextpolish wtdbg2 flye; do bash "$R/ports/$t/win/install_engine.sh" "$D/engines/$t"; done
 bash "$R/ports/common/install_engines.sh" "$D/engines" "$JMODS"
-for t in fastp genomescope racon purge_dups ntjoin; do mkdir -p "$D/engines/$t/bin"; cp "$R/ports/$t/build/win64/bin/"*.exe "$D/engines/$t/bin/"; done
+for t in hifiasm fastp genomescope racon purge_dups ntjoin; do mkdir -p "$D/engines/$t/bin"; cp "$R/ports/$t/build/win64/bin/"*.exe "$D/engines/$t/bin/"; done
 mkdir -p "$D/engines/ragtag/bin"; cp "$D/engines/nextpolish/bin/samtools.exe" "$D/engines/ragtag/bin/"
 for t in racon purge_dups ragtag ntjoin; do cp "$D/engines/wtdbg2/bin/minimap2.exe" "$D/engines/$t/bin/"; done
 bash "$R/ports/ntjoin/pylib.sh" "$T" "$D/engines/ntjoin/pylib"

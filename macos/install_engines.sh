@@ -22,6 +22,6 @@ cp "$S/nextpolish/test_data/"{lreads.fasta.gz,raw.genome.fasta,sreads.R1.fastq.g
 cp "$S/flye/flye/tests/data/ecoli_500kb_reads_hifi.fastq.gz" "$X/flye/"
 cp "$S/purge_dups/test_data/"{draft.fasta,reads.fasta.gz} "$X/purge_dups/"
 cp "$S/ragtag/test_data/"{draft,reference}.fasta.gz "$X/scaffolding/"
-for t in fastp genomescope racon purge_dups ragtag ntjoin; do mkdir -p "$E/$t"; cp -r "$B/$t/bin" "$E/$t/"; done
+for t in hifiasm fastp genomescope racon purge_dups ragtag ntjoin; do mkdir -p "$E/$t"; cp -r "$B/$t/bin" "$E/$t/"; done
 bash "$S/common/install_engines.sh" "$E" "$3"
 find "$E" \( -name __pycache__ -o -name '.*.sw?' \) -prune -exec rm -rf {} +

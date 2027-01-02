@@ -286,10 +286,10 @@ uint32_t debug_mb_edges_symm(mb_match_t *ma)
 		if(m->w[0] != t->w[0])
 		{
 			fprintf(stderr, "\nERROR-2-::%s\n", __func__);
-			fprintf(stderr, "ma_x(*m): %lu, ma_y(*m): %u\n", ma_x(*m), ma_y(*m));
-			// fprintf(stderr, "m->w[0]: %ld, m->w[1]: %ld, m->w[2]: %ld, m->w[3]: %ld\n", 
+			fprintf(stderr, "ma_x(*m): %llu, ma_y(*m): %u\n", ma_x(*m), ma_y(*m));
+			// fprintf(stderr, "m->w[0]: %lld, m->w[1]: %lld, m->w[2]: %lld, m->w[3]: %lld\n", 
 			// 										m->w[0], m->w[1], m->w[2], m->w[3]);
-			// fprintf(stderr, "t->w[0]: %ld, t->w[1]: %ld, t->w[2]: %ld, t->w[3]: %ld\n", 
+			// fprintf(stderr, "t->w[0]: %lld, t->w[1]: %lld, t->w[2]: %lld, t->w[3]: %lld\n", 
 			// 										t->w[0], t->w[1], t->w[2], t->w[3]);
 			fprintf(stderr, "m->w[0]: %f, m->w[1]: %f, m->w[2]: %f, m->w[3]: %f\n", 
 													m->w[0], m->w[1], m->w[2], m->w[3]);
@@ -300,10 +300,10 @@ uint32_t debug_mb_edges_symm(mb_match_t *ma)
 		if(m->w[3] != t->w[3])
 		{
 			fprintf(stderr, "\nERROR-3-::%s\n", __func__);
-			fprintf(stderr, "ma_x(*m): %lu, ma_y(*m): %u\n", ma_x(*m), ma_y(*m));
-			// fprintf(stderr, "m->w[0]: %ld, m->w[1]: %ld, m->w[2]: %ld, m->w[3]: %ld\n", 
+			fprintf(stderr, "ma_x(*m): %llu, ma_y(*m): %u\n", ma_x(*m), ma_y(*m));
+			// fprintf(stderr, "m->w[0]: %lld, m->w[1]: %lld, m->w[2]: %lld, m->w[3]: %lld\n", 
 			// 										m->w[0], m->w[1], m->w[2], m->w[3]);
-			// fprintf(stderr, "t->w[0]: %ld, t->w[1]: %ld, t->w[2]: %ld, t->w[3]: %ld\n", 
+			// fprintf(stderr, "t->w[0]: %lld, t->w[1]: %lld, t->w[2]: %lld, t->w[3]: %lld\n", 
 			// 										t->w[0], t->w[1], t->w[2], t->w[3]);
 			fprintf(stderr, "m->w[0]: %f, m->w[1]: %f, m->w[2]: %f, m->w[3]: %f\n", 
 													m->w[0], m->w[1], m->w[2], m->w[3]);
@@ -314,10 +314,10 @@ uint32_t debug_mb_edges_symm(mb_match_t *ma)
 		if(m->w[1] != t->w[2])
 		{
 			fprintf(stderr, "\nERROR-4-::%s\n", __func__);
-			fprintf(stderr, "ma_x(*m): %lu, ma_y(*m): %u\n", ma_x(*m), ma_y(*m));
-			// fprintf(stderr, "m->w[0]: %ld, m->w[1]: %ld, m->w[2]: %ld, m->w[3]: %ld\n", 
+			fprintf(stderr, "ma_x(*m): %llu, ma_y(*m): %u\n", ma_x(*m), ma_y(*m));
+			// fprintf(stderr, "m->w[0]: %lld, m->w[1]: %lld, m->w[2]: %lld, m->w[3]: %lld\n", 
 			// 										m->w[0], m->w[1], m->w[2], m->w[3]);
-			// fprintf(stderr, "t->w[0]: %ld, t->w[1]: %ld, t->w[2]: %ld, t->w[3]: %ld\n", 
+			// fprintf(stderr, "t->w[0]: %lld, t->w[1]: %lld, t->w[2]: %lld, t->w[3]: %lld\n", 
 			// 										t->w[0], t->w[1], t->w[2], t->w[3]);
 			fprintf(stderr, "m->w[0]: %f, m->w[1]: %f, m->w[2]: %f, m->w[3]: %f\n", 
 													m->w[0], m->w[1], m->w[2], m->w[3]);
@@ -330,10 +330,10 @@ uint32_t debug_mb_edges_symm(mb_match_t *ma)
 		if(m->w[2] != t->w[1])
 		{
 			fprintf(stderr, "\nERROR-5-::%s\n", __func__);
-			fprintf(stderr, "ma_x(*m): %lu, ma_y(*m): %u\n", ma_x(*m), ma_y(*m));
-			// fprintf(stderr, "m->w[0]: %ld, m->w[1]: %ld, m->w[2]: %ld, m->w[3]: %ld\n", 
+			fprintf(stderr, "ma_x(*m): %llu, ma_y(*m): %u\n", ma_x(*m), ma_y(*m));
+			// fprintf(stderr, "m->w[0]: %lld, m->w[1]: %lld, m->w[2]: %lld, m->w[3]: %lld\n", 
 			// 										m->w[0], m->w[1], m->w[2], m->w[3]);
-			// fprintf(stderr, "t->w[0]: %ld, t->w[1]: %ld, t->w[2]: %ld, t->w[3]: %ld\n", 
+			// fprintf(stderr, "t->w[0]: %lld, t->w[1]: %lld, t->w[2]: %lld, t->w[3]: %lld\n", 
 			// 										t->w[0], t->w[1], t->w[2], t->w[3]);
 			fprintf(stderr, "m->w[0]: %f, m->w[1]: %f, m->w[2]: %f, m->w[3]: %f\n", 
 													m->w[0], m->w[1], m->w[2], m->w[3]);
@@ -1291,7 +1291,7 @@ mc_bp_t *mc_bp_t_init(mc_match_t *ma, mc_svaux_t *b_aux, bubble_type* bub, uint6
 		}
 	}
 	bp->idx[i] = bp->occ;
-	fprintf(stderr, "# nodes in chains: %lu, # chains: %lu\n", bp->occ, bp->idx_n);
+	fprintf(stderr, "# nodes in chains: %llu, # chains: %llu\n", bp->occ, bp->idx_n);
 	return bp;
 }
 
@@ -1964,7 +1964,7 @@ uint8_t *lock, bits_p *vis, uint64_t id, mc_bp_res* r)
 	///if((res->min_w > i_b->weight) || (res->min_w == i_b->weight && id < res->min_idx))
 }
 
-static void worker_for_min_bp(void *data, long i, int tid) // callback for kt_for()
+static void worker_for_min_bp(void *data, int64_t i, int tid) // callback for kt_for()
 {
     mc_bp_t* bp = (mc_bp_t *)data;
 	select_min_bp(bp->b_b, bp->ma, bp->b_aux, bp, bp->lock, &(bp->vis[tid]), i, &(bp->res[tid]));
@@ -2078,7 +2078,7 @@ void mc_solve_bp(mc_bp_t *bp)
 	while (1)
 	{
 		sc = mc_solve_bp_cc(bp);
-		// fprintf(stderr, "[M::%s::# round: %u] sc_opt: %ld, sc: %ld\n", __func__, r, sc_opt, sc);
+		// fprintf(stderr, "[M::%s::# round: %u] sc_opt: %lld, sc: %lld\n", __func__, r, sc_opt, sc);
 		fprintf(stderr, "[M::%s::# round: %u] sc_opt: %f, sc: %f\n", __func__, r, sc_opt, sc);
 		if(sc <= sc_opt) break;
 		sc_opt = sc;
@@ -2115,7 +2115,7 @@ void mc_status_all(const mc_match_t *ma, int8_t *s)
 		if((uint32_t)ma->idx.a[k]) nn++;
 		ne += (uint32_t)ma->idx.a[k];
 	}
-	fprintf(stderr, "[M::%s::] ==> # nodes: %lu, # edges: %lu, weight: %f\n", __func__, nn, ne, tt_w);
+	fprintf(stderr, "[M::%s::] ==> # nodes: %llu, # edges: %llu, weight: %f\n", __func__, nn, ne, tt_w);
 }
 
 
@@ -2304,7 +2304,7 @@ uint8_t cuf, double *sc_l, double *sc_r, double *sc_m, uint32_t *res)
 			}
 		}
 		if(mmk == -1) break;
-		// fprintf(stderr, "-[M::%s] mmk::%ld, a[%ld]::%u, z::%u\n", __func__, mmk, mmk, a[mmk], z);
+		// fprintf(stderr, "-[M::%s] mmk::%lld, a[%lld]::%u, z::%u\n", __func__, mmk, mmk, a[mmk], z);
 		res[z++] = a[mmk]; ff[a[mmk]] = cuf; 
 	}
 	// fprintf(stderr, "[M::%s] a_n::%u, z::%u\n", __func__, a_n, k, z);
@@ -2582,7 +2582,7 @@ uint32_t *a, uint32_t a_n, uint32_t id, clus_flip_aux *r, uint32_t tid)
 	// }
 }
 
-static void worker_cal_clus_sc(void *data, long i, int tid) // callback for kt_for()
+static void worker_cal_clus_sc(void *data, int64_t i, int tid) // callback for kt_for()
 {
 	mc_clus_t *bc = (mc_clus_t *)data;
 	uint32_t *a = bc->cc.nn.a, a_n = bc->cc.nn.n;
@@ -3086,7 +3086,7 @@ void mc_init_spin_all(const mc_opt_t *opt, mc_g_t *mg, mb_g_t *mbg, mc_svaux_t *
 		// if(sc_cur - sc_opt != max_w*2)
 		// {
 		// 	fprintf(stderr, "ERROR-0-::%s\n", __func__);
-		// 	// fprintf(stderr, "sc_opt: %ld, sc_cur: %ld, max_w: %ld\n", sc_opt, sc_cur, max_w);
+		// 	// fprintf(stderr, "sc_opt: %lld, sc_cur: %lld, max_w: %lld\n", sc_opt, sc_cur, max_w);
 		// 	fprintf(stderr, "sc_opt: %f, sc_cur: %f, max_w: %f\n", sc_opt, sc_cur, max_w);
 		// }
 		/*******************************for debug************************************/
@@ -3806,7 +3806,7 @@ void destory_mc_gg_t(mc_gg_t **p)
 kv_gg_status *init_mc_gg_status(ma_ug_t *ug, asg_t *read_g, ma_sub_t* coverage_cut, 
 ma_hit_t_alloc* sources, R_to_U* ruIndex, uint64_t t_cov, uint16_t hapN)
 {
-	fprintf(stderr, "t_cov-%lu\n", t_cov);
+	fprintf(stderr, "t_cov-%llu\n", t_cov);
 	uint64_t *covs = NULL, i, k, k_i, c = t_cov/hapN, c_min, c_max; 
 	uint32_t len[2];
 	uint8_t *vis = NULL; CALLOC(vis, read_g->n_seq);
@@ -4220,16 +4220,16 @@ void inline back_status(mcgg_svaux_t *b, uint32_t id, uint32_t to_opt)
 /**
 static inline mcg_node_t kr_drand_node_new(uint64_t id, mcgg_svaux_t *b)
 {
-	if(id == 10070) fprintf(stderr, "id-%lu, h[0]-%u, h[1]-%u\n", id, b->s[id].h[0], b->s[id].h[1]);
+	if(id == 10070) fprintf(stderr, "id-%llu, h[0]-%u, h[1]-%u\n", id, b->s[id].h[0], b->s[id].h[1]);
 	uint32_t hn = b->s[id].h[0]-1, is_old = 1, k;
 	if((b->s[id].h[1] != (uint16_t)-1) && (kr_drand_r(&b->x) > b->s[id].hw[0]))
 	{
 		hn = b->s[id].h[1]-1; is_old = 0;
 	}
-	if(id == 10070) fprintf(stderr, "id-%lu, hn-%u, b->m[hn].n-%u, is_old-%u\n", id, hn, b->m[hn].n, is_old);
+	if(id == 10070) fprintf(stderr, "id-%llu, hn-%u, b->m[hn].n-%u, is_old-%u\n", id, hn, b->m[hn].n, is_old);
 	b->x = kr_splitmix64(b->x);
 	k = b->x%(b->m[hn].n-is_old);
-	if(id == 10070) fprintf(stderr, "id-%lu, hn-%u, k-%u\n", id, hn, k);
+	if(id == 10070) fprintf(stderr, "id-%llu, hn-%u, k-%u\n", id, hn, k);
 	if(b->m[hn].a[k] == b->s[id].s) k = b->m[hn].n-1;
 	return b->m[hn].a[k];
 }

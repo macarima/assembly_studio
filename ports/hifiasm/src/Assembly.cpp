@@ -592,14 +592,14 @@ uint32_t get_het_cnt(haplotype_evdience_alloc *hap)
     return cnt;
 }
 
-static void worker_ovec(void *data, long i, int tid)
+static void worker_ovec(void *data, int64_t i, int tid)
 {
 	ha_ovec_buf_t *b = ((ha_ovec_buf_t**)data)[tid];
 	int fully_cov, abnormal;
     // if(i != 12578) return;
-    // fprintf(stderr, "[M::%s-beg] rid->%ld\n", __func__, i);
+    // fprintf(stderr, "[M::%s-beg] rid->%lld\n", __func__, i);
     // if (memcmp("7897e875-76e5-42c8-bc37-94b370c4cc8d", Get_NAME((R_INF), i), Get_NAME_LENGTH((R_INF),i)) == 0) {
-    //     fprintf(stderr, "[M::%s-beg] rid->%ld\n", __func__, i);
+    //     fprintf(stderr, "[M::%s-beg] rid->%lld\n", __func__, i);
     // } else {
     //     return;
     // }
@@ -645,11 +645,11 @@ static void worker_ovec(void *data, long i, int tid)
 	}
 
     if(het_cnt) het_cnt[i] = get_het_cnt(&b->hap);
-    // fprintf(stderr, "[M::%s-end] rid->%ld\n", __func__, i);
+    // fprintf(stderr, "[M::%s-end] rid->%lld\n", __func__, i);
 }
 
 
-static void worker_ovec_cal0(void *data, long i, int tid)
+static void worker_ovec_cal0(void *data, int64_t i, int tid)
 {
 	ha_ovec_buf_t *b = ((ha_ovec_buf_t**)data)[tid];
 	int fully_cov, abnormal;
@@ -687,7 +687,7 @@ static void worker_ovec_cal0(void *data, long i, int tid)
 }
 
 
-static void worker_ovec_related_reads(void *data, long i, int tid)
+static void worker_ovec_related_reads(void *data, int64_t i, int tid)
 {
 	ha_ovec_buf_t *b = ((ha_ovec_buf_t**)data)[tid];
 
@@ -734,8 +734,8 @@ static void worker_ovec_related_reads(void *data, long i, int tid)
 
         pthread_mutex_lock(&R_INF_FLAG.OutputMutex);
 
-        fprintf(R_INF_FLAG.fp, "\n>%.*s, rid: %ld\n", (int)Get_NAME_LENGTH((R_INF), i), Get_NAME((R_INF), i), i);
-        fprintf(R_INF_FLAG.fp, "%d-th round, len: %lu, hom_cov: %d, max_n_chain: %d\n", 
+        fprintf(R_INF_FLAG.fp, "\n>%.*s, rid: %lld\n", (int)Get_NAME_LENGTH((R_INF), i), Get_NAME((R_INF), i), i);
+        fprintf(R_INF_FLAG.fp, "%d-th round, len: %llu, hom_cov: %d, max_n_chain: %d\n", 
             asm_opt.number_of_round, Get_READ_LENGTH(R_INF, i), asm_opt.hom_cov, asm_opt.max_n_chain);
 
         fprintf(R_INF_FLAG.fp, "***************************k-mer counts (%d)***************************\n", (int)(R_INF_FLAG.candidate_count[q_idx].a.n));
@@ -743,7 +743,7 @@ static void worker_ovec_related_reads(void *data, long i, int tid)
         sort_kvec_t_u64_warp(&(R_INF_FLAG.candidate_count[q_idx]), 0);
         for (k = 0; k < R_INF_FLAG.candidate_count[q_idx].a.n; k++) 
         {
-            fprintf(R_INF_FLAG.fp, "[%lu] Count(%u): %lu, filtered: %lu\n", k, 
+            fprintf(R_INF_FLAG.fp, "[%llu] Count(%u): %llu, filtered: %llu\n", k, 
             (uint32_t)R_INF_FLAG.candidate_count[q_idx].a.a[k], R_INF_FLAG.candidate_count[q_idx].a.a[k]>>33, 
             (R_INF_FLAG.candidate_count[q_idx].a.a[k]>>32)&(uint64_t)1);
         }
@@ -754,7 +754,7 @@ static void worker_ovec_related_reads(void *data, long i, int tid)
         {
             if(b->olist.list[k].is_match != 1) continue;
 			fprintf(R_INF_FLAG.fp, "%.*s\n", (int)Get_NAME_LENGTH((R_INF), b->olist.list[k].y_id), Get_NAME((R_INF), b->olist.list[k].y_id));
-            fprintf(R_INF_FLAG.fp, "qs: %u, qe: %u, ts: %u, te: %u, rev: %u, strong: %u, no_l_indel: %u, len: %lu\n",
+            fprintf(R_INF_FLAG.fp, "qs: %u, qe: %u, ts: %u, te: %u, rev: %u, strong: %u, no_l_indel: %u, len: %llu\n",
             b->olist.list[k].x_pos_s, b->olist.list[k].x_pos_e, b->olist.list[k].y_pos_s, b->olist.list[k].y_pos_e, 
             b->olist.list[k].y_pos_strand, b->olist.list[k].strong, b->olist.list[k].without_large_indel,
             Get_READ_LENGTH(R_INF, b->olist.list[k].y_id));
@@ -765,7 +765,7 @@ static void worker_ovec_related_reads(void *data, long i, int tid)
         {
             if(b->olist.list[k].is_match != 2) continue;
 			fprintf(R_INF_FLAG.fp, "%.*s\n", (int)Get_NAME_LENGTH((R_INF), b->olist.list[k].y_id), Get_NAME((R_INF), b->olist.list[k].y_id));
-            fprintf(R_INF_FLAG.fp, "qs: %u, qe: %u, ts: %u, te: %u, rev: %u, strong: %u, no_l_indel: %u, len: %lu\n",
+            fprintf(R_INF_FLAG.fp, "qs: %u, qe: %u, ts: %u, te: %u, rev: %u, strong: %u, no_l_indel: %u, len: %llu\n",
             b->olist.list[k].x_pos_s, b->olist.list[k].x_pos_e, b->olist.list[k].y_pos_s, b->olist.list[k].y_pos_e, 
             b->olist.list[k].y_pos_strand, b->olist.list[k].strong, b->olist.list[k].without_large_indel,
             Get_READ_LENGTH(R_INF, b->olist.list[k].y_id));
@@ -778,7 +778,7 @@ static void worker_ovec_related_reads(void *data, long i, int tid)
             if(b->olist.list[k].is_match == 1) continue;
             if(b->olist.list[k].is_match == 2) continue;
 			fprintf(R_INF_FLAG.fp, "%.*s\n", (int)Get_NAME_LENGTH((R_INF), b->olist.list[k].y_id), Get_NAME((R_INF), b->olist.list[k].y_id));
-            fprintf(R_INF_FLAG.fp, "qs: %u, qe: %u, ts: %u, te: %u, rev: %u, strong: %u, no_l_indel: %u, len: %lu\n",
+            fprintf(R_INF_FLAG.fp, "qs: %u, qe: %u, ts: %u, te: %u, rev: %u, strong: %u, no_l_indel: %u, len: %llu\n",
             b->olist.list[k].x_pos_s, b->olist.list[k].x_pos_e, b->olist.list[k].y_pos_s, b->olist.list[k].y_pos_e, 
             b->olist.list[k].y_pos_strand, b->olist.list[k].strong, b->olist.list[k].without_large_indel,
             Get_READ_LENGTH(R_INF, b->olist.list[k].y_id));
@@ -793,7 +793,7 @@ static void worker_ovec_related_reads(void *data, long i, int tid)
         //     R_INF.trio_flag[i] += collect_hp_regions(&b->olist, &R_INF, &(b->k_flag), RESEED_HP_RATE, Get_READ_LENGTH(R_INF, i), R_INF_FLAG.fp);
         // }
         
-        fprintf(R_INF_FLAG.fp, "R_INF.trio_flag[%ld]: %u\n", i, R_INF.trio_flag[i]);
+        fprintf(R_INF_FLAG.fp, "R_INF.trio_flag[%lld]: %u\n", i, R_INF.trio_flag[i]);
     
 
 	    pthread_mutex_unlock(&R_INF_FLAG.OutputMutex);
@@ -818,7 +818,7 @@ typedef struct {
 	char *second_round_read;
 } ha_ecsave_buf_t;
 
-static void worker_ec_save(void *data, long i, int tid)
+static void worker_ec_save(void *data, int64_t i, int tid)
 {
 	ha_ecsave_buf_t *e = (ha_ecsave_buf_t*)data + tid;
 
@@ -935,10 +935,10 @@ void debug_print_pob_regions()
         if(R_INF.trio_flag[i]!=AMBIGU)
         {
             total++;
-            fprintf(stderr, "(%lu) %.*s\n", i, (int)Get_NAME_LENGTH(R_INF, i), Get_NAME(R_INF, i));
+            fprintf(stderr, "(%llu) %.*s\n", i, (int)Get_NAME_LENGTH(R_INF, i), Get_NAME(R_INF, i));
         }
     }
-    fprintf(stderr, "total hp reads: %lu, R_INF.total_reads: %lu\n", total, R_INF.total_reads);
+    fprintf(stderr, "total hp reads: %llu, R_INF.total_reads: %llu\n", total, R_INF.total_reads);
     exit(1);
 }
 
@@ -987,7 +987,7 @@ void prt_dbg_rs(FILE *fp, Debug_reads* x, uint64_t round)
         id = x->read_id[k];
         if(id == ((uint64_t)-1)) continue;
         recover_UC_Read(&g_read, &R_INF, id);
-        fprintf(fp, ">%.*s_r%lu\n", (int)Get_NAME_LENGTH((R_INF), id), Get_NAME((R_INF), id), round);
+        fprintf(fp, ">%.*s_r%llu\n", (int)Get_NAME_LENGTH((R_INF), id), Get_NAME((R_INF), id), round);
         fprintf(fp, "%.*s\n", (int)g_read.length, g_read.seq);
     }
     destory_UC_Read(&g_read);
@@ -1571,7 +1571,7 @@ UC_Read* g_read, UC_Read* overlap_read, uint8_t* c2n)
 
 }
 
-static void worker_ov_final(void *data, long i, int tid)
+static void worker_ov_final(void *data, int64_t i, int tid)
 {
 	ha_ovec_buf_t *b = ((ha_ovec_buf_t**)data)[tid];
 
@@ -1639,7 +1639,7 @@ void debug_affine_gap_alignment(overlap_region_alloc *overlap_list, UC_Read* g_r
 }
 
 /**
-static void worker_ov_final_high_het(void *data, long i, int tid)
+static void worker_ov_final_high_het(void *data, int64_t i, int tid)
 {
     ha_ovec_buf_t *b = ((ha_ovec_buf_t**)data)[tid];
 
@@ -1686,7 +1686,7 @@ void Output_PAF()
             fwrite(Get_NAME(R_INF, Get_qn(sources[i].buffer[j])), 1, 
             Get_NAME_LENGTH(R_INF, Get_qn(sources[i].buffer[j])), output_file);
             fwrite("\t", 1, 1, output_file);
-            fprintf(output_file, "%lu\t", (unsigned long)Get_READ_LENGTH(R_INF, Get_qn(sources[i].buffer[j])));
+            fprintf(output_file, "%llu\t", (unsigned long long)Get_READ_LENGTH(R_INF, Get_qn(sources[i].buffer[j])));
             fprintf(output_file, "%d\t", Get_qs(sources[i].buffer[j]));
             fprintf(output_file, "%d\t", Get_qe(sources[i].buffer[j]));
             if(sources[i].buffer[j].rev)
@@ -1700,7 +1700,7 @@ void Output_PAF()
             fwrite(Get_NAME(R_INF, Get_tn(sources[i].buffer[j])), 1, 
             Get_NAME_LENGTH(R_INF, Get_tn(sources[i].buffer[j])), output_file);
             fwrite("\t", 1, 1, output_file);
-            fprintf(output_file, "%lu\t", (unsigned long)Get_READ_LENGTH(R_INF, Get_tn(sources[i].buffer[j])));
+            fprintf(output_file, "%llu\t", (unsigned long long)Get_READ_LENGTH(R_INF, Get_tn(sources[i].buffer[j])));
             fprintf(output_file, "%d\t", Get_ts(sources[i].buffer[j]));
             fprintf(output_file, "%d\t", Get_te(sources[i].buffer[j]));
             fprintf(output_file, "%d\t", sources[i].buffer[j].ml);
@@ -1732,7 +1732,7 @@ void Output_PAF0(ma_hit_t_alloc* sources, const char *prefix)
             fwrite(Get_NAME(R_INF, Get_qn(sources[i].buffer[j])), 1, 
             Get_NAME_LENGTH(R_INF, Get_qn(sources[i].buffer[j])), output_file);
             fwrite("\t", 1, 1, output_file);
-            fprintf(output_file, "%lu\t", (unsigned long)Get_READ_LENGTH(R_INF, Get_qn(sources[i].buffer[j])));
+            fprintf(output_file, "%llu\t", (unsigned long long)Get_READ_LENGTH(R_INF, Get_qn(sources[i].buffer[j])));
             fprintf(output_file, "%d\t", Get_qs(sources[i].buffer[j]));
             fprintf(output_file, "%d\t", Get_qe(sources[i].buffer[j]));
             if(sources[i].buffer[j].rev)
@@ -1746,7 +1746,7 @@ void Output_PAF0(ma_hit_t_alloc* sources, const char *prefix)
             fwrite(Get_NAME(R_INF, Get_tn(sources[i].buffer[j])), 1, 
             Get_NAME_LENGTH(R_INF, Get_tn(sources[i].buffer[j])), output_file);
             fwrite("\t", 1, 1, output_file);
-            fprintf(output_file, "%lu\t", (unsigned long)Get_READ_LENGTH(R_INF, Get_tn(sources[i].buffer[j])));
+            fprintf(output_file, "%llu\t", (unsigned long long)Get_READ_LENGTH(R_INF, Get_tn(sources[i].buffer[j])));
             fprintf(output_file, "%d\t", Get_ts(sources[i].buffer[j]));
             fprintf(output_file, "%d\t", Get_te(sources[i].buffer[j]));
             fprintf(output_file, "%d\t", sources[i].buffer[j].ml);
@@ -1958,7 +1958,7 @@ void ha_ec_ff(int renew_idx)
 	ha_pt_destroy(ha_idx); ha_idx = NULL;
 }
 
-static void worker_ov_utg(void *data, long i, int tid)
+static void worker_ov_utg(void *data, int64_t i, int tid)
 {
 	ha_ovec_buf_t *b = ((ha_ovec_buf_t**)data)[tid];
     if(b->ua->a[i].len == 0) return;
@@ -2092,7 +2092,7 @@ int ha_assemble(void)
             ha_ec(r, asm_opt.number_of_pround, (r<asm_opt.number_of_round-1)?1:0, &tot_b, &tot_e);
 			fprintf(stderr, "[M::%s::%.3f*%.2f@%.3fGB] ==> corrected reads for round %d\n", __func__, yak_realtime(),
 					yak_cpu_usage(), yak_peakrss_in_gb(), r + 1);
-            fprintf(stderr, "[M::%s] # bases: %lu; # corrected bases: %lu\n", __func__, tot_b, tot_e);
+            fprintf(stderr, "[M::%s] # bases: %llu; # corrected bases: %llu\n", __func__, tot_b, tot_e);
 			// fprintf(stderr, "[M::%s] # bases: %lld; # corrected bases: %lld; # recorrected bases: %lld\n", __func__,
 			// 		asm_opt.num_bases, asm_opt.num_corrected_bases, asm_opt.num_recorrected_bases);
 			// fprintf(stderr, "[M::%s] size of buffer: %.3fGB\n", __func__, asm_opt.mem_buf / 1073741824.0);

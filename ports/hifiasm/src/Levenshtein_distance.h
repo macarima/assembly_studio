@@ -3152,7 +3152,7 @@ inline void ed_band_cal_global_64_w(char *pstr, int32_t pn, char *tstr, int32_t 
 		if(i_bd < pn) {
 			c = seq_nt4_table[(uint8_t)pstr[i_bd]];
 			if(c < 4) Peq[c] |= mm;
-			// fprintf(stderr, "c::%lu\n", c);
+			// fprintf(stderr, "c::%llu\n", c);
 			// print_bit(Peq[c], (((thre<<1))+1), "Peq[c]");
 		}
 	}

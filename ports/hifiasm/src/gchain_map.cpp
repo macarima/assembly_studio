@@ -64,7 +64,7 @@ typedef struct { // data structure for each step in kt_pipeline()
 } sstep_t;
 
 /**
-static void worker_ul_map(void *data, long i, int tid) // callback for kt_for()
+static void worker_ul_map(void *data, int64_t i, int tid) // callback for kt_for()
 {
     sstep_t *s = (sstep_t*)data;
     ha_ovec_buf_t *b = s->hab[tid];
@@ -196,8 +196,8 @@ static void *worker_gmap_work_ovec_pip(void *data, int step, void *in) // callba
 // 	sl->hits.total_base = sl->total_base;
 // 	sl->hits.total_pair = sl->total_pair;
 //     fprintf(stderr, "[M::%s::%.3f] ==> Qualification\n", __func__, yak_realtime()-index_time);
-// 	fprintf(stderr, "[M::%s::] ==> # reads: %lu, # bases: %lu\n", __func__, UL_INF.n, sl->total_base);
-// 	fprintf(stderr, "[M::%s::] ==> # bases: %lu; # corrected bases: %lu; # recorrected bases: %lu\n", 
+// 	fprintf(stderr, "[M::%s::] ==> # reads: %llu, # bases: %llu\n", __func__, UL_INF.n, sl->total_base);
+// 	fprintf(stderr, "[M::%s::] ==> # bases: %llu; # corrected bases: %llu; # recorrected bases: %llu\n", 
 // 	__func__, sl->num_bases, sl->num_corrected_bases, sl->num_recorrected_bases);
 // 	gen_ul_vec_rid_t(&UL_INF, &R_INF, NULL);
 //     return 1;

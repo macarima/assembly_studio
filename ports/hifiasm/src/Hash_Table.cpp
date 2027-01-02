@@ -94,7 +94,7 @@ void gen_fake_cigar(Fake_Cigar* z, overlap_region *o, int64_t apend_be, k_mer_hi
         dr = hit[k].offset - o->y_pos_s; 
         dd = dr - dq;
         // if(print) {
-        //     fprintf(stderr, "[M::k->%lu] x::%u, y::%u, cnt::%u, dd::%ld, pdd::%ld, z->n::%u\n", 
+        //     fprintf(stderr, "[M::k->%llu] x::%u, y::%u, cnt::%u, dd::%lld, pdd::%lld, z->n::%u\n", 
         //         k, hit[k].self_offset, hit[k].offset, hit[k].cnt&(0xffu), dd, pdd, z->length);
         // }
         if(dd != pdd) {
@@ -116,16 +116,16 @@ void debug_cigar(Fake_Cigar* z, overlap_region *o, int64_t apend_be, k_mer_hit* 
         uint64_t k;
         fprintf(stderr, "\n[M::%s] z->n::%u, o->n::%u, rev::%u\n", __func__, z->length, o->f_cigar.length, o->y_pos_strand);
         for (k = 0; k < z->length; k++) {
-            fprintf(stderr, "[z::k->%lu] pos::%d, off::%d\n", k, 
+            fprintf(stderr, "[z::k->%llu] pos::%d, off::%d\n", k, 
                                     get_fake_gap_pos(z, k), get_fake_gap_shift(z, k));
         }
         for (k = 0; k < o->f_cigar.length; k++) {
-            fprintf(stderr, "[o::k->%lu] pos::%d, off::%d\n", k, 
+            fprintf(stderr, "[o::k->%llu] pos::%d, off::%d\n", k, 
                                     get_fake_gap_pos(&(o->f_cigar), k), get_fake_gap_shift(&(o->f_cigar), k));
         }
         // gen_fake_cigar(z, o, apend_be, hit, n_hit, 1);
         // for (k = 0; k < o->f_cigar.length; k++) {
-        // 	fprintf(stderr, "[M::k->%lu] x::%u, y::%u, cnt::%u\n", 
+        // 	fprintf(stderr, "[M::k->%llu] x::%u, y::%u, cnt::%u\n", 
 		// 			k, hit[k].self_offset, hit[k].offset, hit[k].cnt&(0xffu));
         // }
         
@@ -723,12 +723,12 @@ void debug_chain(k_mer_hit* a, long long a_n, Chain_Data* dp)
 
         if(indels != dp->indels[i])
         {
-            fprintf(stderr, "indels: %lld, dp->indels[i]: %ld\n", indels, (long)dp->indels[i]);
+            fprintf(stderr, "indels: %lld, dp->indels[i]: %lld\n", indels, (long long)dp->indels[i]);
         }
 
         if(selfLen != dp->self_length[i])
         {
-            fprintf(stderr, "selfLen: %lld, dp->self_length[i]: %ld\n", selfLen, (long)dp->self_length[i]);
+            fprintf(stderr, "selfLen: %lld, dp->self_length[i]: %lld\n", selfLen, (long long)dp->self_length[i]);
         }
 
     }
@@ -842,12 +842,12 @@ void debug_chain_single_site(k_mer_hit* a, long long a_n, Chain_Data* dp, int x_
 
     if(indels != dp->indels[s_index])
     {
-        fprintf(stderr, "indels: %lld, dp->indels[i]: %ld\n", indels, (long)dp->indels[s_index]);
+        fprintf(stderr, "indels: %lld, dp->indels[i]: %lld\n", indels, (long long)dp->indels[s_index]);
     }
 
     if(selfLen != dp->self_length[s_index])
     {
-        fprintf(stderr, "selfLen: %lld, dp->self_length[i]: %ld\n", selfLen, (long)dp->self_length[s_index]);
+        fprintf(stderr, "selfLen: %lld, dp->self_length[i]: %lld\n", selfLen, (long long)dp->self_length[s_index]);
     }
     fprintf(stderr,"\n");
 }
@@ -1718,7 +1718,7 @@ uint64_t lchain_qdp(k_mer_hit* a, int64_t a_n, k_mer_hit* des, Chain_Data* dp, o
             }
         }
         // if(a_n && a[0].readID == 0) {
-        //     fprintf(stderr, "i::%ld[M::%s::utg%.6dl::%c] x::%u, y::%u, st::%ld, max_ii::%ld, f[i]::%d, p[i]::%ld, msc_i::%ld, msc::%ld, movl::%ld\n", 
+        //     fprintf(stderr, "i::%lld[M::%s::utg%.6dl::%c] x::%u, y::%u, st::%lld, max_ii::%lld, f[i]::%d, p[i]::%lld, msc_i::%lld, msc::%lld, movl::%lld\n", 
         //                     i, __func__, (int32_t)a[i].readID+1, "+-"[a[i].strand], 
         //                     a[i].self_offset, a[i].offset, st, max_ii, f[i], p[i], msc_i, msc, movl);
         // }
@@ -1742,7 +1742,7 @@ uint64_t lchain_qdp(k_mer_hit* a, int64_t a_n, k_mer_hit* des, Chain_Data* dp, o
     for (i = 0; i < cL; i++) {
         des[i] = a[t[cL-i-1]];
         // if(a_n && a[0].readID == 0) {
-        //     fprintf(stderr, "i::%ld[M::%s::utg%.6dl::%c] x::%u, y::%u, cL::%ld\n", 
+        //     fprintf(stderr, "i::%lld[M::%s::utg%.6dl::%c] x::%u, y::%u, cL::%lld\n", 
         //                     i, __func__, (int32_t)des[i].readID+1, "+-"[des[i].strand], des[i].self_offset, des[i].offset, cL);
         // }
     }
@@ -1907,7 +1907,7 @@ uint64_t lchain_qdp_mcopy(Candidates_list *cl, int64_t a_idx, int64_t a_n, int64
         if(f[i] < plus) plus = f[i];
         ii[i] = 0;///for mcopy, not here
         // if(a_n && a[0].readID == 0) {
-        //     fprintf(stderr, "i::%ld[M::%s::utg%.6dl::%c] x::%u, y::%u, st::%ld, max_ii::%ld, f[i]::%d, p[i]::%ld, msc_i::%ld, msc::%ld, movl::%ld\n", 
+        //     fprintf(stderr, "i::%lld[M::%s::utg%.6dl::%c] x::%u, y::%u, st::%lld, max_ii::%lld, f[i]::%d, p[i]::%lld, msc_i::%lld, msc::%lld, movl::%lld\n", 
         //                     i, __func__, (int32_t)a[i].readID+1, "+-"[a[i].strand], 
         //                     a[i].self_offset, a[i].offset, st, max_ii, f[i], p[i], msc_i, msc, movl);
         // }
@@ -1969,7 +1969,7 @@ uint64_t lchain_qdp_mcopy(Candidates_list *cl, int64_t a_idx, int64_t a_n, int64
                     }
                     memcpy(des, swap, i*sizeof((*swap))); //assert(i == ch_n);
                     
-                    // fprintf(stderr, "[M::%s::msc->%ld] msc_k_hits::%u, cL::%ld, min_sc::%ld, best_sc::%ld, n_u0_sc::%d, mcopy_rate::%f, # chains::%ld\n", 
+                    // fprintf(stderr, "[M::%s::msc->%lld] msc_k_hits::%u, cL::%lld, min_sc::%lld, best_sc::%lld, n_u0_sc::%d, mcopy_rate::%f, # chains::%lld\n", 
                     // __func__, msc, res->list[n_u0].align_length, cL, min_sc, msc+plus, res->list[n_u0].shared_seed,
                     // mcopy_rate, n_u-n_u0);
                 } else if(n_u == n_u0 + 1) {
@@ -2018,7 +2018,7 @@ int64_t *p, int64_t *t, int32_t *f, int32_t *ii, int64_t *plus, int64_t *msc, in
         if(k == a_n || a[k].strand != a[l].strand) {
             t[k-1] = 0; ii[k-1] = 0;
             // if(a_n && a[0].readID == 3125488) {
-            //     fprintf(stderr, "[M::%s::] ii::[%ld,%ld)(%c), is_srt::%ld, chn_pen_gap::%f, chn_pen_skip::%f, bw_rate::%f\n", __func__, l, k, "+-"[a[l].strand], is_srt, chn_pen_gap, chn_pen_skip, bw_rate);
+            //     fprintf(stderr, "[M::%s::] ii::[%lld,%lld)(%c), is_srt::%lld, chn_pen_gap::%f, chn_pen_skip::%f, bw_rate::%f\n", __func__, l, k, "+-"[a[l].strand], is_srt, chn_pen_gap, chn_pen_skip, bw_rate);
             // }
             if(is_srt) {
                 plus0 = 0; msc0 = msc_i0 = INT32_MIN; movl0 = INT32_MAX; ddt = 0;
@@ -2038,7 +2038,7 @@ int64_t *p, int64_t *t, int32_t *f, int32_t *ii, int64_t *plus, int64_t *msc, in
                     if(dr <= 0) break;
                     dd = dr > dq? dr - dq : dq - dr;//gap
                     // if(a_n && a[0].readID == 3125488) {
-                    //     fprintf(stderr, "%ld,", dd);
+                    //     fprintf(stderr, "%lld,", dd);
                     // }
                     if((dd > 16) && (dd > cal_bw(&(a[z]), &(a[z-1]), bw_rate, xl, yl))) break;
                     dg = dr < dq? dr : dq;//len
@@ -2065,7 +2065,7 @@ int64_t *p, int64_t *t, int32_t *f, int32_t *ii, int64_t *plus, int64_t *msc, in
 
                 // if(a_n && a[0].readID == 3125488) {
                 //     fprintf(stderr, "\n");
-                //     fprintf(stderr, "[M::%s::] msc0::%ld, msc_i0::%ld, (%c)\n", __func__, msc0, msc_i0, "+-"[a[l].strand]);
+                //     fprintf(stderr, "[M::%s::] msc0::%lld, msc_i0::%lld, (%c)\n", __func__, msc0, msc_i0, "+-"[a[l].strand]);
                 // }
                 if((z >= k) && (msc_i0 == (k - 1))) {
                     if((k - l >= 2) && (ddt > 16) && (ddt > cal_bw(&(a[k-1]), &(a[l]), bw_rate, xl, yl))) msc_i0 = INT32_MIN;
@@ -2119,7 +2119,7 @@ uint64_t lchain_qdp_mcopy_fast(Candidates_list *cl, int64_t a_idx, int64_t a_n, 
         memset(t, 0, (a_n*sizeof((*t))));
     }   
     // if(a_n && a[0].readID == 4412344) {
-    //     fprintf(stderr, "[M::%s::] si::%ld, ei::%ld, a_n::%ld\n", __func__, si, ei, a_n);
+    //     fprintf(stderr, "[M::%s::] si::%lld, ei::%lld, a_n::%lld\n", __func__, si, ei, a_n);
     // }
     for (i = st = si, max_ii = -1; i < ei; ++i) {
         max_f = a[i].cnt&(0xffu); 
@@ -2169,7 +2169,7 @@ uint64_t lchain_qdp_mcopy_fast(Candidates_list *cl, int64_t a_idx, int64_t a_n, 
         if(f[i] < plus) plus = f[i];
         ii[i] = 0;///for mcopy, not here
         // if(a_n && a[0].readID == 4412344) {
-        //     fprintf(stderr, "i::%ld[M::%s::%c] q::%u, t::%u, st::%ld, max_ii::%ld, f[i]::%d, p[i]::%ld, msc_i::%ld, msc::%ld, movl::%ld\n", 
+        //     fprintf(stderr, "i::%lld[M::%s::%c] q::%u, t::%u, st::%lld, max_ii::%lld, f[i]::%d, p[i]::%lld, msc_i::%lld, msc::%lld, movl::%lld\n", 
         //                     i, __func__, "+-"[a[i].strand], 
         //                     a[i].self_offset, a[i].offset, st, max_ii, f[i], p[i], msc_i, msc, movl);
         // }
@@ -2179,7 +2179,7 @@ uint64_t lchain_qdp_mcopy_fast(Candidates_list *cl, int64_t a_idx, int64_t a_n, 
 
     if(mcopy_num > 1) {
         // if(a[0].readID == 4412344) {
-        //     fprintf(stderr, "[M::%s::] msc::%ld, cL::%ld\n", __func__, msc, cL);
+        //     fprintf(stderr, "[M::%s::] msc::%lld, cL::%lld\n", __func__, msc, cL);
         // }
         if(cL >= mcopy_khit_cutoff) {///if there are too few k-mers, disable mcopy
             msc -= plus; min_sc = msc*mcopy_rate/**0.2**/; ii[msc_i] = 0;
@@ -2190,7 +2190,7 @@ uint64_t lchain_qdp_mcopy_fast(Candidates_list *cl, int64_t a_idx, int64_t a_n, 
                 }
             }
             // if(a[0].readID == 4412344) {
-            //     fprintf(stderr, "[M::%s::] msc::%ld, min_sc::%ld, cL::%ld, ch_n::%ld, mcopy_num::%ld\n", __func__, msc, min_sc, cL, ch_n, mcopy_num);
+            //     fprintf(stderr, "[M::%s::] msc::%lld, min_sc::%lld, cL::%lld, ch_n::%lld, mcopy_num::%lld\n", __func__, msc, min_sc, cL, ch_n, mcopy_num);
             // }
             if(ch_n > 1) {
                 int64_t n_v, n_v0, ni, n_u, n_u0 = res->length; 
@@ -2203,13 +2203,13 @@ uint64_t lchain_qdp_mcopy_fast(Candidates_list *cl, int64_t a_idx, int64_t a_n, 
                     if(n_v0 == n_v) continue;
                     sc = (i<0?(t[k]>>32):((t[k]>>32)-f[i]));
                     // if(a[0].readID == 4412344) {
-                    //     fprintf(stderr, "+[M::%s::] sc::%ld, n_a::%ld\n", __func__, sc, n_v-n_v0);
+                    //     fprintf(stderr, "+[M::%s::] sc::%lld, n_a::%lld\n", __func__, sc, n_v-n_v0);
                     // }
                     if(sc >= min_sc) {
                         kv_pushp_ol(overlap_region, (*res), &z);
                         push_ovlp_chain_qgen(z, xid, xl, yl, sc+plus, &(a[ii[n_v-1]]), &(a[ii[n_v0]]));
                         // if(a[0].readID == 4412344) {
-                        //     fprintf(stderr, "-[M::%s::] sc::%ld, n_a::%ld, q::[%u,%u), t::[%u,%u), %c\n", __func__, sc, n_v-n_v0, z->x_pos_s, z->x_pos_e + 1, z->y_pos_s, z->y_pos_e + 1, "+-"[z->y_pos_strand]);
+                        //     fprintf(stderr, "-[M::%s::] sc::%lld, n_a::%lld, q::[%u,%u), t::[%u,%u), %c\n", __func__, sc, n_v-n_v0, z->x_pos_s, z->x_pos_e + 1, z->y_pos_s, z->y_pos_e + 1, "+-"[z->y_pos_strand]);
                         // }
                         ///mcopy_khit_cutoff <= 1: disable the mcopy_khit_cutoff filtering, for the realignment
                         // if((mcopy_khit_cutoff <= 1) || ((z->x_pos_e+1-z->x_pos_s) <= (movl<<2))) {
@@ -2245,7 +2245,7 @@ uint64_t lchain_qdp_mcopy_fast(Candidates_list *cl, int64_t a_idx, int64_t a_n, 
                     }
                     memcpy(des, swap, i*sizeof((*swap))); //assert(i == ch_n);
                     
-                    // fprintf(stderr, "[M::%s::msc->%ld] msc_k_hits::%u, cL::%ld, min_sc::%ld, best_sc::%ld, n_u0_sc::%d, mcopy_rate::%f, # chains::%ld\n", 
+                    // fprintf(stderr, "[M::%s::msc->%lld] msc_k_hits::%u, cL::%lld, min_sc::%lld, best_sc::%lld, n_u0_sc::%d, mcopy_rate::%f, # chains::%lld\n", 
                     // __func__, msc, res->list[n_u0].align_length, cL, min_sc, msc+plus, res->list[n_u0].shared_seed,
                     // mcopy_rate, n_u-n_u0);
                 } else if(n_u == n_u0 + 1) {
@@ -2312,7 +2312,7 @@ uint64_t lchain_qdp_fix(k_mer_hit* a, int64_t a_n, Chain_Data* dp, int64_t max_s
 
     memset(t, 0, (a_n*sizeof((*t))));
     if((right_fix) && (!left_fix)) {
-        // fprintf(stderr, "\n[M::%s::] a_n::%ld\n", __func__, a_n);
+        // fprintf(stderr, "\n[M::%s::] a_n::%lld\n", __func__, a_n);
         // for (i = 0; i < a_n; ++i) {
         //     fprintf(stderr, "+[M::%s::] x::[%u, %u), y::[%u, %u)\n", __func__, 
         //     a[i].self_offset+1-(a[i].cnt&((uint32_t)(0xffu))), a[i].self_offset+1,
@@ -2339,14 +2339,14 @@ uint64_t lchain_qdp_fix(k_mer_hit* a, int64_t a_n, Chain_Data* dp, int64_t max_s
         n_skip = 0; max_j = end_j = -1;
         if ((i-st) > max_iter) st = i-max_iter;
         // if(a[0].self_offset == 171728) {
-        //     fprintf(stderr, "i::%ld[M::%s::] x::[%u, %u), y::[%u, %u)\n", i, __func__, 
+        //     fprintf(stderr, "i::%lld[M::%s::] x::[%u, %u), y::[%u, %u)\n", i, __func__, 
         //         a[i].self_offset+1-(a[i].cnt&((uint32_t)(0xffu))), a[i].self_offset+1,
         //         a[i].offset+1-(a[i].cnt&((uint32_t)(0xffu))), a[i].offset+1);
         // }
         for (j = i - 1; j >= 0; --j) {
             sc = comput_sc_ff(&a[i], &a[j], bw_rate, chn_pen_gap, chn_pen_skip, xl, yl);
             // if(a[0].self_offset == 171728) {
-            //     fprintf(stderr, "j::%ld[M::%s::sc->%ld] x::[%u, %u), y::[%u, %u)\n", j, __func__, sc,
+            //     fprintf(stderr, "j::%lld[M::%s::sc->%lld] x::[%u, %u), y::[%u, %u)\n", j, __func__, sc,
             //     a[j].self_offset+1-(a[j].cnt&((uint32_t)(0xffu))), a[j].self_offset+1,
             //     a[j].offset+1-(a[j].cnt&((uint32_t)(0xffu))), a[j].offset+1);
             // }
@@ -2396,7 +2396,7 @@ uint64_t lchain_qdp_fix(k_mer_hit* a, int64_t a_n, Chain_Data* dp, int64_t max_s
             max_ii = i;
         }
         // if(a[0].self_offset == 171728) {
-        //     fprintf(stderr, "i::%ld[M::%s::] f::%d, p::%ld\n", i, __func__, f[i], p[i]);
+        //     fprintf(stderr, "i::%lld[M::%s::] f::%d, p::%lld\n", i, __func__, f[i], p[i]);
         // }
         if(f[i] >= msc) {
             ovl = get_chainLen(a[i].self_offset, a[i].self_offset, xl, a[i].offset, a[i].offset, yl);
@@ -2414,7 +2414,7 @@ uint64_t lchain_qdp_fix(k_mer_hit* a, int64_t a_n, Chain_Data* dp, int64_t max_s
         t[cL++] = i; msc_i = i; i = p[i];
     }
     // if((right_fix) && (!left_fix)) {
-    //     fprintf(stderr, "[M::%s::] cL::%ld\n", __func__, cL);
+    //     fprintf(stderr, "[M::%s::] cL::%lld\n", __func__, cL);
     // }
 
     if(is_reorder) {
@@ -2426,7 +2426,7 @@ uint64_t lchain_qdp_fix(k_mer_hit* a, int64_t a_n, Chain_Data* dp, int64_t max_s
         if(a_n&1) rev_khit(a[i], xl, yl);
         for (i = 0; i < cL; i++) {
             t[i] = a_n - t[i] - 1;
-            // fprintf(stderr, ">[M::%s::] t[%ld]::%ld\n", __func__, i, t[i]);
+            // fprintf(stderr, ">[M::%s::] t[%lld]::%lld\n", __func__, i, t[i]);
         }
         // for (i = 0; i < a_n; ++i) {
         //     fprintf(stderr, ">[M::%s::] x::[%u, %u), y::[%u, %u)\n", __func__, 
@@ -2440,14 +2440,14 @@ uint64_t lchain_qdp_fix(k_mer_hit* a, int64_t a_n, Chain_Data* dp, int64_t max_s
         }
     } 
     // if(cL != a_n) {
-    //     fprintf(stderr, "\n[M::%s::] a_n::%ld, left_fix::%ld, right_fix::%ld\n", __func__, a_n, left_fix, right_fix);
+    //     fprintf(stderr, "\n[M::%s::] a_n::%lld, left_fix::%lld, right_fix::%lld\n", __func__, a_n, left_fix, right_fix);
     //     for (i = 0; i < a_n; ++i) {
     //         fprintf(stderr, "+[M::%s::] x::[%u, %u), y::[%u, %u)\n", __func__, 
     //         a[i].self_offset+1-(a[i].cnt&((uint32_t)(0xffu))), a[i].self_offset+1,
     //         a[i].offset+1-(a[i].cnt&((uint32_t)(0xffu))), a[i].offset+1);
     //     }
     //     for (i = 0; i < cL; i++) {
-    //         fprintf(stderr, ">[M::%s::] t[%ld]::%ld\n", __func__, i, t[i]);
+    //         fprintf(stderr, ">[M::%s::] t[%lld]::%lld\n", __func__, i, t[i]);
     //     }
     // }
     return cL;
@@ -2659,12 +2659,12 @@ int64_t filter_bad_seed_dp(k_mer_hit *sk, k_mer_hit *ek, k_mer_hit* a, int64_t a
 
 uint64_t lchain_dp_trace(k_mer_hit* a, int64_t a_n, int64_t max_lgap, double sgap_rate, int64_t sgap)
 {
-    // fprintf(stderr, "[M::%s::] a_n::%ld\n", __func__, a_n);
+    // fprintf(stderr, "[M::%s::] a_n::%lld\n", __func__, a_n);
     if(a_n <= 0) return 0;
     int64_t i, st, occ = 0; 
 
     for (i = 1, st = 0; i <= a_n; ++i) {
-        // fprintf(stderr, "[M::%s::i->%ld] q::%u, t::%u, cnt::%u, readID::%u\n", __func__, 
+        // fprintf(stderr, "[M::%s::i->%lld] q::%u, t::%u, cnt::%u, readID::%u\n", __func__, 
         // i-1, a[i-1].self_offset, a[i-1].offset, a[i-1].cnt, a[i-1].readID);
         if((i == a_n) || (is_alnw(a[i]))) {///[st, i)
             if(i > st) {

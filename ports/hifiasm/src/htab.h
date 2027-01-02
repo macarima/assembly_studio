@@ -110,7 +110,7 @@ double yak_cputime(void);
 void yak_reset_realtime(void);
 double yak_realtime_0(void);
 double yak_realtime(void);
-long yak_peakrss(void);
+int64_t yak_peakrss(void);
 double yak_peakrss_in_gb(void);
 double yak_cpu_usage(void);
 

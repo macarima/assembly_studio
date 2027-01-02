@@ -4,6 +4,7 @@ from .fastp import Fastp
 from .fastqc import FastQC
 from .flye import Flye
 from .genomescope import GenomeScope
+from .hifiasm import Hifiasm
 from .nextdenovo import NextDenovo
 from .nextpolish import NextPolish
 from .purge_dups import PurgeDups
@@ -12,7 +13,7 @@ from .scaffold import NtJoin, RagTag
 from .wtdbg2 import Wtdbg2
 
 # in the order of a project; each names its section
-ASSEMBLERS = [Fastp(), FastQC(), GenomeScope(), NextDenovo(), Wtdbg2(), Flye(), NextPolish(), Racon(), PurgeDups(),
+ASSEMBLERS = [Fastp(), FastQC(), GenomeScope(), NextDenovo(), Wtdbg2(), Flye(), Hifiasm(), NextPolish(), Racon(), PurgeDups(),
               RagTag(), NtJoin()]
 if Busco().available:
     ASSEMBLERS.append(Busco())

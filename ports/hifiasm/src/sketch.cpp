@@ -33,8 +33,8 @@ void debug_refine(ha_mz1_t *ma, uint64_t *mmt, int32_t sn, int32_t n, int32_t m,
 			nt += (ma[k].rid);
 		}
 	}
-	if(t != sn) fprintf(stderr, "ERROR-TN, t: %ld, sn: %d\n", t, sn);
-	if(nt != tot) fprintf(stderr, "ERROR-TOT, nt: %ld, tot: %ld\n", nt, tot);
+	if(t != sn) fprintf(stderr, "ERROR-TN, t: %lld, sn: %d\n", t, sn);
+	if(nt != tot) fprintf(stderr, "ERROR-TOT, nt: %lld, tot: %lld\n", nt, tot);
 }
 
 void dbg_boundary(ha_mz1_v *p, st_mt_t *mt, int32_t w, int32_t k, int32_t tot_l)
@@ -51,11 +51,11 @@ void dbg_boundary(ha_mz1_v *p, st_mt_t *mt, int32_t w, int32_t k, int32_t tot_l)
 				}
 			}
 			if(a > 0 && s == 0){
-				fprintf(stderr, "\nERROR1, s: %d, n: %d, tot_l: %d, end_l: %ld\n", s, n, tot_l, GL(*mt, i));
+				fprintf(stderr, "\nERROR1, s: %d, n: %d, tot_l: %d, end_l: %lld\n", s, n, tot_l, GL(*mt, i));
 				for (m = s = a = 0; m <= i; m++){
 					if(!A_M(*p, m)) continue;
 					if(GL(*mt, m) <= w+k-1){
-						fprintf(stderr, "lp: %ld\n", GL(*mt, m));
+						fprintf(stderr, "lp: %lld\n", GL(*mt, m));
 						a++;
 						if(mt->a[m]&0x100000000) s++;
 					}
@@ -88,11 +88,11 @@ void dbg_boundary(ha_mz1_v *p, st_mt_t *mt, int32_t w, int32_t k, int32_t tot_l)
 				} 				
 			}
 			if(a > 0 && s == 0) {
-				fprintf(stderr, "\nERROR3, s: %d, n: %d, tot_l: %d, end_l: %ld\n", s, n, tot_l, GL(*mt, i));
+				fprintf(stderr, "\nERROR3, s: %d, n: %d, tot_l: %d, end_l: %lld\n", s, n, tot_l, GL(*mt, i));
 				for (m = i, s = a = 0; m < n; m++){
 					if(!A_M(*p, m)) continue;
 					if(GL(*mt, m) + w >= tot_l + 1){
-						fprintf(stderr, "lp: %ld\n", GL(*mt, m));
+						fprintf(stderr, "lp: %lld\n", GL(*mt, m));
 						a++;
 						if(mt->a[m]&0x100000000) s++;
 					} 				
@@ -349,7 +349,7 @@ void sf##_refine_select(VType *mz, int32_t sidx, int32_t eidx, int32_t sn, int32
 			if(ix < 0xffffffff) ix += (ma[k].rid);\
 			kx = (mk < 0?0xffffffff:(GMC(mmt, i, mk,m)&0xffffffff));\
 			ks = MIN(ix, kx);\
-			/**fprintf(stderr, "ks: %lu, i: %d (n-%d), k: %d (m-%d), ix: %lu, kx: %lu, t: %d, mk: %d\n", ks, i, n, k, m, ix, kx, t, mk);**/\
+			/**fprintf(stderr, "ks: %llu, i: %d (n-%d), k: %d (m-%d), ix: %llu, kx: %llu, t: %d, mk: %d\n", ks, i, n, k, m, ix, kx, t, mk);**/\
 			if((ks&0xffffffff) == 0xffffffff) ks |= ((uint64_t)0xffffffff)<<32;\
 			else if(ks == ix) ks |= (uint64_t)(i>0?(i-1)*m+t:0xffffffff)<<32;\
 			else if(ks == kx) ks |= (uint64_t)(mk>=0?i*m+mk:0xffffffff)<<32;\
@@ -363,7 +363,7 @@ void sf##_refine_select(VType *mz, int32_t sidx, int32_t eidx, int32_t sn, int32
 	{\
 		i = ks/m; k = ks%m;\
 		ks = mmt[ks]>>32;\
-		/**fprintf(stderr, "i: %d, k: %d, ks: %lu\n", i, k, ks);**/\
+		/**fprintf(stderr, "i: %d, k: %d, ks: %llu\n", i, k, ks);**/\
 		if(ks == 0xffffffff || (int32_t)(ks/m) == (i-1)){\
 			mm->a[sidx+k] = 1;\
 			ix = MIN((uint64_t)k, ix); kx = MAX((uint64_t)k, kx);\

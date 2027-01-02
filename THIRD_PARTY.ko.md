@@ -10,6 +10,7 @@
 | `ports/nextpolish` | [NextPolish](https://github.com/Nextomics/NextPolish) 1.4.1, Nextomics | GPLv3 |
 | `ports/wtdbg2` | [wtdbg2](https://github.com/ruanjue/wtdbg2) 2.5, Jue Ruan | GPLv3 |
 | `ports/flye` | [Flye](https://github.com/mikolmogorov/Flye) 2.9.7, Mikhail Kolmogorov | BSD-3-Clause |
+| `ports/hifiasm` | [hifiasm](https://github.com/chhylp123/hifiasm) 0.25.0, Haoyu Cheng | MIT |
 | `ports/fastp` | [fastp](https://github.com/OpenGene/fastp) 1.4.0, OpenGene | MIT |
 | `ports/fastp/third_party` | [ISA-L](https://github.com/intel/isa-l), [libdeflate](https://github.com/ebiggers/libdeflate), [Highway](https://github.com/google/highway) | BSD-3-Clause, MIT, Apache-2.0/BSD-3-Clause |
 | `ports/fastp/report` | [plotly.js](https://github.com/plotly/plotly.js) 1.2.0 | MIT |

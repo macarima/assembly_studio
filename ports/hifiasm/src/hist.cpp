@@ -25,14 +25,14 @@ void print_hist_lines(int n_cnt, int start_cnt, const int64_t *cnt)
 	for (i = low_i; i < n_cnt; ++i)
 		if (cnt[i] > cnt[i-1]) break;
 	low_i = i - 1;
-	fprintf(stderr, "[M::%s] lowest: count[%d] = %ld\n", __func__, low_i, (long)cnt[low_i]);
+	fprintf(stderr, "[M::%s] lowest: count[%d] = %lld\n", __func__, low_i, (long long)cnt[low_i]);
 
 	// find the highest peak
 	max_i = start > start_cnt? start : start_cnt, max = cnt[max_i];
 	for (i = max_i; i < n_cnt; ++i)
 		if (cnt[i] > max)
 			max = cnt[i], max_i = i;
-	fprintf(stderr, "[M::%s] highest: count[%d] = %ld\n", __func__, max_i, (long)cnt[max_i]);
+	fprintf(stderr, "[M::%s] highest: count[%d] = %lld\n", __func__, max_i, (long long)cnt[max_i]);
 
 	for (i = start; i < n_cnt; ++i) {
 		int x, exceed = 0;
@@ -87,7 +87,7 @@ int ha_analyze_count(int n_cnt, int start_cnt, int m_peak_hom, const int64_t *cn
 	for (i = low_i + 1; i < n_cnt; ++i)
 		if (cnt[i] > cnt[i-1]) break;
 	low_i = i - 1;
-	fprintf(stderr, "[M::%s] lowest: count[%d] = %ld\n", __func__, low_i, (long)cnt[low_i]);
+	fprintf(stderr, "[M::%s] lowest: count[%d] = %lld\n", __func__, low_i, (long long)cnt[low_i]);
 	if (low_i == n_cnt - 1) return -1; // low coverage
 
 	// find the highest peak
@@ -95,7 +95,7 @@ int ha_analyze_count(int n_cnt, int start_cnt, int m_peak_hom, const int64_t *cn
 	for (i = low_i + 1; i < n_cnt; ++i)
 		if (cnt[i] > max)
 			max = cnt[i], max_i = i;
-	fprintf(stderr, "[M::%s] highest: count[%d] = %ld\n", __func__, max_i, (long)cnt[max_i]);
+	fprintf(stderr, "[M::%s] highest: count[%d] = %lld\n", __func__, max_i, (long long)cnt[max_i]);
 
 	// print histogram
 	for (i = start; i < n_cnt; ++i) {
@@ -127,7 +127,7 @@ int ha_analyze_count(int n_cnt, int start_cnt, int m_peak_hom, const int64_t *cn
 		if (max2 < max * 0.05 || min > max2 * 0.95)
 			max2 = -1, max2_i = -1;
 	}
-	if (max2 > 0) fprintf(stderr, "[M::%s] left: count[%d] = %ld\n", __func__, max2_i, (long)cnt[max2_i]);
+	if (max2 > 0) fprintf(stderr, "[M::%s] left: count[%d] = %lld\n", __func__, max2_i, (long long)cnt[max2_i]);
 	else fprintf(stderr, "[M::%s] left: none\n", __func__);
 
 	// look for smaller peak on the high end
@@ -143,7 +143,7 @@ int ha_analyze_count(int n_cnt, int start_cnt, int m_peak_hom, const int64_t *cn
 		if (max3 < max * 0.05 || min > max3 * 0.95 || max3_i > max_i * 2.5)
 			max3 = -1, max3_i = -1;
 	}
-	if (max3 > 0) fprintf(stderr, "[M::%s] right: count[%d] = %ld\n", __func__, max3_i, (long)cnt[max3_i]);
+	if (max3 > 0) fprintf(stderr, "[M::%s] right: count[%d] = %lld\n", __func__, max3_i, (long long)cnt[max3_i]);
 	else fprintf(stderr, "[M::%s] right: none\n", __func__);
 
 	if(m_peak_hom > 0) return adj_m_peak_hom(m_peak_hom, max_i, max2_i, max3_i, peak_het);

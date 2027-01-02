@@ -1,4 +1,6 @@
+#ifndef _WIN32
 #include <sys/resource.h>
+#endif
 #include <sys/time.h>
 #include "htab.h"
 
@@ -8,9 +10,13 @@ static double yak_realtime0;
 
 double yak_cputime(void)
 {
+#ifdef _WIN32
+	return nd_cputime();
+#else
 	struct rusage r;
 	getrusage(RUSAGE_SELF, &r);
 	return r.ru_utime.tv_sec + r.ru_stime.tv_sec + 1e-6 * (r.ru_utime.tv_usec + r.ru_stime.tv_usec);
+#endif
 }
 
 static inline double yak_realtime_core(void)
@@ -37,14 +43,18 @@ double yak_realtime_0(void)
 }
 
 
-long yak_peakrss(void)
+int64_t yak_peakrss(void)
 {
+#ifdef _WIN32
+	return nd_peakrss();
+#else
 	struct rusage r;
 	getrusage(RUSAGE_SELF, &r);
 #ifdef __linux__
 	return r.ru_maxrss * 1024;
 #else
 	return r.ru_maxrss;
+#endif
 #endif
 }
 

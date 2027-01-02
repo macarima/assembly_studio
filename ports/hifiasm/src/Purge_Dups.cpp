@@ -1609,8 +1609,8 @@ void print_asg_arc_t_offset(asg_arc_t_offset* x, long long n, const char* info)
     {
         x_off = (long long)(x[i].Off>>32);
         y_off = (long long)((uint32_t)x[i].Off);
-        fprintf(stderr, "i: %lld, x_off: %lld, y_off: %lld, weight: %lu, rev: %u, ol: %u\n", 
-        i, x_off, y_off, (unsigned long)x[i].weight, x[i].x.el, x[i].x.ol);
+        fprintf(stderr, "i: %lld, x_off: %lld, y_off: %lld, weight: %llu, rev: %u, ol: %u\n", 
+        i, x_off, y_off, (unsigned long long)x[i].weight, x[i].x.el, x[i].x.ol);
     }
 }
 
@@ -2314,7 +2314,7 @@ ma_hit_t_alloc* reverse_sources, long long xBegPos, long long xEndPos)
         if(k < xReads->n) kv_push(int32_t, idx->a, k);
         else
         {
-            fprintf(stderr, "\nERROR-get_chain_score: tailIndex->a.n: %lu, xReads->n: %lu\n", (uint64_t)tailIndex->a.n, (uint64_t)xReads->n);
+            fprintf(stderr, "\nERROR-get_chain_score: tailIndex->a.n: %llu, xReads->n: %llu\n", (uint64_t)tailIndex->a.n, (uint64_t)xReads->n);
         } 
     }
     
@@ -2961,7 +2961,7 @@ void filter_secondary_ovlp(kvec_hap_overlaps *x, kvec_t_u64_warp *a, float sim_f
     x->a.n = m;
 }
 
-static void hap_alignment_advance_worker(void *_data, long eid, int tid)
+static void hap_alignment_advance_worker(void *_data, int64_t eid, int tid)
 {
     hap_alignment_struct_pip* hap_buf = (hap_alignment_struct_pip*)_data;
     ma_ug_t *ug = hap_buf->ug;
@@ -3765,7 +3765,7 @@ int asg_pop_bubble_purge_graph(asg_t *purge_g)
 
 	if(VERBOSE >= 1)
     {
-        fprintf(stderr, "[M::%s] popped %lu bubbles\n", __func__, (unsigned long)n_pop);
+        fprintf(stderr, "[M::%s] popped %llu bubbles\n", __func__, (unsigned long long)n_pop);
     }
     return n_pop;
 }
@@ -4811,9 +4811,9 @@ uint32_t minLen, double purge_threshold)
 
     get_contig_length(ug, read_g, &primary_bases, &alter_bases);
     total_bases = primary_bases + alter_bases;
-    // fprintf(stderr, "primary_bases: %lu\n", primary_bases);
-    // fprintf(stderr, "alter_bases: %lu\n", alter_bases);
-    // fprintf(stderr, "total_bases: %lu\n", total_bases);
+    // fprintf(stderr, "primary_bases: %llu\n", primary_bases);
+    // fprintf(stderr, "alter_bases: %llu\n", alter_bases);
+    // fprintf(stderr, "total_bases: %llu\n", total_bases);
 
 
     for (v = 0; v < all_ovlp->num; v++)
@@ -4824,9 +4824,9 @@ uint32_t minLen, double purge_threshold)
         }
     }
     purge_bases = purge_bases/2;
-    ///fprintf(stderr, "purge_bases: %lu\n", purge_bases);
+    ///fprintf(stderr, "purge_bases: %llu\n", purge_bases);
     alter_bases = alter_bases + purge_bases;
-    ///fprintf(stderr, "new alter_bases: %lu\n", alter_bases);
+    ///fprintf(stderr, "new alter_bases: %llu\n", alter_bases);
 
 
     for (v = 0; v < all_ovlp->num; v++)

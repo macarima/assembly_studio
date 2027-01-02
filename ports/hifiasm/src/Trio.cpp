@@ -132,7 +132,7 @@ static yak_ch_t *yak_ch_restore_core(yak_ch_t *ch0, const char *fn, int mode, ..
 		}
 	}
 	fclose(fp);
-	///fprintf(stderr, "[M::%s] inserted %ld k-mers, of which %ld are new\n", __func__, (long)n_ins, (long)n_new);
+	///fprintf(stderr, "[M::%s] inserted %lld k-mers, of which %lld are new\n", __func__, (long long)n_ins, (long long)n_new);
 	return ch;
 }
 
@@ -190,7 +190,7 @@ static char tb_classify(const int sc[2], const int *c, int k, double ratio_thres
 	return type;
 }
 
-static void tb_worker(void *_data, long k, int tid)
+static void tb_worker(void *_data, int64_t k, int tid)
 {
 	tb_shared_t *aux = (tb_shared_t*)_data;
 	UC_Read *s = &aux->bseq[tid]; 
@@ -320,8 +320,8 @@ static int ha_triobin_set_list(const cstr_ht_t *h, const char *fn, int flag)
 	free(str.s);
 	ks_destroy(ks);
 	gzclose(fp);
-	fprintf(stderr, "[M::%s::%.3f*%.2f] flagged %ld reads, out of %ld lines in file '%s'\n",
-			__func__, yak_realtime(), yak_cpu_usage(), (long)n_bin, (long)n_tot, fn);
+	fprintf(stderr, "[M::%s::%.3f*%.2f] flagged %lld reads, out of %lld lines in file '%s'\n",
+			__func__, yak_realtime(), yak_cpu_usage(), (long long)n_bin, (long long)n_tot, fn);
 	return 0;
 }
 

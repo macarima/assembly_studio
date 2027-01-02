@@ -407,8 +407,8 @@ ma_ug_t *ug, uint32_t flag, double score, const char* cmd)
 
     
     // fprintf(stderr, "\ncmd-%s\n", cmd);
-    // fprintf(stderr, "pri_beg=%u, pri_len=%lu\n", pri_beg, pri_len);
-    // fprintf(stderr, "aux_beg=%u, aux_len=%lu\n", aux_beg, aux_len);
+    // fprintf(stderr, "pri_beg=%u, pri_len=%llu\n", pri_beg, pri_len);
+    // fprintf(stderr, "aux_beg=%u, aux_len=%llu\n", aux_beg, aux_len);
 
     // print_buf_t(ug, pri, "pri");
     // print_buf_t(ug, aux, "aux");
@@ -771,7 +771,7 @@ ma_ug_t *ug, utg_trans_t *o)
     {
         chain_trans_d(o, pri->b.a, pri->b.n, pri_offset, NULL, aux->b.a, aux->b.n, aux_offset, &len_aux, 
         ug, RC_1, -1024, __func__);
-        // fprintf(stderr, "\n%s, thre_pri: %u, len_aux: %lu\n", cmd, thre_pri, len_aux);
+        // fprintf(stderr, "\n%s, thre_pri: %u, len_aux: %llu\n", cmd, thre_pri, len_aux);
         // print_buf_t(ug, pri, "pri");
         // print_buf_t(ug, aux, "aux");
     }
@@ -987,7 +987,7 @@ pdq *pq_p, pdq *pq_a, uint8_t fp, uint8_t fa, long long *d)
     return found;
 }
 
-static void unitig_iden_worker(void *_data, long eid, int tid)
+static void unitig_iden_worker(void *_data, int64_t eid, int tid)
 {
     long long d;
     clean_mul_t *buf = (clean_mul_t*)_data;
@@ -1027,7 +1027,7 @@ int is_pop_bub(uint32_t v, asg_t *g, ma_ug_t *ug, buf_t *b, uint64_t max_dist, u
     return occ;
 }
 
-static void bub_iden_worker(void *_data, long eid, int tid)
+static void bub_iden_worker(void *_data, int64_t eid, int tid)
 {
     clean_mul_t *buf = (clean_mul_t*)_data;
     clean_t *b = &(buf->a[tid]);
@@ -1086,7 +1086,7 @@ uint64_t max_dist, uint32_t positive_flag, uint32_t negative_flag, utg_trans_t *
         
         if(VERBOSE >= 1)
         {
-            fprintf(stderr, "[M::%s] popped %lu bubbles\n", __func__, (unsigned long)n_pop);
+            fprintf(stderr, "[M::%s] popped %llu bubbles\n", __func__, (unsigned long long)n_pop);
         }
     }
     
@@ -1662,7 +1662,7 @@ uint32_t debug_lis_64(const uint64_t *a, int32_t *b, uint64_t n)
         fprintf(stderr, "\nERROR-chain\n");   
         for (i = 0; i < n; i++)
         {
-            fprintf(stderr, "x-%lu, y-%lu\n", (a[b[i]]>>32), (uint64_t)((uint32_t)a[b[i]]));
+            fprintf(stderr, "x-%llu, y-%llu\n", (a[b[i]]>>32), (uint64_t)((uint32_t)a[b[i]]));
         }
     }
     return 1;

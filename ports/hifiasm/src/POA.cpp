@@ -313,7 +313,7 @@ void addmatchedSeqToGraph(Graph* backbone, long long currentNodeID, char* x_stri
     int64_t x_i = 0, y_i = 0, c_i = 0, c_n = cigar_idx->clen;
     uint32_t i, operLen; uint8_t oper; int8_t last_oper = -1;
     // if(currentNodeID == 366 && x_length == 9 && y_length == 9) {
-    //     fprintf(stderr, "[M::%s] currentNodeID::%lld, x_length::%lld, c_n::%ld, cidx::%u, cigar_s_n::%lld\n", __func__, 
+    //     fprintf(stderr, "[M::%s] currentNodeID::%lld, x_length::%lld, c_n::%lld, cidx::%u, cigar_s_n::%lld\n", __func__, 
     //     currentNodeID, x_length, c_n, cigar_idx->cidx, (long long)cigar_s->c.n);
     // }
     
@@ -324,7 +324,7 @@ void addmatchedSeqToGraph(Graph* backbone, long long currentNodeID, char* x_stri
         get_cigar_cell(cigar_idx, cigar_s, c_i, &oper, &operLen);
 
         // if(currentNodeID == 366 && x_length == 9 && y_length == 9) {
-        //     fprintf(stderr, "[M::%s] c_i::%ld, oper::%u, operLen::%u, last_oper::%d\n", __func__, c_i, oper, operLen, last_oper);
+        //     fprintf(stderr, "[M::%s] c_i::%lld, oper::%u, operLen::%u, last_oper::%d\n", __func__, c_i, oper, operLen, last_oper);
         // }
         
         if (oper == 0 || oper == 1) { ///match/mismatch

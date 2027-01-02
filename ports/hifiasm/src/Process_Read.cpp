@@ -333,7 +333,7 @@ int append_All_reads(All_reads* r, char *idx, uint32_t id)
 
 	REALLOC(r->name_index, r->name_index_size); uint64_t sft = 0;
 	if(name_index_size0) sft = r->name_index[--name_index_size0];
-	// fprintf(stderr, "name_index_size0::%lu, total_reads0::%lu, sft::%lu\n", name_index_size0, total_reads0, sft);
+	// fprintf(stderr, "name_index_size0::%llu, total_reads0::%llu, sft::%llu\n", name_index_size0, total_reads0, sft);
 	f_flag += fread(r->name_index + name_index_size0, sizeof(uint64_t), r->name_index_size-name_index_size0, fp);
 	if(sft) {
 		for (i = name_index_size0; i < r->name_index_size; i++) r->name_index[i] += sft;
@@ -932,7 +932,7 @@ int64_t retrive_bqual(asg8_v *dv, uint8_t *ds, uint64_t id, int64_t s, int64_t e
 
 		mrf = ((s%bitr)*bitn);
 		// if(s == 21519 && e == 22332) {
-		// 	fprintf(stderr, "+[M::%s] id::%lu, in::[%ld, %ld), rev::%u, bitn::%ld, bitr::%ld, mrf::%u\n", __func__, id, s, e, rev, bitn, bitr, mrf);
+		// 	fprintf(stderr, "+[M::%s] id::%llu, in::[%lld, %lld), rev::%u, bitn::%lld, bitr::%lld, mrf::%u\n", __func__, id, s, e, rev, bitn, bitr, mrf);
 		// }
 		if(mrf) {
 			for (swk = sk/bitr; mrf < 8 && sk < e; mrf += bitn, sk++) da[dk++] = ((src[swk]<<mrf)>>mlf)&mm;
@@ -946,7 +946,7 @@ int64_t retrive_bqual(asg8_v *dv, uint8_t *ds, uint64_t id, int64_t s, int64_t e
 			for (mrf = 0; sk < e; mrf += bitn, sk++) da[dk++] = ((src[swk]<<mrf)>>mlf)&mm;
 		}
 		// if(dk != l) {
-		// 	fprintf(stderr, "+[M::%s] id::%lu, in::[%ld, %ld), rev::%u, bitn::%ld, bitr::%ld\n", __func__, id, s, e, rev, bitn, bitr);
+		// 	fprintf(stderr, "+[M::%s] id::%llu, in::[%lld, %lld), rev::%u, bitn::%lld, bitr::%lld\n", __func__, id, s, e, rev, bitn, bitr);
 		// }
 		assert(dk == l);
 	} else {
@@ -1108,7 +1108,7 @@ void ha_encode_base(uint8_t* dest, char* src, uint64_t src_l, N_t *nn, uint64_t 
 
     while (i + 4 <= src_l) {
         tmp = 0;
-		// fprintf(stderr, "i->%lu, src_l->%ld, src[i]->%c, (uint8_t)src[i]->%u\n", i, src_l, src[i], (uint8_t)src[i]);
+		// fprintf(stderr, "i->%llu, src_l->%lld, src[i]->%c, (uint8_t)src[i]->%u\n", i, src_l, src[i], (uint8_t)src[i]);
         c = seq_nt6_table[(uint8_t)src[i]];
 		if (c >= 4) {
 			c = 0; kv_push(uint32_t, *nn, i+nn_offset);
@@ -1253,9 +1253,9 @@ void append_ul_t_compress_ovlp(all_ul_t *x, uint64_t *rid, char* id, int64_t id_
 		// char *sst = NULL; CALLOC(sst, str_l);//for debug
 		// retrieve_ul_t(NULL, sst, x, rid?*rid:x->n-1, 0, 0, -1);
 		// if(memcmp(sst, str, str_l)) {
-		// 	fprintf(stderr, "ap-Wrong read, id: %ld, [%d, %ld)\n", (int64_t)(rid?*rid:x->n-1), 0, str_l);
+		// 	fprintf(stderr, "ap-Wrong read, id: %lld, [%d, %lld)\n", (int64_t)(rid?*rid:x->n-1), 0, str_l);
 		// 	for (i = 0; i < str_l; i++) {
-		// 		if(sst[i] != str[i]) fprintf(stderr, "[%ld] input:%c, decompress:%c\n", i, str[i], sst[i]);
+		// 		if(sst[i] != str[i]) fprintf(stderr, "[%lld] input:%c, decompress:%c\n", i, str[i], sst[i]);
 		// 	}
 		// }
 		// free(sst);
@@ -1328,7 +1328,7 @@ void append_ul_t_back(all_ul_t *x, uint64_t *rid, char* id, int64_t id_l, char* 
 			}
 			p = &(x->a[(*rid)]);
 		}
-		// if((*rid) == 23) fprintf(stderr, "#rid->%lu, on->%ld\n", *rid, on);
+		// if((*rid) == 23) fprintf(stderr, "#rid->%llu, on->%lld\n", *rid, on);
 
 		p->bb.n = p->N_site.n = p->r_base.n = 0; p->dd = 0;
 		p->rlen = str_l; 
@@ -1350,7 +1350,7 @@ void append_ul_t_back(all_ul_t *x, uint64_t *rid, char* id, int64_t id_l, char* 
 					b->qs -= o_l; b->qe += o_r;
 					b->ts = p->r_base.n; b->te = b->ts + B4L(b->qe-b->qs);
 					kv_resize(uint8_t, p->r_base, b->te); p->r_base.n = b->te;
-					// if(!str) fprintf(stderr, "+rid->%lu\n", *rid);
+					// if(!str) fprintf(stderr, "+rid->%llu\n", *rid);
 					ha_encode_base(p->r_base.a+b->ts, str+b->qs, b->qe-b->qs, &(p->N_site), b->qs);
 				} 
 
@@ -1378,7 +1378,7 @@ void append_ul_t_back(all_ul_t *x, uint64_t *rid, char* id, int64_t id_l, char* 
 			b->qs -= o_l; b->qe += o_r;
 			b->ts = p->r_base.n; b->te = b->ts + B4L(b->qe-b->qs);
 			kv_resize(uint8_t, p->r_base, b->te); p->r_base.n = b->te;
-			// if(!str) fprintf(stderr, "-rid->%lu, st->%ld, str_l->%ld\n", *rid, st, str_l);
+			// if(!str) fprintf(stderr, "-rid->%llu, st->%lld, str_l->%lld\n", *rid, st, str_l);
 			ha_encode_base(p->r_base.a+b->ts, str+b->qs, b->qe-b->qs, &(p->N_site), b->qs);	
 			// push_subblock_original_bases(str, x, p, end, str_l, 321);//for debug
 		}
@@ -1390,9 +1390,9 @@ void append_ul_t_back(all_ul_t *x, uint64_t *rid, char* id, int64_t id_l, char* 
 		// char *sst = NULL; CALLOC(sst, str_l);//for debug
 		// retrieve_ul_t(NULL, sst, x, rid?*rid:x->n-1, 0, 0, -1);
 		// if(memcmp(sst, str, str_l)) {
-		// 	fprintf(stderr, "ap-Wrong read, id: %ld, [%d, %ld)\n", (int64_t)(rid?*rid:x->n-1), 0, str_l);
+		// 	fprintf(stderr, "ap-Wrong read, id: %lld, [%d, %lld)\n", (int64_t)(rid?*rid:x->n-1), 0, str_l);
 		// 	for (i = 0; i < str_l; i++) {
-		// 		if(sst[i] != str[i]) fprintf(stderr, "[%ld] input:%c, decompress:%c\n", i, str[i], sst[i]);
+		// 		if(sst[i] != str[i]) fprintf(stderr, "[%lld] input:%c, decompress:%c\n", i, str[i], sst[i]);
 		// 	}
 		// }
 		// free(sst);
@@ -1426,7 +1426,7 @@ void determine_chain_distance(ul_ov_t *o, int64_t on, ul_vec_t *p, ma_hit_t_allo
 			m = i; i = o[i].sec; if(o[m].sec == SEC_MODE) i = -1;
 			// i = ((o[i].sec == SEC_MODE)?-1:o[i].sec); 
 			if(i < 0) break;
-			// if(i >= on || i < 0) fprintf(stderr, "m->%ld, i->%ld, rid->%ld, on->%ld, o[m].sec->%u\n", m, i, rid, on, o[m].sec);
+			// if(i >= on || i < 0) fprintf(stderr, "m->%lld, i->%lld, rid->%lld, on->%lld, o[m].sec->%u\n", m, i, rid, on, o[m].sec);
 			li_v = (o[m].tn<<1)|o[m].rev; li_v ^= 1;
 			lj_v = (o[i].tn<<1)|o[i].rev; lj_v ^= 1;
 
@@ -1444,16 +1444,16 @@ void determine_chain_distance(ul_ov_t *o, int64_t on, ul_vec_t *p, ma_hit_t_allo
 				}
 			}
 			// if(t>=x->length) {
-			// 	fprintf(stderr, "m->%ld(id::%u), i->%ld(id::%u), rid->%ld, on->%ld\n", 
+			// 	fprintf(stderr, "m->%lld(id::%u), i->%lld(id::%u), rid->%lld, on->%lld\n", 
 			// 	m, (o[m].tn<<1)>>1, i, (o[i].tn<<1)>>1, rid, on);
-			// 	// fprintf(stderr, "[i::%ld]id::%u\t\tq::[%u, %u)\tt::[%u, %u)\n", 
+			// 	// fprintf(stderr, "[i::%lld]id::%u\t\tq::[%u, %u)\tt::[%u, %u)\n", 
 			// 	// 	i, o[i].tn, o[i].qs, o[i].qe, o[i].ts, o[i].te);
-			// 	// fprintf(stderr, "[m::%ld]id::%u\t\tq::[%u, %u)\tt::[%u, %u)\n", 
+			// 	// fprintf(stderr, "[m::%lld]id::%u\t\tq::[%u, %u)\tt::[%u, %u)\n", 
 			// 	// 	m, o[m].tn, o[m].qs, o[m].qe, o[m].ts, o[m].te);
-			// 	fprintf(stderr, "[i::%ld]id::%u\t%.*s\t%c\tq::[%u, %u)\tt::[%u, %u)\n", 
+			// 	fprintf(stderr, "[i::%lld]id::%u\t%.*s\t%c\tq::[%u, %u)\tt::[%u, %u)\n", 
 			// 		i, (o[i].tn<<1)>>1, (int)Get_NAME_LENGTH(R_INF, ((o[i].tn<<1)>>1)), Get_NAME(R_INF, ((o[i].tn<<1)>>1)), 
 			// 		"+-"[o[i].rev], o[i].qs, o[i].qe, o[i].ts, o[i].te);
-			// 	fprintf(stderr, "[m::%ld]id::%u\t%.*s\t%c\tq::[%u, %u)\tt::[%u, %u)\n", 
+			// 	fprintf(stderr, "[m::%lld]id::%u\t%.*s\t%c\tq::[%u, %u)\tt::[%u, %u)\n", 
 			// 		m, (o[m].tn<<1)>>1, (int)Get_NAME_LENGTH(R_INF, ((o[m].tn<<1)>>1)), Get_NAME(R_INF, ((o[m].tn<<1)>>1)), 
 			// 		"+-"[o[m].rev], o[m].qs, o[m].qe, o[m].ts, o[m].te);
 			// 	exit(1);
@@ -1493,11 +1493,11 @@ void append_ul_t(all_ul_t *x, uint64_t *rid, char* id, int64_t id_l, char* str, 
 			}
 			p = &(x->a[(*rid)]);
 		}
-		// if((*rid) == 23) fprintf(stderr, "#rid->%lu, on->%ld\n", *rid, on);
+		// if((*rid) == 23) fprintf(stderr, "#rid->%llu, on->%lld\n", *rid, on);
 
 		p->bb.n = p->N_site.n = p->r_base.n = 0; p->dd = 0;
 		p->rlen = str_l; 
-		// fprintf(stderr, "str_l->%ld, str->%u\n", str_l, str?1:0);
+		// fprintf(stderr, "str_l->%lld, str->%u\n", str_l, str?1:0);
 		
 		if(o == NULL || on == 0) on = 0; en = 0;
 		for (i = on-1, st = et = str_l; i >= 0; i--) {
@@ -1518,7 +1518,7 @@ void append_ul_t(all_ul_t *x, uint64_t *rid, char* id, int64_t id_l, char* str, 
 						b->qs -= o_l; b->qe += o_r;
 						b->ts = p->r_base.n; b->te = b->ts + B4L(b->qe-b->qs);
 						kv_resize(uint8_t, p->r_base, b->te); p->r_base.n = b->te;
-						// fprintf(stderr, "\n+rid->%lu, str_l->%ld, b->qs->%u, b->qe->%u\n", *rid, str_l, b->qs, b->qe);
+						// fprintf(stderr, "\n+rid->%llu, str_l->%lld, b->qs->%u, b->qe->%u\n", *rid, str_l, b->qs, b->qe);
 						ha_encode_base(p->r_base.a+b->ts, str+b->qs, b->qe-b->qs, &(p->N_site), b->qs);
 					} 
 
@@ -1549,7 +1549,7 @@ void append_ul_t(all_ul_t *x, uint64_t *rid, char* id, int64_t id_l, char* str, 
 			b->qs -= o_l; b->qe += o_r;
 			b->ts = p->r_base.n; b->te = b->ts + B4L(b->qe-b->qs);
 			kv_resize(uint8_t, p->r_base, b->te); p->r_base.n = b->te;
-			// if(!str) fprintf(stderr, "-rid->%lu, st->%ld, str_l->%ld\n", *rid, st, str_l);
+			// if(!str) fprintf(stderr, "-rid->%llu, st->%lld, str_l->%lld\n", *rid, st, str_l);
 			ha_encode_base(p->r_base.a+b->ts, str+b->qs, b->qe-b->qs, &(p->N_site), b->qs);	
 			// push_subblock_original_bases(str, x, p, end, str_l, 321);//for debug
 		}
@@ -1561,9 +1561,9 @@ void append_ul_t(all_ul_t *x, uint64_t *rid, char* id, int64_t id_l, char* str, 
 		// char *sst = NULL; CALLOC(sst, str_l);//for debug
 		// retrieve_ul_t(NULL, sst, x, rid?*rid:x->n-1, 0, 0, -1);
 		// if(memcmp(sst, str, str_l)) {
-		// 	fprintf(stderr, "ap-Wrong read, id: %ld, [%d, %ld)\n", (int64_t)(rid?*rid:x->n-1), 0, str_l);
+		// 	fprintf(stderr, "ap-Wrong read, id: %lld, [%d, %lld)\n", (int64_t)(rid?*rid:x->n-1), 0, str_l);
 		// 	for (i = 0; i < str_l; i++) {
-		// 		if(sst[i] != str[i]) fprintf(stderr, "[%ld] input:%c, decompress:%c\n", i, str[i], sst[i]);
+		// 		if(sst[i] != str[i]) fprintf(stderr, "[%lld] input:%c, decompress:%c\n", i, str[i], sst[i]);
 		// 	}
 		// }
 		// free(sst);
@@ -1835,7 +1835,7 @@ uint64_t retrieve_u_cov_region(const ul_idx_t *ul, uint64_t id, uint8_t strand, 
 		s = ul->ug->u.a[id].len - e;
 		e = ul->ug->u.a[id].len - tk;
 	}
-	// fprintf(stderr,"\nul->ug->u.a[id].len:%u, fs:%lu, fe:%lu\n", ul->ug->u.a[id].len, a[k]>>32, a[k+1]>>32);
+	// fprintf(stderr,"\nul->ug->u.a[id].len:%u, fs:%llu, fe:%llu\n", ul->ug->u.a[id].len, a[k]>>32, a[k+1]>>32);
 	k = cc_i; tk = s;
 	if(tk < (a[k]>>32)) {
 		for (; k >= 0; k--) {
@@ -1854,11 +1854,11 @@ uint64_t retrieve_u_cov_region(const ul_idx_t *ul, uint64_t id, uint8_t strand, 
 		ts = a[k]>>32; te = a[k+1]>>32; cc = (uint32_t)a[k];
 		o = (MIN(e, te) > MAX(s, ts))?(MIN(e, te)-MAX(s, ts)):0;
 		tcc += o*cc;
-		// fprintf(stderr, ">>k:%ld, s:%lu, e:%lu, ts:%lu, te:%lu, o:%lu, cc:%lu\n", k, s, e, ts, te, o, cc);
+		// fprintf(stderr, ">>k:%lld, s:%llu, e:%llu, ts:%llu, te:%llu, o:%llu, cc:%llu\n", k, s, e, ts, te, o, cc);
 		if(e>=(a[k]>>32) && e<(a[k+1]>>32)) break;
 	}
     
-    // if(s == 54201 && e == 58376 && id == 492) fprintf(stderr, "tcc:%lu\n", tcc);
+    // if(s == 54201 && e == 58376 && id == 492) fprintf(stderr, "tcc:%llu\n", tcc);
     return tcc;
 }
 
@@ -1874,7 +1874,7 @@ uint64_t retrieve_r_cov_region(const ul_idx_t *ul, uint64_t id, uint8_t strand, 
 		s = ul->ug->u.a[id].len - e;
 		e = ul->ug->u.a[id].len - tk;
 	}
-	// fprintf(stderr,"\nul->ug->u.a[id].len:%u, fs:%lu, fe:%lu\n", ul->ug->u.a[id].len, a[k]>>32, a[k+1]>>32);
+	// fprintf(stderr,"\nul->ug->u.a[id].len:%u, fs:%llu, fe:%llu\n", ul->ug->u.a[id].len, a[k]>>32, a[k+1]>>32);
 	k = cc_i; tk = s;
 	if(tk < (a[k]>>32)) {
 		for (; k >= 0; k--) {
@@ -1891,11 +1891,11 @@ uint64_t retrieve_r_cov_region(const ul_idx_t *ul, uint64_t id, uint8_t strand, 
 	
 	///note: for unitig coverage, all 
 	for (; k + 1 < a_n; k++) {
-		// fprintf(stderr, "[M::%s] k:%ld, a_n:%ld\n", __func__, k, a_n);
+		// fprintf(stderr, "[M::%s] k:%lld, a_n:%lld\n", __func__, k, a_n);
 		ts = a[k]>>32; te = a[k+1]>>32; cc = (uint32_t)a[k];
 		o = (MIN(e, te) > MAX(s, ts))?(MIN(e, te)-MAX(s, ts)):0;
 		tcc += o*cc;
-		// fprintf(stderr, ">>k:%ld, s:%lu, e:%lu, ts:%lu, te:%lu, o:%lu, cc:%lu\n", k, s, e, ts, te, o, cc);
+		// fprintf(stderr, ">>k:%lld, s:%llu, e:%llu, ts:%llu, te:%llu, o:%llu, cc:%llu\n", k, s, e, ts, te, o, cc);
 		if(e>=(a[k]>>32) && e<(a[k+1]>>32)) break;
 		if(e<=(a[k]>>32)) break;///if may happend when [s, e) does not overlap with the first region
 	}
@@ -1949,7 +1949,7 @@ uint8_t *sset, kvec_t_u64_warp *buf)
 	if(strand) pos = ul->ug->u.a[id].len - pos - 1;
 	for (k = 0, dp = 0, s = e = 0; k < buf->a.n; k++) {        
 		e = buf->a.a[k]>>1;
-		// fprintf(stderr, "[M::%s::k:%lu] [s, e)->[%lu, %lu), dp->%ld\n", __func__, k, s, e, dp);
+		// fprintf(stderr, "[M::%s::k:%llu] [s, e)->[%llu, %llu), dp->%lld\n", __func__, k, s, e, dp);
 		if(pos >= s && pos < e) break;
 		s = buf->a.a[k]>>1;
         if (buf->a.a[k]&1) --dp;
@@ -2016,10 +2016,10 @@ void debug_retrieve_rc_sub(const ug_opt_t *uopt, all_ul_t *ref, const All_reads 
 			memcpy(ss.a, r.seq, ss.n); 
 			reverse_complement(ss.a, ss.n);
 			if(memcmp(ss.a, f.seq, ss.n)) {
-				fprintf(stderr, "1-Wrong whole reverse-read, id: %lu\n", i);
+				fprintf(stderr, "1-Wrong whole reverse-read, id: %llu\n", i);
 				// for (s = 0; s < ss.n; s++) {
 				// 	if(ss.a[s] != f.seq[s]) {
-				// 		fprintf(stderr,"s:%lu, ss.a[s]:%c, f.seq[s]:%c, r.seq[rs]:%c\n", s, ss.a[s], f.seq[s], r.seq[ref->a[i].rlen - s - 1]);
+				// 		fprintf(stderr,"s:%llu, ss.a[s]:%c, f.seq[s]:%c, r.seq[rs]:%c\n", s, ss.a[s], f.seq[s], r.seq[ref->a[i].rlen - s - 1]);
 				// 	}
 				// }
 			}
@@ -2031,16 +2031,16 @@ void debug_retrieve_rc_sub(const ug_opt_t *uopt, all_ul_t *ref, const All_reads 
 				e = MIN(s+step, ss.n);
 				retrieve_ul_t(NULL, ss.a, ref, i, 0, s, e-s);
 				if(memcmp(ss.a, f.seq + s, e - s)) {
-					fprintf(stderr, "1-Wrong sub forward-read, id: %lu, [%lu, %lu)\n", i, s, e);
+					fprintf(stderr, "1-Wrong sub forward-read, id: %llu, [%llu, %llu)\n", i, s, e);
 				}
 
 				retrieve_ul_t(NULL, ss.a, ref, i, 1, s, e-s);
 				if(memcmp(ss.a, r.seq + s, e - s)) {
-					fprintf(stderr, "1-Wrong sub reverse-read, id: %lu, [%lu, %lu)\n", i, s, e);
+					fprintf(stderr, "1-Wrong sub reverse-read, id: %llu, [%llu, %llu)\n", i, s, e);
 					// uint64_t dk; char *tf = ss.a; char *rf = r.seq + s;
 					// for (dk = 0; dk < e - s; dk++) {
 					// 	if(tf[dk] != rf[dk]) {
-					// 		fprintf(stderr,"dk:%lu, tf[dk]:%c, rf[dk]:%c\n", 
+					// 		fprintf(stderr,"dk:%llu, tf[dk]:%c, rf[dk]:%c\n", 
 					// 					dk, tf[dk], rf[dk]);
 					// 	}
 					// }
@@ -2048,7 +2048,7 @@ void debug_retrieve_rc_sub(const ug_opt_t *uopt, all_ul_t *ref, const All_reads 
 				occ++;
 			}
 		}
-		fprintf(stderr, "[M::%s::# checking: %lu] ==> all_ul_t\n", __func__, occ);
+		fprintf(stderr, "[M::%s::# checking: %llu] ==> all_ul_t\n", __func__, occ);
 	}
 
 
@@ -2060,21 +2060,21 @@ void debug_retrieve_rc_sub(const ug_opt_t *uopt, all_ul_t *ref, const All_reads 
 			ss.n = Get_READ_LENGTH((*R_INF), i);
 			memcpy(ss.a, r.seq, ss.n); 
 			reverse_complement(ss.a, ss.n);
-			if(memcmp(ss.a, f.seq, ss.n)) fprintf(stderr, "2-Wrong whole reverse-read, id: %lu\n", i);
+			if(memcmp(ss.a, f.seq, ss.n)) fprintf(stderr, "2-Wrong whole reverse-read, id: %llu\n", i);
 
 			step = ss.n/n_step;
 			if(step <= 0) step = 1;
 			for (s = 0; s < ss.n; s += step) {
 				e = MIN(s+step, ss.n);
 				recover_UC_Read_sub_region(ss.a, s, e-s, 0, (All_reads*)R_INF, i);
-				if(memcmp(ss.a, f.seq + s, e - s)) fprintf(stderr, "2-Wrong sub forward-read, id: %lu, [%lu, %lu)\n", i, s, e);
+				if(memcmp(ss.a, f.seq + s, e - s)) fprintf(stderr, "2-Wrong sub forward-read, id: %llu, [%llu, %llu)\n", i, s, e);
 
 				recover_UC_Read_sub_region(ss.a, s, e-s, 1, (All_reads*)R_INF, i);
-				if(memcmp(ss.a, r.seq + s, e - s)) fprintf(stderr, "2-Wrong sub reverse-read, id: %lu, [%lu, %lu)\n", i, s, e);
+				if(memcmp(ss.a, r.seq + s, e - s)) fprintf(stderr, "2-Wrong sub reverse-read, id: %llu, [%llu, %llu)\n", i, s, e);
 				occ++;
 			}
 		}
-		fprintf(stderr, "[M::%s::# checking: %lu] ==> All_reads\n", __func__, occ);
+		fprintf(stderr, "[M::%s::# checking: %llu] ==> All_reads\n", __func__, occ);
 	}
 
 	if(ul) {
@@ -2094,12 +2094,12 @@ void debug_retrieve_rc_sub(const ug_opt_t *uopt, all_ul_t *ref, const All_reads 
 			kv_resize(char, ss, ul->ug->u.a[i].len); ss.n = ul->ug->u.a[i].len;
 			retrieve_u_seq(&f, NULL, &(ul->ug->u.a[i]), 0, 0, -1, NULL);
 			produce_u_seq(ss.a, &(ul->ug->u.a[i]), &r);
-			if(memcmp(ss.a, f.seq, ss.n)) fprintf(stderr, "4-Wrong whole reverse-read, id: %lu\n", i);
+			if(memcmp(ss.a, f.seq, ss.n)) fprintf(stderr, "4-Wrong whole reverse-read, id: %llu\n", i);
 			retrieve_u_seq(&r, NULL, &(ul->ug->u.a[i]), 1, 0, -1, NULL);
 			
 			memcpy(ss.a, r.seq, ss.n); 
 			reverse_complement(ss.a, ss.n);
-			if(memcmp(ss.a, f.seq, ss.n)) fprintf(stderr, "3-Wrong whole reverse-read, id: %lu\n", i);
+			if(memcmp(ss.a, f.seq, ss.n)) fprintf(stderr, "3-Wrong whole reverse-read, id: %llu\n", i);
 
 			produce_u_cov(ul, i, (uint8_t)-1, (uint64_t)-1, uopt->sources, uopt->min_ovlp, uopt->max_hang, uopt->gap_fuzz, sset, &buf);
 			step = ss.n/n_step;
@@ -2108,54 +2108,54 @@ void debug_retrieve_rc_sub(const ug_opt_t *uopt, all_ul_t *ref, const All_reads 
 			for (s = 0; s < ss.n; s += step) {
 				e = MIN(s+step, ss.n);
 				retrieve_u_seq(NULL, ss.a, &(ul->ug->u.a[i]), 0, s, e-s, NULL);
-				if(memcmp(ss.a, f.seq + s, e - s)) fprintf(stderr, "3-Wrong sub forward-read, id: %lu, [%lu, %lu)\n", i, s, e);
+				if(memcmp(ss.a, f.seq + s, e - s)) fprintf(stderr, "3-Wrong sub forward-read, id: %llu, [%llu, %llu)\n", i, s, e);
 
 				retrieve_u_seq(NULL, ss.a, &(ul->ug->u.a[i]), 1, s, e-s, NULL);
-				if(memcmp(ss.a, r.seq + s, e - s)) fprintf(stderr, "3-Wrong sub reverse-read, id: %lu, [%lu, %lu)\n", i, s, e);
+				if(memcmp(ss.a, r.seq + s, e - s)) fprintf(stderr, "3-Wrong sub reverse-read, id: %llu, [%llu, %llu)\n", i, s, e);
 				
 				/**if(ul->ug->u.a[i].n > 1)**/ {
 					rc = produce_u_cov(ul, i, 0, s, uopt->sources, uopt->min_ovlp, uopt->max_hang, uopt->gap_fuzz, sset, &buf);
 
 					qc = retrieve_u_cov(ul, i, 0, s, 0, &pi);
-					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %lu, rc:%lu, qc:%lu, pos:%lu\n", i, rc, qc, s);
+					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %llu, rc:%llu, qc:%llu, pos:%llu\n", i, rc, qc, s);
 					pi++;
 					qc = retrieve_u_cov(ul, i, 0, s, 0, &pi);
-					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %lu, rc:%lu, qc:%lu, pos:%lu\n", i, rc, qc, s);
+					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %llu, rc:%llu, qc:%llu, pos:%llu\n", i, rc, qc, s);
 					pi--;
 					qc = retrieve_u_cov(ul, i, 0, s, 0, &pi);
-					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %lu, rc:%lu, qc:%lu, pos:%lu\n", i, rc, qc, s);
+					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %llu, rc:%llu, qc:%llu, pos:%llu\n", i, rc, qc, s);
 					pi++;
 					qc = retrieve_u_cov(ul, i, 0, s, 1, &pi);
-					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %lu, rc:%lu, qc:%lu, pos:%lu\n", i, rc, qc, s);
+					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %llu, rc:%llu, qc:%llu, pos:%llu\n", i, rc, qc, s);
 					pi--;
 					qc = retrieve_u_cov(ul, i, 0, s, 1, &pi);
-					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %lu, rc:%lu, qc:%lu, pos:%lu\n", i, rc, qc, s);
+					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %llu, rc:%llu, qc:%llu, pos:%llu\n", i, rc, qc, s);
 
 
 
 
 					rc = produce_u_cov(ul, i, 1, s, uopt->sources, uopt->min_ovlp, uopt->max_hang, uopt->gap_fuzz, sset, &buf);
 					qc = retrieve_u_cov(ul, i, 1, s, 0, &pi);
-					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %lu, rc:%lu, qc:%lu, pos:%lu\n", i, rc, qc, s);
+					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %llu, rc:%llu, qc:%llu, pos:%llu\n", i, rc, qc, s);
 					pi++;
 					qc = retrieve_u_cov(ul, i, 1, s, 0, &pi);
-					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %lu, rc:%lu, qc:%lu, pos:%lu\n", i, rc, qc, s);
+					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %llu, rc:%llu, qc:%llu, pos:%llu\n", i, rc, qc, s);
 					pi--;
 					qc = retrieve_u_cov(ul, i, 1, s, 0, &pi);
-					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %lu, rc:%lu, qc:%lu, pos:%lu\n", i, rc, qc, s);
+					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %llu, rc:%llu, qc:%llu, pos:%llu\n", i, rc, qc, s);
 					pi++;
 					qc = retrieve_u_cov(ul, i, 1, s, 1, &pi);
-					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %lu, rc:%lu, qc:%lu, pos:%lu\n", i, rc, qc, s);
+					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %llu, rc:%llu, qc:%llu, pos:%llu\n", i, rc, qc, s);
 					pi--;
 					qc = retrieve_u_cov(ul, i, 1, s, 1, &pi);
-					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %lu, rc:%lu, qc:%lu, pos:%lu\n", i, rc, qc, s);
+					if(rc != qc) fprintf(stderr, "4-Wrong coverage, id: %llu, rc:%llu, qc:%llu, pos:%llu\n", i, rc, qc, s);
 				}
 				occ++;
 			}
 		}
 	
 		kv_destroy(buf.a); free(sset);
-		fprintf(stderr, "[M::%s::# checking: %lu] ==> ma_utg_v\n", __func__, occ);
+		fprintf(stderr, "[M::%s::# checking: %llu] ==> ma_utg_v\n", __func__, occ);
 	}
 
 	destory_UC_Read(&f); destory_UC_Read(&r);

@@ -231,13 +231,13 @@ h_covs *join, uint64_t *idx)
             if(m >= asg_arc_n(cug->g, cv))
             {
                 fprintf(stderr, "\n+ERROR-2\n");
-                fprintf(stderr, "+putg%.6lul (%lu), cutg%.6lul (%lu)\n", (pv>>1) + 1, pv&1, (cv>>1) + 1, cv&1);
+                fprintf(stderr, "+putg%.6llul (%llu), cutg%.6llul (%llu)\n", (pv>>1) + 1, pv&1, (cv>>1) + 1, cv&1);
                 fprintf(stderr, "+p-occ: %u, c-occ: %u\n", asg_arc_n(x->ug->g, pv), asg_arc_n(cug->g, cv));
-                fprintf(stderr, "+ap[k]-utg%.6ul (%u), new-utg%.6lul (%lu)\n", (ap[k].v>>1)+1, ap[k].v&1, 
+                fprintf(stderr, "+ap[k]-utg%.6ul (%u), new-utg%.6llul (%llu)\n", (ap[k].v>>1)+1, ap[k].v&1, 
                                 (new_node(ap[k].v, join, idx, 0)>>1)+1, new_node(ap[k].v, join, idx, 0)&1);
                 for (m = 0; m < asg_arc_n(cug->g, cv); m++)
                 {
-                    fprintf(stderr, "+ac[%lu]-utg%.6ul (%u)\n", m, (ac[m].v>>1) + 1, ac[m].v&1);
+                    fprintf(stderr, "+ac[%llu]-utg%.6ul (%u)\n", m, (ac[m].v>>1) + 1, ac[m].v&1);
                 }
             }
         }
@@ -257,13 +257,13 @@ h_covs *join, uint64_t *idx)
             if(m >= asg_arc_n(cug->g, cv))
             {
                 fprintf(stderr, "\n-ERROR-2\n");
-                fprintf(stderr, "-putg%.6lul (%lu), cutg%.6lul (%lu)\n", (pv>>1) + 1, pv&1, (cv>>1) + 1, cv&1);
+                fprintf(stderr, "-putg%.6llul (%llu), cutg%.6llul (%llu)\n", (pv>>1) + 1, pv&1, (cv>>1) + 1, cv&1);
                 fprintf(stderr, "-p-occ: %u, c-occ: %u\n", asg_arc_n(x->ug->g, pv), asg_arc_n(cug->g, cv));
-                fprintf(stderr, "-ap[k]-utg%.6ul (%u), new-utg%.6lul (%lu)\n", (ap[k].v>>1)+1, ap[k].v&1, 
+                fprintf(stderr, "-ap[k]-utg%.6ul (%u), new-utg%.6llul (%llu)\n", (ap[k].v>>1)+1, ap[k].v&1, 
                                 (new_node(ap[k].v, join, idx, 0)>>1)+1, new_node(ap[k].v, join, idx, 0)&1);
                 for (m = 0; m < asg_arc_n(cug->g, cv); m++)
                 {
-                    fprintf(stderr, "-ac[%lu]-utg%.6ul (%u)\n", m, (ac[m].v>>1) + 1, ac[m].v&1);
+                    fprintf(stderr, "-ac[%llu]-utg%.6ul (%u)\n", m, (ac[m].v>>1) + 1, ac[m].v&1);
                 }
             }
         }
@@ -278,7 +278,7 @@ h_covs *join, uint64_t *idx)
         if(p_baseLen != c_baseLen)
         {
             fprintf(stderr, "ERROR-6\n");
-            fprintf(stderr, "-putg%.6lul, pb.b.n: %u, p_nodeLen: %lld, p_baseLen: %lld, cb.b.n: %u, c_nodeLen: %lld, c_baseLen: %lld\n", 
+            fprintf(stderr, "-putg%.6llul, pb.b.n: %u, p_nodeLen: %lld, p_baseLen: %lld, cb.b.n: %u, c_nodeLen: %lld, c_baseLen: %lld\n", 
             i+1, (uint32_t)pb.b.n, p_nodeLen, p_baseLen, (uint32_t)cb.b.n, c_nodeLen, c_baseLen);
         } 
         
@@ -363,7 +363,7 @@ void print_N50(ma_ug_t* ug)
     len = s;
     
     radix_sort_ho64(b.a, b.a+b.n);
-    fprintf(stderr, "[M::%s::] Genome Size: %lu, # Contigs: %u, Largest Contig: %lu\n", 
+    fprintf(stderr, "[M::%s::] Genome Size: %llu, # Contigs: %u, Largest Contig: %llu\n", 
     __func__, len, (uint32_t)ug->u.n, b.a[b.n-1]);
     i = b.n; s = 0;
     while (i > 0)
@@ -372,7 +372,7 @@ void print_N50(ma_ug_t* ug)
         s += b.a[i];
         if(s >= (len>>1))
         {
-            fprintf(stderr, "[M::%s::] N50: %lu\n", __func__, b.a[i]);
+            fprintf(stderr, "[M::%s::] N50: %llu\n", __func__, b.a[i]);
             break;
         }
     }
@@ -400,7 +400,7 @@ void print_N50_layout(ma_ug_t* ug, sc_lay_t* sl)
     len = s;
     
     radix_sort_ho64(b.a, b.a+b.n);
-    fprintf(stderr, "[M::%s::] Scaffold Size: %lu, # Scaffolds: %u (occ-%lu), Largest Scaffold: %lu\n", 
+    fprintf(stderr, "[M::%s::] Scaffold Size: %llu, # Scaffolds: %u (occ-%llu), Largest Scaffold: %llu\n", 
     __func__, len, (uint32_t)sl->n, occ, b.a[b.n-1]);
     i = b.n; s = 0;
     while (i > 0)
@@ -409,7 +409,7 @@ void print_N50_layout(ma_ug_t* ug, sc_lay_t* sl)
         s += b.a[i];
         if(s >= (len>>1))
         {
-            fprintf(stderr, "[M::%s::] N50: %lu\n", __func__, b.a[i]);
+            fprintf(stderr, "[M::%s::] N50: %llu\n", __func__, b.a[i]);
             break;
         }
     }
@@ -874,13 +874,13 @@ void horder_clean_sg_by_utg(asg_t *sg, ma_ug_t *ug)
     //     {
     //         if(end[(u->a[k]>>32)])
     //         {
-    //             fprintf(stderr, "(1) node-%lu, v-%lu, w-%lu, sg(v).n: %u\n", 
+    //             fprintf(stderr, "(1) node-%llu, v-%llu, w-%llu, sg(v).n: %u\n", 
     //             u->a[k]>>33, (u->a[k]>>32), (u->a[k+1]>>32), asg_arc_n(sg, (u->a[k]>>32)));
     //         }
 
     //         if(end[(u->a[k]>>32)^1])
     //         {
-    //             fprintf(stderr, "(2) node-%lu, v-%lu, w-%lu, sg(v).n: %u\n", 
+    //             fprintf(stderr, "(2) node-%llu, v-%llu, w-%llu, sg(v).n: %u\n", 
     //             u->a[k]>>33, (u->a[k]>>32)^1, (u->a[k-1]>>32)^1, asg_arc_n(sg, (u->a[k]>>32)^1));
     //         }
     //     }
@@ -1211,8 +1211,8 @@ uint64_t rid, uint64_t i_cnt)
         }
     }
 
-    // if(cnt != i_cnt) fprintf(stderr, "cnt-%lu, i_cnt-%lu\n", cnt, i_cnt);
-    fprintf(stderr, "******cnt-%lu, i_cnt-%lu\n", cnt, i_cnt);
+    // if(cnt != i_cnt) fprintf(stderr, "cnt-%llu, i_cnt-%llu\n", cnt, i_cnt);
+    fprintf(stderr, "******cnt-%llu, i_cnt-%llu\n", cnt, i_cnt);
 }
 
 int append_sub_utg(ma_ug_t *ug, asg_t *rg, uint64_t uid, uint64_t sidx, uint64_t eidx, uint64_t *rsidx, uint64_t *reidx)
@@ -1305,10 +1305,10 @@ void break_utg_horder(horder_t *h, h_covs *b_points)
         }
     }
 
-    // fprintf(stderr, "oug_n-%lu, dug_n-%lu\n", oug_n, dug_n);
+    // fprintf(stderr, "oug_n-%llu, dug_n-%llu\n", oug_n, dug_n);
     // for (i = 0; i < join.n; i++)
     // {
-    //     fprintf(stderr, "+puid-%lu, nuid-%u\n", join.a[i]>>32, (uint32_t)join.a[i]);
+    //     fprintf(stderr, "+puid-%llu, nuid-%u\n", join.a[i]>>32, (uint32_t)join.a[i]);
     // }
 
     for (i = 0; i < join.n; i++)
@@ -1335,7 +1335,7 @@ void break_utg_horder(horder_t *h, h_covs *b_points)
 
     // for (i = 0; i < join.n; i++)
     // {
-    //     fprintf(stderr, "-puid-%lu, nuid-%u\n", join.a[i]>>32, (uint32_t)join.a[i]);
+    //     fprintf(stderr, "-puid-%llu, nuid-%u\n", join.a[i]>>32, (uint32_t)join.a[i]);
     // }
 
     oug_n = h->avoid.n;
@@ -1383,7 +1383,7 @@ void break_utg_horder(horder_t *h, h_covs *b_points)
 
     // for (i = 0; i < h->avoid.n; i++)
     // {
-    //     fprintf(stderr, "break-s-%lu (dir: %lu), break-e-%u (dir: %u)\n", 
+    //     fprintf(stderr, "break-s-%llu (dir: %llu), break-e-%u (dir: %u)\n", 
     //     h->avoid.a[i]>>33, (h->avoid.a[i]>>32)&1, 
     //     ((uint32_t)h->avoid.a[i])>>1, ((uint32_t)h->avoid.a[i])&1);
     // }
@@ -1455,7 +1455,7 @@ void break_contig(horder_t *h, uint64_t cutoff_s, uint64_t cutoff_e)
                 ///if cov_ava == 0, do nothing or break?
 
                 /*******************************for debug************************************/
-                // fprintf(stderr, "\n[M::%s::] utg%.6lul, ulen: %lu, # hic hits: %lu, map cov: %lu, utg cov: %lu, average: %lu\n", 
+                // fprintf(stderr, "\n[M::%s::] utg%.6llul, ulen: %llu, # hic hits: %llu, map cov: %llu, utg cov: %llu, average: %llu\n", 
                 // __func__, get_hit_suid(*hits, l)+1, ulen, (uint64_t)(b.n>>1), cov_hic, cov_utg, cov_ava);
                 /*******************************for debug************************************/
 
@@ -1471,7 +1471,7 @@ void break_contig(horder_t *h, uint64_t cutoff_s, uint64_t cutoff_e)
                         kv_pushp(h_cov_t, res, &p);
                         p->s = bs; p->e = be; p->dp = cutoff;
                         /*******************************for debug************************************/
-                        // fprintf(stderr, "cutoff: %lu, bs: %lu, be: %lu\n", cutoff, bs, be);
+                        // fprintf(stderr, "cutoff: %llu, bs: %llu, be: %llu\n", cutoff, bs, be);
                         /*******************************for debug************************************/
                     }
                 }
@@ -1482,7 +1482,7 @@ void break_contig(horder_t *h, uint64_t cutoff_s, uint64_t cutoff_e)
                     /*******************************for debug************************************/
                     // for (i = 0; i < cov_buf.n; i++)
                     // {
-                    //     fprintf(stderr, "consensus_break-s: %lu, e: %lu\n", cov_buf.a[i].s, cov_buf.a[i].e);
+                    //     fprintf(stderr, "consensus_break-s: %llu, e: %llu\n", cov_buf.a[i].s, cov_buf.a[i].e);
                     // }
                     /*******************************for debug************************************/
                     get_read_breaks(&(ug->u.a[get_hit_suid(*hits, l)]), h->r_g, &cov_buf, 
@@ -1492,7 +1492,7 @@ void break_contig(horder_t *h, uint64_t cutoff_s, uint64_t cutoff_e)
                     kv_pushp(h_cov_t, b_points, &p);
                     p->s = get_hit_suid(*hits, l); p->e = bs; p->dp = dp;
                     /*******************************for debug************************************/
-                    // fprintf(stderr, "consensus_break-rid: %lu, cov: %lu\n", bs, dp);
+                    // fprintf(stderr, "consensus_break-rid: %llu, cov: %llu\n", bs, dp);
                     // debug_sub_cov(hits, l, k, ulen, &(ug->u.a[get_hit_suid(*hits, l)]), h->r_g, bs, dp);
                     /*******************************for debug************************************/
                 }
@@ -1771,7 +1771,7 @@ void verbose_misjoin(uint64_t *a, uint64_t a_n)
                 {
                     N[a[l]>>63] = ((a[i]<<1)>>1);
                     C[a[l]>>63] = k - l;
-                    // fprintf(stderr, "[M::%s::] N50: %lu\n", __func__, b.a[i]);
+                    // fprintf(stderr, "[M::%s::] N50: %llu\n", __func__, b.a[i]);
                     break;
                 }
             }
@@ -1780,7 +1780,7 @@ void verbose_misjoin(uint64_t *a, uint64_t a_n)
         }
     }
 
-    fprintf(stderr, "[M::stat] # misjoined unitigs: %lu (N50: %lu); # corrected unitigs: %lu (N50: %lu)\n", 
+    fprintf(stderr, "[M::stat] # misjoined unitigs: %llu (N50: %llu); # corrected unitigs: %llu (N50: %llu)\n", 
     C[0], N[0], C[1], N[1]);
 }
 
@@ -1811,7 +1811,7 @@ void break_phasing_utg(ma_ug_t *ug, asg_t *rg, kvec_pe_hit *hits, kv_u_trans_t *
                 idx = b_points->a[i].e + 1;
                 if(idx > pidx && idx - pidx < u_n)
                 {
-                    // fprintf(stderr, "sa-utg%.6lul, pidx: %lu, idx: %lu\n", b_points->a[l].s+1, pidx, idx);
+                    // fprintf(stderr, "sa-utg%.6llul, pidx: %llu, idx: %llu\n", b_points->a[l].s+1, pidx, idx);
                     if(append_sub_utg(ug, rg, b_points->a[l].s, pidx, idx, &rsi, NULL))
                     {
                         de_u++;
@@ -1827,7 +1827,7 @@ void break_phasing_utg(ma_ug_t *ug, asg_t *rg, kvec_pe_hit *hits, kv_u_trans_t *
             idx = u_n;
             if(idx > pidx && idx - pidx < u_n)
             {
-                // fprintf(stderr, "sa-utg%.6lul, pidx: %lu, idx: %lu\n", b_points->a[l].s+1, pidx, idx);
+                // fprintf(stderr, "sa-utg%.6llul, pidx: %llu, idx: %llu\n", b_points->a[l].s+1, pidx, idx);
                 if(append_sub_utg(ug, rg, b_points->a[l].s, pidx, idx, &rsi, NULL))
                 {
                     de_u++;
@@ -1850,10 +1850,10 @@ void break_phasing_utg(ma_ug_t *ug, asg_t *rg, kvec_pe_hit *hits, kv_u_trans_t *
             l = k;
         }
     }
-    // fprintf(stderr, "oug_n-%lu, dug_n-%lu\n", oug_n, dug_n);
+    // fprintf(stderr, "oug_n-%llu, dug_n-%llu\n", oug_n, dug_n);
     // for (i = 0; i < join.n; i++)
     // {
-    //     fprintf(stderr, "+p-utg%.6lul, n-utg%.6ul\n", (join.a[i].dp>>32)+1, ((uint32_t)join.a[i].dp)+1);
+    //     fprintf(stderr, "+p-utg%.6llul, n-utg%.6ul\n", (join.a[i].dp>>32)+1, ((uint32_t)join.a[i].dp)+1);
     // }
 
     for (i = 0; i < join.n; i++)
@@ -1885,7 +1885,7 @@ void break_phasing_utg(ma_ug_t *ug, asg_t *rg, kvec_pe_hit *hits, kv_u_trans_t *
     CALLOC(index, ug->u.n);
     // for (i = 0; i < join.n; i++)
     // {
-    //     fprintf(stderr, "+p-utg%.6lul (len: %u), n-utg%.6ul, s-%lu, e-%lu\n", 
+    //     fprintf(stderr, "+p-utg%.6llul (len: %u), n-utg%.6ul, s-%llu, e-%llu\n", 
     //             (join.a[i].dp>>32)+1, ug->g->seq[(join.a[i].dp>>32)].len, ((uint32_t)join.a[i].dp)+1, join.a[i].s, join.a[i].e);
     // }
     utg = asg_init();
@@ -1956,7 +1956,7 @@ void break_phasing_utg(ma_ug_t *ug, asg_t *rg, kvec_pe_hit *hits, kv_u_trans_t *
             m++;
         }
     }
-    // fprintf(stderr, "hits->a.n: %u, m: %lu\n", (uint32_t)hits->a.n, m);
+    // fprintf(stderr, "hits->a.n: %u, m: %llu\n", (uint32_t)hits->a.n, m);
     hits->a.n = m;  
 
     dedup_hits(hits, 0); 
@@ -2019,7 +2019,7 @@ uint64_t min_ulen, double boundaryRate)
                 ///if cov_ava == 0, do nothing or break?
 
                 /*******************************for debug************************************/
-                // fprintf(stderr, "\n[M::%s::] utg%.6lul, ulen: %lu, # hic hits: %lu, map cov: %lu, utg cov: %lu, average: %lu\n", 
+                // fprintf(stderr, "\n[M::%s::] utg%.6llul, ulen: %llu, # hic hits: %llu, map cov: %llu, utg cov: %llu, average: %llu\n", 
                 // __func__, get_hit_suid(*hits, l)+1, ulen, (uint64_t)(b.n>>1), cov_hic, cov_utg, cov_ava);
                 /*******************************for debug************************************/
 
@@ -2035,7 +2035,7 @@ uint64_t min_ulen, double boundaryRate)
                         kv_pushp(h_cov_t, res, &p);
                         p->s = bs; p->e = be; p->dp = cutoff;
                         /*******************************for debug************************************/
-                        // fprintf(stderr, "cutoff: %lu, bs: %lu, be: %lu\n", cutoff, bs, be);
+                        // fprintf(stderr, "cutoff: %llu, bs: %llu, be: %llu\n", cutoff, bs, be);
                         /*******************************for debug************************************/
                     }
                 }
@@ -2046,7 +2046,7 @@ uint64_t min_ulen, double boundaryRate)
                     /*******************************for debug************************************/
                     // for (i = 0; i < cov_buf.n; i++)
                     // {
-                    //     fprintf(stderr, "consensus_break-s: %lu, e: %lu\n", cov_buf.a[i].s, cov_buf.a[i].e);
+                    //     fprintf(stderr, "consensus_break-s: %llu, e: %llu\n", cov_buf.a[i].s, cov_buf.a[i].e);
                     // }
                     /*******************************for debug************************************/
                     ///res -> all low coverage intervals;
@@ -2060,7 +2060,7 @@ uint64_t min_ulen, double boundaryRate)
                         kv_pushp(h_cov_t, b_points, &p);
                         p->s = get_hit_suid(*hits, l); p->e = bs; p->dp = dp;
                         /*******************************for debug************************************/
-                        // fprintf(stderr, "\n[M::%s::] utg%.6lul, consensus_break-rid: %lu, cov: %lu, un: %u\n", 
+                        // fprintf(stderr, "\n[M::%s::] utg%.6llul, consensus_break-rid: %llu, cov: %llu, un: %u\n", 
                         // __func__, get_hit_suid(*hits, l)+1, bs, dp, ug->u.a[get_hit_suid(*hits, l)].n);
                         // debug_sub_cov(hits, l, k, ulen, &(ug->u.a[get_hit_suid(*hits, l)]), h->r_g, bs, dp);
                         /*******************************for debug************************************/
@@ -2127,7 +2127,7 @@ uint64_t rs, uint64_t re, uint64_t limit_s, uint64_t limit_e, int unique_only)
         } 
     }
 
-    fprintf(stderr, "******cnt-%lu, cnt_no_lim-%lu, rs-%lu, re-%lu, limit_s-%lu, limit_e-%lu\n", cnt, cnt_no_lim, rs, re, limit_s, limit_e);
+    fprintf(stderr, "******cnt-%llu, cnt_no_lim-%llu, rs-%llu, re-%llu, limit_s-%llu, limit_e-%llu\n", cnt, cnt_no_lim, rs, re, limit_s, limit_e);
 }
 
 uint64_t get_sub_cov(kvec_pe_hit *hits, uint64_t sidx, uint64_t eidx, uint64_t ulen, 
@@ -2215,11 +2215,11 @@ h_covs *res, h_covs *cov_buf, h_covs *b_points, uint64_t local_bound, int unique
     
     ///if cov_ava == 0, do nothing or break?
     /*******************************for debug************************************/
-    // fprintf(stderr, "\n[M::%s::] utg%.6lul, ulen: %lu, # hic hits: %lu, map cov: %lu, utg cov: %lu, average: %lu\n", 
+    // fprintf(stderr, "\n[M::%s::] utg%.6llul, ulen: %llu, # hic hits: %llu, map cov: %llu, utg cov: %llu, average: %llu\n", 
     // __func__, get_hit_suid(*hit, sHit)+1, len, (uint64_t)(b->a.n>>1), cov_hic, cov_utg, cov_ava);
     /*******************************for debug************************************/
 
-    // fprintf(stderr, "[M::%s::] sPos: %lu, ePos: %lu, # hits: %lu, # non-unique hits: %lu, cov_hic: %lu, cov_utg: %lu, cov_ava: %lu\n", 
+    // fprintf(stderr, "[M::%s::] sPos: %llu, ePos: %llu, # hits: %llu, # non-unique hits: %llu, cov_hic: %llu, cov_utg: %llu, cov_ava: %llu\n", 
     //                     __func__, sPos, ePos, (uint64_t)(b->a.n>>1), occ, cov_hic, cov_utg, cov_ava);
     // debug_sub_cov(hit, sHit, eHit, len, Np->s, Np->e, sPos, ePos, unique_only);
     res->n = 0;
@@ -2236,7 +2236,7 @@ h_covs *res, h_covs *cov_buf, h_covs *b_points, uint64_t local_bound, int unique
             kv_pushp(h_cov_t, *res, &p);
             p->s = bs; p->e = be; p->dp = cutoff;
             /*******************************for debug************************************/
-            // fprintf(stderr, "cutoff: %lu, bs: %lu, be: %lu\n", cutoff, bs, be);
+            // fprintf(stderr, "cutoff: %llu, bs: %llu, be: %llu\n", cutoff, bs, be);
             /*******************************for debug************************************/
         }
     }
@@ -2247,7 +2247,7 @@ h_covs *res, h_covs *cov_buf, h_covs *b_points, uint64_t local_bound, int unique
         /*******************************for debug************************************/
         // for (i = 0; i < cov_buf->n; i++)
         // {
-        //     fprintf(stderr, "consensus_break-s: %lu, e: %lu\n", cov_buf->a[i].s, cov_buf->a[i].e);
+        //     fprintf(stderr, "consensus_break-s: %llu, e: %llu\n", cov_buf->a[i].s, cov_buf->a[i].e);
         // }
         /*******************************for debug************************************/
         for (i = 0, min_cutoff = (uint64_t)-1; i < cov_buf->n; i++)
@@ -2265,7 +2265,7 @@ h_covs *res, h_covs *cov_buf, h_covs *b_points, uint64_t local_bound, int unique
             p->s = get_hit_suid(*hit, sHit); p->e = Np->dp; p->dp = 0;
             return 1;
             /*******************************for debug************************************/
-            // fprintf(stderr, "consensus_break-rid: %lu\n", p->e);
+            // fprintf(stderr, "consensus_break-rid: %llu\n", p->e);
             /*******************************for debug************************************/
         }
     }
@@ -2295,7 +2295,7 @@ uint64_t local_bound, int unique_only, h_covs *r_b_points)
             if(ulen >= BREAK_THRES)
             {
                 get_Ns(&(ug->u.a[get_hit_suid(*hits, l)]), &Ns);
-                // fprintf(stderr, "\n[M::%s::] utg%.6lul, ulen: %lu, # Ns: %lu\n", 
+                // fprintf(stderr, "\n[M::%s::] utg%.6llul, ulen: %llu, # Ns: %llu\n", 
                 //         __func__, get_hit_suid(*hits, l)+1, ulen, (uint64_t)(Ns.n));
                 if(Ns.n)
                 {
@@ -2696,7 +2696,7 @@ void print_specfic_hic_hits(kvec_pe_hit *hits, uint64_t v, uint64_t w, ma_ug_t *
             span_s = ((span_s+span_e)>>1);
             ed = span_s;
 
-            fprintf(stderr, "u-stg%.6lul\t%lu\tv-stg%.6lul\t%lu\n", suid+1, sd, euid + 1, ed);
+            fprintf(stderr, "u-stg%.6llul\t%llu\tv-stg%.6llul\t%llu\n", suid+1, sd, euid + 1, ed);
         }
     }
 }
@@ -2828,14 +2828,14 @@ void update_scg(horder_t *h, trans_col_t *t_idx)
         a_hits++;
     }
 
-    // fprintf(stderr, "sa-0-sa: occ-%lu\n", get_vw_hits_num(&e, 12, 690));
+    // fprintf(stderr, "sa-0-sa: occ-%llu\n", get_vw_hits_num(&e, 12, 690));
     // print_specfic_hic_hits(hits, 12, 690, ug);
 
     
     
     update_h_w(&e, idx, &max_div);
 
-    // fprintf(stderr, "sa-1-sa: occ-%lu\n", get_vw_hits_num(&e, 676, 738));
+    // fprintf(stderr, "sa-1-sa: occ-%llu\n", get_vw_hits_num(&e, 676, 738));
 
     radix_sort_hw_e(e.a, e.a+e.n);
     for (k = 1, l = 0; k <= e.n; ++k) 
@@ -2881,7 +2881,7 @@ void update_scg(horder_t *h, trans_col_t *t_idx)
         }
     }
 
-    // fprintf(stderr, "sa-2-sa: occ-%lu\n", get_vw_hits_num(&e, 676, 738));
+    // fprintf(stderr, "sa-2-sa: occ-%llu\n", get_vw_hits_num(&e, 676, 738));
     osg_cleanup(h->sg.g);
     double bestAlt;
     uint64_t eg_edges = 0;
@@ -2900,7 +2900,7 @@ void update_scg(horder_t *h, trans_col_t *t_idx)
         if(p->nw > 1) eg_edges++;
     }
 
-    fprintf(stderr, "[M::%s::] # Nodes: %u, # Edges: %u, # Best Edges: %lu, t_hits: %lu, a_hits: %lu\n", 
+    fprintf(stderr, "[M::%s::] # Nodes: %u, # Edges: %u, # Best Edges: %llu, t_hits: %llu, a_hits: %llu\n", 
     __func__, h->sg.g->n_seq, h->sg.g->n_arc, eg_edges, t_hits, a_hits);
 
     /*******************************for debug************************************/
@@ -3110,7 +3110,7 @@ void get_backbone_layout(horder_t *h, sc_lay_t *sl, osg_t *lg, uint8_t *vis)
 }
 
 /**
-static void worker_for_insert(void *data, long i, int tid) // callback for kt_for()
+static void worker_for_insert(void *data, int64_t i, int tid) // callback for kt_for()
 {
     sc_id_t *s = &((*(sc_mul*)(data)).a[i]);
     osg_t *sg = (*(sc_mul*)(data)).sg;
@@ -3542,7 +3542,7 @@ void generate_scaffold(ma_utg_t *su, lay_t *ly, ma_ug_t *pug, asg_t *rg)
                     break;
                 }
             }
-            if(k == nv) fprintf(stderr, "ERROR-scf-0, v-%lu, w-%lu\n", v, w);
+            if(k == nv) fprintf(stderr, "ERROR-scf-0, v-%llu, w-%llu\n", v, w);
         }
         
         su->a[i] = v; su->a[i] = su->a[i]<<32; su->a[i] = su->a[i] | (uint64_t)(l);
@@ -3573,7 +3573,7 @@ void generate_scaffold(ma_utg_t *su, lay_t *ly, ma_ug_t *pug, asg_t *rg)
                         break;
                     }
                 }
-                if(k == nv) fprintf(stderr, "ERROR-scf-1, v-%lu, w-%lu\n", v, w);
+                if(k == nv) fprintf(stderr, "ERROR-scf-1, v-%llu, w-%llu\n", v, w);
 
                 su->a[i] = v; su->a[i] = su->a[i]<<32; su->a[i] = su->a[i] | (uint64_t)(l);
                 totalLen += l;
@@ -3723,7 +3723,7 @@ void get_long_switch_scaffolds(horder_t *h, sc_lay_t *sl, osg_t *lg)
             (p->a[k]>>1)+1, p->a[k]&1, u->len, sw_inner[FATHER], sw_inner[MOTHER]);
             len += u->len + ((k + 2)< p->n? GAP_LEN:0);
         }
-        fprintf(stderr, "sw[FATHER]-%u, sw[MOTHER]-%u, len-%lu\n", sw[FATHER], sw[MOTHER], len);
+        fprintf(stderr, "sw[FATHER]-%u, sw[MOTHER]-%u, len-%llu\n", sw[FATHER], sw[MOTHER], len);
     }
     kv_destroy(idx);
 }
@@ -4023,7 +4023,7 @@ void prt_scg_t_arc(scg_t *sg)
 {
     uint64_t k;
     for (k = 0; k < sg->g->n_arc; k++) {
-        fprintf(stderr, "[M::%s] k::%lu, v::%u, w::%u\n", __func__, k, sg->g->arc[k].u, sg->g->arc[k].v);
+        fprintf(stderr, "[M::%s] k::%llu, v::%u, w::%u\n", __func__, k, sg->g->arc[k].u, sg->g->arc[k].v);
     }
 }
 
@@ -4058,7 +4058,7 @@ uint64_t mc_clus_cut(scg_t *sg, mc_edge_t *sa, uint64_t sn, double cut_rate, uin
             }
         }
         // if(!((!we) && (!(we->del)))) {
-        //     fprintf(stderr, "[M::%s] sn::%lu, sg->g->n_arc::%u, sg->g->n_seq::%u, cut_rate::%f, v::%lu, w::%lu, x::%lu, v_beg::%lu, nv::%lu, w_beg::%lu, nw::%lu\n", __func__, 
+        //     fprintf(stderr, "[M::%s] sn::%llu, sg->g->n_arc::%u, sg->g->n_seq::%u, cut_rate::%f, v::%llu, w::%llu, x::%llu, v_beg::%llu, nv::%llu, w_beg::%llu, nw::%llu\n", __func__, 
 	    //     sn, sg->g->n_arc, sg->g->n_seq, cut_rate, v, w, sa[k].x, 
         //     (sg->g)->idx[(v)]>>32, nv, (sg->g)->idx[(w)]>>32, nw);
         //     prt_scg_t_arc(sg);
@@ -4224,7 +4224,7 @@ void gen_mc_clus_backbone_layout(scg_t *sg, asg64_v *res, uint32_t *out, uint32_
         }
 
         // if(e > s) {
-        //     fprintf(stderr, "[M::%s::]\t#chain::%ld\tutg%.6ul->utg%.6ul\n", 
+        //     fprintf(stderr, "[M::%s::]\t#chain::%lld\tutg%.6ul->utg%.6ul\n", 
         //         __func__, (e-s), buf[z-(e-s)]+1, buf[z-1]+1);
         // }
         
@@ -4232,7 +4232,7 @@ void gen_mc_clus_backbone_layout(scg_t *sg, asg64_v *res, uint32_t *out, uint32_
         // db_z += e - s;
     }
     // if(!(z == out_n)) {
-    //     fprintf(stderr, "[M::%s] sg->g->n_arc::%u, sg->g->n_seq::%u, z::%lu, out_n::%u, db_z::%u, db_on::%u\n", __func__, 
+    //     fprintf(stderr, "[M::%s] sg->g->n_arc::%u, sg->g->n_seq::%u, z::%llu, out_n::%u, db_z::%u, db_on::%u\n", __func__, 
 	//         sg->g->n_arc, sg->g->n_seq, z, out_n, db_z, db_on);
     // }
     assert(z == out_n);
@@ -4248,11 +4248,11 @@ double min_cut, double max_cut, uint64_t cut_round)
     memset(idx, -1, sizeof((*idx))*ug->g->n_seq);
 
     // for (k = 0; k < an; k++) {
-    //     fprintf(stderr, "[M::%s] k::%lu, a[k]::%u, an::%u\n", __func__, k, a[k], an);
+    //     fprintf(stderr, "[M::%s] k::%llu, a[k]::%u, an::%u\n", __func__, k, a[k], an);
     // }
     for (l = 0, k = 1, i = 0; k <= an; k++) {
        if(k == an || a[k] == (uint32_t)-1) {
-            // fprintf(stderr, "[M::%s] l::%lu, k::%lu\n", __func__, l, k);
+            // fprintf(stderr, "[M::%s] l::%llu, k::%llu\n", __func__, l, k);
             if(k > l) {
                 osg_seq_set(sg->g, i, 0);
                 for (z = l, len = 0; z < k; z++) len += ug->g->seq[a[z]].len;
@@ -4303,7 +4303,7 @@ double min_cut, double max_cut, uint64_t cut_round)
         kv_pushp(mc_edge_t, sm, &sp);
         sp->w = sg->g->arc[k].nw; sp->x = k;
     }
-    // fprintf(stderr, "sm.n::%lu\n", (uint64_t)sm.n);
+    // fprintf(stderr, "sm.n::%llu\n", (uint64_t)sm.n);
     qsort(sm.a, sm.n, sizeof(mc_edge_t), cmp_mc_edge_t_w);
 
 

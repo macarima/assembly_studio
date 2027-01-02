@@ -224,7 +224,7 @@ typedef struct {
 	buf_cnt_t *cnt;
 } hist_aux_t;
 
-static void worker_ct_hist(void *data, long i, int tid) // callback for kt_for()
+static void worker_ct_hist(void *data, int64_t i, int tid) // callback for kt_for()
 {
 	hist_aux_t *a = (hist_aux_t*)data;
 	uint64_t *cnt = a->cnt[tid].c;
@@ -260,7 +260,7 @@ typedef struct {
 	ha_ct_t *h;
 } shrink_aux_t;
 
-static void worker_ct_shrink(void *data, long i, int tid) // callback for kt_for()
+static void worker_ct_shrink(void *data, int64_t i, int tid) // callback for kt_for()
 {
 	shrink_aux_t *a = (shrink_aux_t*)data;
 	ha_ct_t *h = a->h;
@@ -288,8 +288,8 @@ static void ha_ct_shrink(ha_ct_t *h, int min, int max, int n_thread)
 	kt_for(n_thread, worker_ct_shrink, &a, 1<<h->pre);
 	for (i = 0, h->tot = 0; i < 1<<h->pre; ++i)
 		h->tot += kh_size(h->h[i].h);
-	fprintf(stderr, "[M::%s::%.3f*%.2f] ==> counted %ld distinct minimizer k-mers\n", __func__,
-			yak_realtime(), yak_cpu_usage(), (long)h->tot);
+	fprintf(stderr, "[M::%s::%.3f*%.2f] ==> counted %lld distinct minimizer k-mers\n", __func__,
+			yak_realtime(), yak_cpu_usage(), (long long)h->tot);
 }
 
 /***********************
@@ -320,7 +320,7 @@ typedef struct {
 } pt_gen_aux_t;
 
 
-static void worker_pt_shrink(void *data, long i, int tid) // callback for kt_for()
+static void worker_pt_shrink(void *data, int64_t i, int tid) // callback for kt_for()
 {
     ha_pt_t *h = (ha_pt_t*)data;
 	ha_pt1_t *b = &h->h[i];
@@ -355,7 +355,7 @@ static uint64_t ha_pt_shrink(ha_pt_t *h, int n_thread)
 	return occ;
 }
 
-static void worker_pt_gen(void *data, long i, int tid) // callback for kt_for()
+static void worker_pt_gen(void *data, int64_t i, int tid) // callback for kt_for()
 {
 	pt_gen_aux_t *a = (pt_gen_aux_t*)data;
 	ha_pt1_t *b = &a->pt->h[i];
@@ -396,7 +396,7 @@ ha_pt_t *ha_pt_gen(ha_ct_t *ct, int n_thread, int is_l)
 	return pt;
 }
 
-static void worker_pt_gen_count(void *data, long i, int tid) // callback for kt_for()
+static void worker_pt_gen_count(void *data, int64_t i, int tid) // callback for kt_for()
 {
 	pt_gen_aux_t *a = (pt_gen_aux_t*)data;
 	ha_pt1_t *b = &a->pt->h[i];
@@ -479,7 +479,7 @@ int ha_pt_cnt_insert_list(ha_pt_t *h, int n, const uint64_t *a)
 	return n_ins;
 }
 /*
-static void worker_pt_sort(void *data, long i, int tid)
+static void worker_pt_sort(void *data, int64_t i, int tid)
 {
 	ha_pt_t *h = (ha_pt_t*)data;
 	ha_pt1_t *g = &h->h[i];
@@ -554,7 +554,7 @@ inline uint64_t flt_quals(char *sc_a, uint64_t sc_l, uint64_t sc_off, int64_t sc
 	}
 
 	// if(sc_tot < sc_min) {
-	// 	fprintf(stderr, "[M::%s] sc_tot::%ld, sc_min::%ld, sc_l::%lu\n", __func__, sc_tot, sc_min, sc_l);
+	// 	fprintf(stderr, "[M::%s] sc_tot::%lld, sc_min::%lld, sc_l::%llu\n", __func__, sc_tot, sc_min, sc_l);
 	// }
 
 	if(sc_tot < sc_min) return 0;
@@ -649,7 +649,7 @@ int sf##_ha_pt_insert_list(ha_pt_t *h, int n, const HType *a)\
 	ha_pt1_t *g;\
 	if (n == 0) return 0;\
 	g = &h->h[a[0].x&mask];\
-	/**fprintf(stderr, "a[0].x&mask: %lu, a[0].x&mask: %lu, n: %d\n", a[0].x&mask, a[0].x, n);**/\
+	/**fprintf(stderr, "a[0].x&mask: %llu, a[0].x&mask: %llu, n: %d\n", a[0].x&mask, a[0].x, n);**/\
 	for (j = 0; j < n; ++j) {\
 		uint64_t x = a[j].x >> h->pre;\
 		khint_t k;\
@@ -671,7 +671,7 @@ int sf##_ha_pt_insert_list(ha_pt_t *h, int n, const HType *a)\
 }\
 /** data structure for each step in kt_pipeline()**/\
 typedef struct {pl_data_t *p;uint64_t n_seq0; int n_seq, m_seq, sum_len, nk, uq, *len; char **seq; VType *mz_buf; VType *mz;sf##_ch_buf_t *buf;st_mt_t *mt;} sf##_st_data_t;\
-static void sf##_worker_for_insert(void *data, long i, int tid) /** callback for kt_for()**/\
+static void sf##_worker_for_insert(void *data, int64_t i, int tid) /** callback for kt_for()**/\
 {\
 	sf##_st_data_t *s = (sf##_st_data_t*)data;\
 	sf##_ch_buf_t *b = &s->buf[i];\
@@ -682,7 +682,7 @@ static void sf##_worker_for_insert(void *data, long i, int tid) /** callback for
 		b->n_ins += ha_ct_insert_list(s->p->ct, s->p->create_new, b->n, b->a);\
 	}\
 }\
-static void sf##_worker_for_mz(void *data, long i, int tid)\
+static void sf##_worker_for_mz(void *data, int64_t i, int tid)\
 {\
 	sf##_st_data_t *s = (sf##_st_data_t*)data;\
 	/**get the corresponding minimzer vector of this read**/\
@@ -976,7 +976,7 @@ static ha_ct_t *yak_count(const yak_copt_t *opt, const char *fn, int flag, ha_pt
 		gzclose(fp);
 	}
 	*n_seq = pl.n_seq;
-	if (pl.opt->w > 1) fprintf(stderr, "[M::%s] collected %ld minimizers\n", __func__, (long)pl.n_mz);
+	if (pl.opt->w > 1) fprintf(stderr, "[M::%s] collected %lld minimizers\n", __func__, (long long)pl.n_mz);
 	return pl.ct;
 }
 
@@ -1116,8 +1116,8 @@ void *ha_ft_ul_gen(const hifiasm_opt_t *asm_opt, ma_utg_v *us, int k, int w, int
 	ha_ct_shrink(h, cutoff, YAK_MAX_COUNT, asm_opt->thread_num);
 	flt_tab = gen_hh(h, asm_opt->max_kmer_cnt);
 	ha_ct_destroy(h);
-	fprintf(stderr, "[M::%s::%.3f*%.2f@%.3fGB] ==> filtered out %ld k-mers occurring %d or more times\n", __func__,
-            yak_realtime(), yak_cpu_usage(), yak_peakrss_in_gb(), (long)kh_size(flt_tab), cutoff);
+	fprintf(stderr, "[M::%s::%.3f*%.2f@%.3fGB] ==> filtered out %lld k-mers occurring %d or more times\n", __func__,
+            yak_realtime(), yak_cpu_usage(), yak_peakrss_in_gb(), (long long)kh_size(flt_tab), cutoff);
 	return (void*)flt_tab;
 }
 
@@ -1163,8 +1163,8 @@ void *ha_ft_gen(const hifiasm_opt_t *asm_opt, All_reads *rs, int *hom_cov, int i
 	ha_ct_shrink(h, cutoff, YAK_MAX_COUNT, asm_opt->thread_num);
 	flt_tab = gen_hh(h, asm_opt->max_kmer_cnt);
 	ha_ct_destroy(h);
-	fprintf(stderr, "[M::%s::%.3f*%.2f@%.3fGB] ==> filtered out %ld k-mers occurring %d or more times\n", __func__,
-			yak_realtime(), yak_cpu_usage(), yak_peakrss_in_gb(), (long)kh_size(flt_tab), cutoff);
+	fprintf(stderr, "[M::%s::%.3f*%.2f@%.3fGB] ==> filtered out %lld k-mers occurring %d or more times\n", __func__,
+			yak_realtime(), yak_cpu_usage(), yak_peakrss_in_gb(), (long long)kh_size(flt_tab), cutoff);
 	return (void*)flt_tab;
 }
 
@@ -1174,8 +1174,8 @@ ha_pt_t *ha_pt_ul_gen(const hifiasm_opt_t *asm_opt, const void *flt_tab, ma_utg_
 	ha_pt_t *pt;
 	///HAF_COUNT_EXACT: no bf
 	ct = ha_count(asm_opt, HAF_COUNT_EXACT|HAF_UG_READ, !(asm_opt->flag&HA_F_NO_HPC), k, w, NULL, flt_tab, NULL, us, 0, NULL, 0);
-	fprintf(stderr, "[M::%s::%.3f*%.2f] ==> counted %ld distinct minimizer k-mers\n", __func__,
-			yak_realtime(), yak_cpu_usage(), (long)ct->tot);
+	fprintf(stderr, "[M::%s::%.3f*%.2f] ==> counted %lld distinct minimizer k-mers\n", __func__,
+			yak_realtime(), yak_cpu_usage(), (long long)ct->tot);
 	///minimizer with YAK_MAX_COUNT occ may apper > YAK_MAX_COUNT times, so it may lead to overflow at ha_pt_gen
 	if (flt_tab == 0) {
         if (cutoff > YAK_MAX_COUNT - 1) cutoff = YAK_MAX_COUNT - 1;
@@ -1189,8 +1189,8 @@ ha_pt_t *ha_pt_ul_gen(const hifiasm_opt_t *asm_opt, const void *flt_tab, ma_utg_
 	pt = ha_pt_gen(ct, asm_opt->thread_num, 1);
 	ha_count(asm_opt, HAF_COUNT_EXACT|HAF_UG_READ, !(asm_opt->flag&HA_F_NO_HPC), k, w, pt, flt_tab, NULL, us, 0, NULL, 0);
 	//ha_pt_sort(pt, asm_opt->thread_num);
-	fprintf(stderr, "[M::%s::%.3f*%.2f] ==> indexed %ld positions\n", __func__,
-			yak_realtime(), yak_cpu_usage(), (long)pt->tot_pos);
+	fprintf(stderr, "[M::%s::%.3f*%.2f] ==> indexed %lld positions\n", __func__,
+			yak_realtime(), yak_cpu_usage(), (long long)pt->tot_pos);
 	return pt;
 }
 
@@ -1200,16 +1200,16 @@ ha_pt_t *ha_pt_ug_gen(const hifiasm_opt_t *asm_opt, const void *flt_tab, ma_utg_
 	ha_pt_t *pt;
 	///HAF_COUNT_EXACT: no bf
 	ct = ha_count(asm_opt, HAF_COUNT_EXACT|HAF_UG_READ, is_HPC, k, w, NULL, flt_tab, NULL, us, 0, NULL, 1);
-	fprintf(stderr, "[M::%s::%.3f*%.2f] ==> counted %ld distinct minimizer k-mers\n", __func__,
-			yak_realtime(), yak_cpu_usage(), (long)ct->tot);
+	fprintf(stderr, "[M::%s::%.3f*%.2f] ==> counted %lld distinct minimizer k-mers\n", __func__,
+			yak_realtime(), yak_cpu_usage(), (long long)ct->tot);
 	///minimizer with YAK_MAX_COUNT occ may apper > YAK_MAX_COUNT times, so it may lead to overflow at ha_pt_gen
 	ha_ct_shrink(ct, min_freq, YAK_MAX_COUNT - 1, asm_opt->thread_num);
 
 	pt = ha_pt_gen(ct, asm_opt->thread_num, 1);
 	ha_count(asm_opt, HAF_COUNT_EXACT|HAF_UG_READ, is_HPC, k, w, pt, flt_tab, NULL, us, 0, NULL, 1);
 	//ha_pt_sort(pt, asm_opt->thread_num);
-	fprintf(stderr, "[M::%s::%.3f*%.2f] ==> indexed %ld positions\n", __func__,
-			yak_realtime(), yak_cpu_usage(), (long)pt->tot_pos);
+	fprintf(stderr, "[M::%s::%.3f*%.2f] ==> indexed %lld positions\n", __func__,
+			yak_realtime(), yak_cpu_usage(), (long long)pt->tot_pos);
 	return pt;
 }
 
@@ -1223,8 +1223,8 @@ ha_pt_t *ha_pt_gen_dp(const hifiasm_opt_t *asm_opt, ha_ct_t *ct, int flag, int n
 	if(flag&HAF_RS_WRITE_SEQ) flag -= HAF_RS_WRITE_SEQ;
 	flag |= HAF_RS_READ; pt->tot_pos = 0;
 	ha_count(asm_opt, HAF_COUNT_EXACT|flag, !(asm_opt->flag&HA_F_NO_HPC), asm_opt->k_mer_length, asm_opt->mz_win, pt, flt_tab, rs, NULL, 1, NULL, 0);
-	// fprintf(stderr, "[M::%s::] counted %lu distinct minimizer k-mers\n", __func__, pt->tot);
-	// fprintf(stderr, "[M::%s::] collected %lu minimizers\n\n\n", __func__, pt->tot_pos);
+	// fprintf(stderr, "[M::%s::] counted %llu distinct minimizer k-mers\n", __func__, pt->tot);
+	// fprintf(stderr, "[M::%s::] collected %llu minimizers\n\n\n", __func__, pt->tot_pos);
 	assert(occ == pt->tot_pos);
 	return pt;
 }
@@ -1247,10 +1247,10 @@ ha_pt_t *ha_pt_gen(const hifiasm_opt_t *asm_opt, const void *flt_tab, int read_f
 	if(is_hp_mode) extra_flag1 |= HAF_SKIP_READ, extra_flag2 |= HAF_SKIP_READ;
 
 	ct = ha_count(asm_opt, HAF_COUNT_EXACT|extra_flag1,  !(asm_opt->flag&HA_F_NO_HPC), asm_opt->k_mer_length, asm_opt->mz_win, NULL, flt_tab, rs, NULL, 1, NULL, 0);
-	fprintf(stderr, "[M::%s::%.3f*%.2f] ==> counted %ld distinct minimizer k-mers\n", __func__,
-			yak_realtime(), yak_cpu_usage(), (long)ct->tot);
+	fprintf(stderr, "[M::%s::%.3f*%.2f] ==> counted %lld distinct minimizer k-mers\n", __func__,
+			yak_realtime(), yak_cpu_usage(), (long long)ct->tot);
 	ha_ct_hist(ct, cnt, asm_opt->thread_num);
-	fprintf(stderr, "[M::%s] count[%d] = %ld (for sanity check)\n", __func__, YAK_MAX_COUNT, (long)cnt[YAK_MAX_COUNT]);
+	fprintf(stderr, "[M::%s] count[%d] = %lld (for sanity check)\n", __func__, YAK_MAX_COUNT, (long long)cnt[YAK_MAX_COUNT]);
 	peak_hom = ha_analyze_count(YAK_N_COUNTS, asm_opt->min_hist_kmer_cnt, asm_opt->hg_size>0?(ct->bs/asm_opt->hg_size):(-1), cnt, &peak_het);
 	if (hom_cov) *hom_cov = peak_hom;
 	if (het_cov) *het_cov = peak_het;
@@ -1281,8 +1281,8 @@ ha_pt_t *ha_pt_gen(const hifiasm_opt_t *asm_opt, const void *flt_tab, int read_f
 		pt = ha_pt_gen_dp(asm_opt, ct, HAF_COUNT_EXACT|extra_flag2, asm_opt->thread_num, flt_tab, rs, peak_hom, peak_het);
 	}
 	//ha_pt_sort(pt, asm_opt->thread_num);
-	fprintf(stderr, "[M::%s::%.3f*%.2f] ==> indexed %ld positions, counted %ld distinct minimizer k-mers\n", __func__,
-			yak_realtime(), yak_cpu_usage(), (long)pt->tot_pos, (long)pt->tot);
+	fprintf(stderr, "[M::%s::%.3f*%.2f] ==> indexed %lld positions, counted %lld distinct minimizer k-mers\n", __func__,
+			yak_realtime(), yak_cpu_usage(), (long long)pt->tot_pos, (long long)pt->tot);
 	return pt;
 }
 
@@ -1615,7 +1615,7 @@ int uidx_load(void **r_flt_tab, ha_pt_t **r_ha_idx, char* file_name, ma_ug_t *ug
         free(gfa_name); fclose(fp);
         return 0;
     }
-	// fprintf(stderr, "[M::%s]\t%s\tftell::%ld\n", __func__, file_name, ftell(fp));
+	// fprintf(stderr, "[M::%s]\t%s\tftell::%lld\n", __func__, file_name, ftell(fp));
 
     ha_pt_t *ha_idx = NULL;
     char mode = 0;

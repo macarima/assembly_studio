@@ -1,11 +1,11 @@
 #!/bin/bash
-# build.sh TARGET OUT [TOOL...]: builds the engines from ports/{nextdenovo,nextpolish,wtdbg2,flye,fastp,racon,genomescope,purge_dups,ragtag,ntjoin,busco} into OUT/<tool>/{bin,lib}
+# build.sh TARGET OUT [TOOL...]: builds the engines from ports/{nextdenovo,nextpolish,wtdbg2,flye,hifiasm,fastp,racon,genomescope,purge_dups,ragtag,ntjoin,busco} into OUT/<tool>/{bin,lib}
 #   TARGET: macos-arm64, macos-x64 (cross-compiled, needs: pip install ziglang),
 #           linux-arm64 (same code and compiler for tests under qemu), linux-x64-zig (same code and compiler as macos-x64),
 #           linux-x64 (gcc, reference)
 #   X86CPU: processor for the x64 targets of zig (default x86_64_v2 = up to SSE4.2 and popcnt, no AVX: the 2013 Mac Pro has no AVX2, Rosetta may lack AVX)
 set -eo pipefail; CLANG=
-T=$1; T0=$1; mkdir -p "$2"; OUT=$(cd "$2" && pwd); shift 2; TOOLS=${*:-zlib nextdenovo nextpolish wtdbg2 flye fastp racon genomescope purge_dups ragtag ntjoin}
+T=$1; T0=$1; mkdir -p "$2"; OUT=$(cd "$2" && pwd); shift 2; TOOLS=${*:-zlib nextdenovo nextpolish wtdbg2 flye hifiasm fastp racon genomescope purge_dups ragtag ntjoin}
 M=$(cd "$(dirname "$0")" && pwd); S=$(dirname "$M")/ports; ZIG="python3 -m ziglang"
 case $T in
 macos-arm64) CC="$ZIG cc -target aarch64-macos.12.0 -mcpu=apple_m1"; CXX="${CC/ cc / c++ }"; AR="$ZIG ar"; ARM=1; SH="-dynamiclib";;
@@ -141,6 +141,12 @@ b_genomescope() {
 	echo "$X -Dmain=tool_main -c kmc_histogram.cpp -o $O/gh/kmc_histogram.o"; } | par
 	cp "$O"/gh/{mmer,kmc_file,kmer_api}.o "$O/gs/"
 	entry gs; entry gh; link_cxx genomescope/bin/kmc gs; link_cxx genomescope/bin/kmc_histogram gh
+}
+b_hifiasm() {
+	cd "$S/hifiasm"; local f m; mkdir -p "$O/hi"; rm -f "$O"/hi/*.o
+	{ for f in port.cpp $(ls -S src/*.cpp); do m=; case $f in port.cpp) m=-DHF_PORT_IMPL;; src/main.cpp) m=-Dmain=tool_main;; esac; echo "$CXX -O3 $W $DEF $SIMD -include port.h $m -c $f -o $O/hi/$(basename $f .cpp).cpp.o"; done
+	echo "$CC -O3 $W $DEF $SIMD -c src/ksw2_extz2_sse.c -o $O/hi/ksw2.o"; } | par
+	entry hi; link_cxx hifiasm/bin/hifiasm hi
 }
 b_purge_dups() {
 	cd "$S/purge_dups"; local PROGRAMS e src; . ./programs.sh

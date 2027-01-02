@@ -146,13 +146,13 @@ void ha_extract_print(const All_reads *rs, int n_rounds, int n, char **list)
 				if (!q_hit && !t_hit) continue;
 				fwrite(Get_NAME(*rs, q), 1, Get_NAME_LENGTH(*rs, q), fp);
 				fwrite("\t", 1, 1, fp);
-				fprintf(fp, "%lu\t", (unsigned long)Get_READ_LENGTH(*rs, q));
+				fprintf(fp, "%llu\t", (unsigned long long)Get_READ_LENGTH(*rs, q));
 				fprintf(fp, "%d\t", Get_qs(o->buffer[i]));
 				fprintf(fp, "%d\t", Get_qe(o->buffer[i]));
 				fputs(o->buffer[i].rev? "-\t" : "+\t", fp);
 				fwrite(Get_NAME(*rs, t), 1, Get_NAME_LENGTH(*rs, t), fp);
 				fwrite("\t", 1, 1, fp);
-				fprintf(fp, "%lu\t", (unsigned long)Get_READ_LENGTH(*rs, t));
+				fprintf(fp, "%llu\t", (unsigned long long)Get_READ_LENGTH(*rs, t));
 				fprintf(fp, "%d\t", Get_ts(o->buffer[i]));
 				fprintf(fp, "%d\t%d\t%d\t%d\n", Get_te(o->buffer[i]), o->buffer[i].ml, o->buffer[i].bl, !l);
 			}

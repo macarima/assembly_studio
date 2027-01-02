@@ -173,7 +173,7 @@ void Print_H(hifiasm_opt_t* asm_opt)
     fprintf(stderr, "  Hi-C-partition:\n");
     fprintf(stderr, "    --h1 FILEs   file names of Hi-C R1  [r1_1.fq,r1_2.fq,...]\n");
     fprintf(stderr, "    --h2 FILEs   file names of Hi-C R2  [r2_1.fq,r2_2.fq,...]\n");
-    fprintf(stderr, "    --seed INT   RNG seed [%lu]\n", asm_opt->seed);
+    fprintf(stderr, "    --seed INT   RNG seed [%llu]\n", asm_opt->seed);
     fprintf(stderr, "    --s-base     FLOAT\n");
 	fprintf(stderr, "                 similarity threshold for homology detection in base-level;\n"); 
     fprintf(stderr, "                 -1 to disable [%.3g]; -s for read-level (see <Purge-dups>)\n", asm_opt->trans_base_rate_sec);
@@ -185,7 +185,7 @@ void Print_H(hifiasm_opt_t* asm_opt)
     fprintf(stderr, "    --f-perturb  FLOAT\n");
 	fprintf(stderr, "                 fraction to flip for perturbation [%.3g]\n", asm_opt->f_perturb);
     fprintf(stderr, "    --l-msjoin   INT\n");
-    fprintf(stderr, "                 detect misjoined unitigs of >=INT in size; 0 to disable [%lu]\n", asm_opt->misjoin_len);
+    fprintf(stderr, "                 detect misjoined unitigs of >=INT in size; 0 to disable [%llu]\n", asm_opt->misjoin_len);
 
     fprintf(stderr, "  Ultra-Long-integration:\n");
     fprintf(stderr, "    --ul FILEs   file names of Ultra-Long reads [r1.fq,r2.fq,...]\n");
@@ -211,29 +211,29 @@ void Print_H(hifiasm_opt_t* asm_opt)
     fprintf(stderr, "  Dual-Scaffolding:\n");
     fprintf(stderr, "    --dual-scaf  output scaffolding\n");
     fprintf(stderr, "    --scaf-gap   INT\n");
-    fprintf(stderr, "                 max gap size for scaffolding [%ld]\n", asm_opt->self_scaf_gap_max);
+    fprintf(stderr, "                 max gap size for scaffolding [%lld]\n", asm_opt->self_scaf_gap_max);
 
     fprintf(stderr, "  Telomere-identification:\n");
     fprintf(stderr, "    --telo-m     STR\n");
     fprintf(stderr, "                 telomere motif at 5'-end; CCCTAA for human [%s]\n", ((asm_opt->telo_motif)?(asm_opt->telo_motif):("NULL")));///5'-end, check CCCTAA
     fprintf(stderr, "    --telo-p     INT\n");
-    fprintf(stderr, "                 non-telomeric penalty [%ld]\n", asm_opt->telo_pen);
+    fprintf(stderr, "                 non-telomeric penalty [%lld]\n", asm_opt->telo_pen);
     fprintf(stderr, "    --telo-d     INT\n");
-    fprintf(stderr, "                 max drop [%ld]\n", asm_opt->telo_drop);
+    fprintf(stderr, "                 max drop [%lld]\n", asm_opt->telo_drop);
     fprintf(stderr, "    --telo-s     INT\n");
-    fprintf(stderr, "                 min score for telomere reads [%ld]\n", asm_opt->telo_mic_sc);
+    fprintf(stderr, "                 min score for telomere reads [%lld]\n", asm_opt->telo_mic_sc);
 
     fprintf(stderr, "  ONT simplex assembly (beta):\n");
     fprintf(stderr, "    --ont        assemble ONT simplex reads in fastq format\n");
     // fprintf(stderr, "    --sc-n       consider base qual value for assembly\n");
     fprintf(stderr, "    --chem-c     INT\n");
-    fprintf(stderr, "                 detect chimeric reads with <=INT other reads support [%lu]\n", asm_opt->chemical_cov);
+    fprintf(stderr, "                 detect chimeric reads with <=INT other reads support [%llu]\n", asm_opt->chemical_cov);
     fprintf(stderr, "    --chem-f     INT\n");
-    fprintf(stderr, "                 length of flanking regions for chimeric read detection [%lu]\n", asm_opt->chemical_flank);
+    fprintf(stderr, "                 length of flanking regions for chimeric read detection [%llu]\n", asm_opt->chemical_flank);
     fprintf(stderr, "    --rl-cut     INT\n");
-    fprintf(stderr, "                 filter out ONT simplex reads shorter than <INT> for assembly [%ld]\n", asm_opt->rl_cut);
+    fprintf(stderr, "                 filter out ONT simplex reads shorter than <INT> for assembly [%lld]\n", asm_opt->rl_cut);
     fprintf(stderr, "    --sc-cut     INT\n");
-    fprintf(stderr, "                 filter out ONT simplex reads with a mean base quality score below <INT> [%ld]\n", asm_opt->sc_cut);
+    fprintf(stderr, "                 filter out ONT simplex reads with a mean base quality score below <INT> [%lld]\n", asm_opt->sc_cut);
 
 
     fprintf(stderr, "Example: ./hifiasm -o NA12878.asm -t 32 NA12878.fq.gz\n");
@@ -946,63 +946,63 @@ int CommandLine_process(int argc, char *argv[], hifiasm_opt_t* asm_opt)
         else if (c == 319) asm_opt->m_rate = atof(opt.arg);
         else if (c == 320) asm_opt->flag -= HA_F_PARTITION, asm_opt->is_alt = 1;
         else if (c == 321) asm_opt->trio_flag_occ_thres = atoi(opt.arg);
-        else if (c == 322) asm_opt->seed = atol(opt.arg);
+        else if (c == 322) asm_opt->seed = atoll(opt.arg);
         else if (c == 323) asm_opt->n_perturb = atoi(opt.arg);
         else if (c == 324) asm_opt->f_perturb = atof(opt.arg);
         else if (c == 325) asm_opt->polyploidy = atoi(opt.arg);
         else if (c == 326) asm_opt->n_weight = atoi(opt.arg);
-        else if (c == 327) asm_opt->misjoin_len = atol(opt.arg);
+        else if (c == 327) asm_opt->misjoin_len = atoll(opt.arg);
         else if (c == 328) asm_opt->pur_global_coverage = atoi(opt.arg);
         else if (c == 329) asm_opt->flag |= HA_F_FAST;
         else if (c == 330) asm_opt->dp_e = atof(opt.arg);
-        else if (c == 331) asm_opt->max_kmer_cnt = atol(opt.arg);
+        else if (c == 331) asm_opt->max_kmer_cnt = atoll(opt.arg);
         else if (c == 332) asm_opt->hg_size = inter_gsize(opt.arg);      
         else if (c == 333) get_hic_enzymes(opt.arg, &(asm_opt->ar), 0);
         else if (c == 334) asm_opt->flag |= HA_F_USKEW;
         else if (c == 335) asm_opt->kpt_rate = atof(opt.arg);
         else if (c == 336) asm_opt->ul_error_rate = atof(opt.arg);
         else if (c == 337) asm_opt->is_dbg_het_cnt = 1;
-        else if (c == 338) asm_opt->max_short_ul_tip = atol(opt.arg);
+        else if (c == 338) asm_opt->max_short_ul_tip = atoll(opt.arg);
         else if (c == 339) asm_opt->is_low_het_ul = 1;
         else if (c == 340) {
             asm_opt->trans_base_rate_sec = atof(opt.arg);
             if(asm_opt->trans_base_rate_sec < 0) asm_opt->is_base_trans = 0;
         } 
         else if (c == 341) asm_opt->bin_only = 1;
-        else if (c == 342) asm_opt->ul_clean_round = atol(opt.arg);
+        else if (c == 342) asm_opt->ul_clean_round = atoll(opt.arg);
         else if (c == 343) asm_opt->prt_dbg_gfa = 1;
-        else if (c == 344) asm_opt->integer_correct_round = atol(opt.arg);
+        else if (c == 344) asm_opt->integer_correct_round = atoll(opt.arg);
         else if (c == 345) asm_opt->dbg_ovec_cal = 1;
         else if (c == 346) asm_opt->max_path_drop_rate = atof(opt.arg);
         else if (c == 347) asm_opt->min_path_drop_rate = atof(opt.arg);
         else if (c == 348) asm_opt->trio_cov_het_ovlp = 1;
-        else if (c == 349) asm_opt->ul_min_base = atol(opt.arg);
+        else if (c == 349) asm_opt->ul_min_base = atoll(opt.arg);
         else if (c == 350) asm_opt->self_scaf = 1;
-        else if (c == 351) asm_opt->self_scaf_gap_max = atol(opt.arg);
+        else if (c == 351) asm_opt->self_scaf_gap_max = atoll(opt.arg);
         else if (c == 352) get_hic_enzymes(opt.arg, &(asm_opt->sec_in), 0);
-        else if (c == 353) asm_opt->somatic_cov = atol(opt.arg);
+        else if (c == 353) asm_opt->somatic_cov = atoll(opt.arg);
         else if (c == 354) asm_opt->telo_motif = opt.arg;
-        else if (c == 355) asm_opt->telo_pen = atol(opt.arg);
-        else if (c == 356) asm_opt->telo_drop = atol(opt.arg);
-        else if (c == 357) asm_opt->telo_mic_sc = atol(opt.arg);
-        else if (c == 358) asm_opt->max_contig_tip = atol(opt.arg);
+        else if (c == 355) asm_opt->telo_pen = atoll(opt.arg);
+        else if (c == 356) asm_opt->telo_drop = atoll(opt.arg);
+        else if (c == 357) asm_opt->telo_mic_sc = atoll(opt.arg);
+        else if (c == 358) asm_opt->max_contig_tip = atoll(opt.arg);
         else if (c == 359) {
             asm_opt->is_ont = 1; asm_opt->max_ov_diff_ec = 0.07; asm_opt->is_sc = 1; ///asm_opt->mz_win = 37; asm_opt->k_mer_length = 37;
         } /**else if (c == 360) {
             asm_opt->is_sc = 1; 
         }**/ else if (c == 361) {
-            asm_opt->chemical_cov = atol(opt.arg);
+            asm_opt->chemical_cov = atoll(opt.arg);
         } else if (c == 362) {
-            asm_opt->chemical_flank = atol(opt.arg);
+            asm_opt->chemical_flank = atoll(opt.arg);
         ///pending for integration
         /**        
         } else if (c == 363) {
-            asm_opt->ul_mod = atol(opt.arg); 
+            asm_opt->ul_mod = atoll(opt.arg); 
         **/
         } else if (c == 364) {
-            asm_opt->rl_cut = atol(opt.arg);
+            asm_opt->rl_cut = atoll(opt.arg);
         } else if (c == 365) {
-            asm_opt->sc_cut = atol(opt.arg);
+            asm_opt->sc_cut = atoll(opt.arg);
         } else if (c == 'l') {   ///0: disable purge_dup; 1: purge containment; 2: purge overlap
             asm_opt->purge_level_primary = asm_opt->purge_level_trio = atoi(opt.arg);
         }
